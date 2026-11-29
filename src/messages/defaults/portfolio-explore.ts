@@ -9,5 +9,13 @@ export const portfolioExploreMessages: PortfolioExploreMessages = {
     open: "Abrir vitrine",
     editor: "Editar minha vitrine",
     loading: "Carregando vitrines",
+    share: "Compartilhar",
+    publishedOn: (date) => `Publicada em ${date}`,
+    shareStatus: {
+      idle: "",
+      copied: "Link copiado",
+      shared: "Vitrine compartilhada",
+      error: "Não deu para compartilhar agora",
+    },
   },
 };

@@ -29,6 +29,8 @@ export const Showcase: StoryObj = {
       html={html}
       publishedAt="2026-11-25"
       renderHtmlFrame={frame}
+      onShare={() => {}}
+      shareStatus="copied"
       blocks={[
         {
           id: "b1",

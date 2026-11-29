@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 
 import type { PortfolioExploreCard } from "./portfolio-explore-card.js";
+import type { PortfolioShareStatus } from "./portfolio-share-status.js";
 
 /**
  * A seção de vitrines no Explorar: a de quem está lendo (ou o convite) em destaque e as demais
@@ -13,6 +14,10 @@ export type PortfolioExploreSectionProps = {
   cards: PortfolioExploreCard[];
   /** Endereço do editor da própria vitrine. */
   editorHref: string;
+  /** Compartilhar a própria vitrine; sem o gesto, o botão não aparece. */
+  onShare?: () => void;
+  /** O resultado da última tentativa de compartilhar a própria vitrine. */
+  shareStatus?: PortfolioShareStatus;
   /** A página seguinte do catálogo; sem ela, o carregar mais não aparece. */
   onLoadMore?: () => void;
   /** A página seguinte está chegando: o botão fica em espera e não repete o pedido. */

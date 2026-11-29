@@ -16,10 +16,34 @@ export const CardComVitrine: StoryObj = {
           username: "ana",
           name: "Ana Beatriz",
           avatarUrl: null,
+          title: "Ana Beatriz Souza",
           headline: "Desenho e construo interfaces para projetos comunitários.",
+          publishedAt: "25/11/2026",
           href: "/portfolio/ana",
         }}
         editorHref="/portfolio/editar"
+      />
+    </div>
+  ),
+};
+
+export const CardDaPropriaVitrine: StoryObj = {
+  render: () => (
+    <div className="max-w-sm">
+      <PortfolioCard
+        card={{
+          username: "ana",
+          name: "Ana Beatriz",
+          avatarUrl: null,
+          title: "Ana Beatriz Souza",
+          headline: "Desenho e construo interfaces para projetos comunitários.",
+          publishedAt: "25/11/2026",
+          href: "/portfolio/ana",
+        }}
+        editorHref="/portfolio/editar"
+        mine
+        onShare={() => {}}
+        shareStatus="copied"
       />
     </div>
   ),

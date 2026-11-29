@@ -11,3 +11,4 @@ export type { PortfolioErrorCardProps } from "../../types/domain/portfolio-explo
 export type { PortfolioFeedEntryProps } from "../../types/domain/portfolio-explore/portfolio-feed-entry-props.js";
 export type { PortfolioExploreSectionProps } from "../../types/domain/portfolio-explore/portfolio-explore-section-props.js";
 export type { PortfolioPointerProps } from "../../types/domain/portfolio-explore/portfolio-pointer-props.js";
+export type { PortfolioShareStatus } from "../../types/domain/portfolio-explore/portfolio-share-status.js";

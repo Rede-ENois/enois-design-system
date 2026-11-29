@@ -14,6 +14,8 @@ export type PortfolioMessages = {
     openPdf: string;
     /** Botão que abre a impressão do navegador, onde a vitrine também sai em PDF. */
     print: string;
+    /** Botão que compartilha o endereço da vitrine. */
+    share: string;
     openLink: string;
     empty: string;
     unavailable: string;
