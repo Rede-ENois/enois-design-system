@@ -36,7 +36,9 @@ describe("card de vitrine", () => {
             username: "ana",
             name: "Ana",
             avatarUrl: "https://cdn.exemplo/ana.jpg",
+            title: "Ana Souza",
             headline: "Desenho e construo interfaces.",
+            publishedAt: "25/11/2026",
             href: "/portfolio/ana",
           }}
           editorHref="/portfolio/editar"
@@ -53,6 +55,76 @@ describe("card de vitrine", () => {
     // O avatar é o de quem publicou: sem foto, o fallback mostra as iniciais do nome.
     expect(container.querySelector(".rounded-full")?.textContent).toBe("A");
     expect(container.querySelector('a[href="/portfolio/ana"]')).not.toBeNull();
+    // O título da versão no ar e a data de publicação aparecem no card.
+    expect(container.textContent).toContain("Ana Souza");
+    expect(container.textContent).toContain("Publicada em 25/11/2026");
+    // Sem o gesto de compartilhar, o botão não aparece.
+    expect(container.querySelector("button")).toBeNull();
+  });
+
+  it("o título e a data só aparecem quando o app os tem", () => {
+    act(() =>
+      root.render(
+        <PortfolioCard
+          card={{
+            username: "ana",
+            name: "Ana",
+            avatarUrl: null,
+            title: null,
+            headline: "Desenho e construo interfaces.",
+            publishedAt: null,
+            href: "/portfolio/ana",
+          }}
+          editorHref="/portfolio/editar"
+        />,
+      ),
+    );
+
+    expect(container.textContent).not.toContain("Publicada em");
+    expect(container.textContent).toContain("Desenho e construo interfaces.");
+  });
+
+  it("com o gesto de compartilhar, o botão conta o resultado em voz alta", () => {
+    const onShare = vi.fn();
+    const render = (shareStatus?: "idle" | "copied" | "shared" | "error") =>
+      act(() =>
+        root.render(
+          <PortfolioCard
+            card={{
+              username: "ana",
+              name: "Ana",
+              avatarUrl: null,
+              title: "Ana Souza",
+              headline: null,
+              publishedAt: "25/11/2026",
+              href: "/portfolio/ana",
+            }}
+            editorHref="/portfolio/editar"
+            mine
+            onShare={onShare}
+            shareStatus={shareStatus}
+          />,
+        ),
+      );
+
+    render();
+
+    const button = [...container.querySelectorAll("button")].find((item) =>
+      item.textContent?.includes("Compartilhar"),
+    ) as HTMLButtonElement;
+    expect(button).not.toBeUndefined();
+    act(() => button.click());
+    expect(onShare).toHaveBeenCalledOnce();
+    // Sem tentativa ainda, a linha do resultado não ocupa espaço.
+    expect(container.querySelector('[aria-live="polite"]')).toBeNull();
+
+    render("copied");
+    expect(container.querySelector('[aria-live="polite"]')?.textContent).toBe("Link copiado");
+
+    render("error");
+    expect(container.querySelector('[aria-live="polite"]')?.textContent).toBe(
+      "Não deu para compartilhar agora",
+    );
   });
 
   it("a própria vitrine publicada continua se chamando Sua vitrine", () => {
@@ -63,7 +135,9 @@ describe("card de vitrine", () => {
             username: "ana",
             name: "Ana",
             avatarUrl: null,
+            title: "Ana Souza",
             headline: "Desenho e construo interfaces.",
+            publishedAt: null,
             href: "/portfolio/ana",
           }}
           editorHref="/portfolio/editar"
@@ -84,7 +158,9 @@ describe("card de vitrine", () => {
             username: "ana",
             name: "Ana",
             avatarUrl: null,
+            title: null,
             headline: null,
+            publishedAt: null,
             href: "/portfolio/ana",
           }}
           editorHref="/portfolio/editar"
@@ -93,6 +169,48 @@ describe("card de vitrine", () => {
     );
 
     expect(container.textContent).toContain("Publique a sua página e as peças do seu trabalho.");
+  });
+
+  it("a seção só compartilha a própria vitrine, não as das outras pessoas", () => {
+    const onShare = vi.fn();
+    act(() =>
+      root.render(
+        <PortfolioExploreSection
+          mine={{
+            username: "ana",
+            name: "Ana",
+            avatarUrl: null,
+            title: "Ana Souza",
+            headline: null,
+            publishedAt: "25/11/2026",
+            href: "/portfolio/ana",
+          }}
+          cards={[
+            {
+              username: "bia",
+              name: "Bia",
+              avatarUrl: null,
+              title: null,
+              headline: "Ilustração e cerâmica.",
+              publishedAt: null,
+              href: "/portfolio/bia",
+            },
+          ]}
+          editorHref="/portfolio/editar"
+          onShare={onShare}
+          shareStatus="copied"
+        />,
+      ),
+    );
+
+    const buttons = [...container.querySelectorAll("button")].filter((item) =>
+      item.textContent?.includes("Compartilhar"),
+    );
+    expect(buttons).toHaveLength(1);
+    act(() => (buttons[0] as HTMLButtonElement).click());
+    expect(onShare).toHaveBeenCalledOnce();
+    expect(container.textContent).toContain("Link copiado");
+    expect(container.textContent).toContain("Publicada em 25/11/2026");
   });
 });
 
@@ -116,7 +234,9 @@ describe("seção de vitrines no Explorar", () => {
               username: "bia",
               name: "Bia",
               avatarUrl: null,
+              title: null,
               headline: "Ilustração e cerâmica.",
+              publishedAt: null,
               href: "/portfolio/bia",
             },
           ]}
@@ -143,7 +263,9 @@ describe("seção de vitrines no Explorar", () => {
       username: "bia",
       name: "Bia",
       avatarUrl: null,
+      title: null,
       headline: "Ilustração e cerâmica.",
+      publishedAt: null,
       href: "/portfolio/bia",
     },
   ];

@@ -16,6 +16,8 @@ export function PortfolioExploreSection({
   mine,
   cards,
   editorHref,
+  onShare,
+  shareStatus,
   onLoadMore,
   loadingMore = false,
   loadMoreLabel = null,
@@ -30,7 +32,13 @@ export function PortfolioExploreSection({
         <h2 className="px-2 pb-2 pt-3 text-[13px] font-bold text-text-date">{messages.title}</h2>
 
         <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-          <PortfolioCard card={mine} editorHref={editorHref} mine />
+          <PortfolioCard
+            card={mine}
+            editorHref={editorHref}
+            mine
+            onShare={onShare}
+            shareStatus={shareStatus}
+          />
 
           {cards.map((card) => (
             <PortfolioCard key={card.username} card={card} editorHref={editorHref} />

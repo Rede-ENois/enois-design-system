@@ -82,6 +82,23 @@ describe("PortfolioShowcase", () => {
     expect(onPrint).toHaveBeenCalledOnce();
   });
 
+  it("compartilha a vitrine pelo gesto do app, e só quando ele oferece", () => {
+    const share = defaultMessages.portfolioExplore.shareStatus;
+    const label = messages.share;
+    render({ html: "<p>Olá</p>" });
+    expect(host.textContent).not.toContain(label);
+
+    const onShare = vi.fn();
+    render({ html: "<p>Olá</p>", onShare, shareStatus: "copied" });
+
+    const button = [...host.querySelectorAll("button")].find(
+      (item) => item.textContent?.trim() === label,
+    ) as HTMLButtonElement;
+    act(() => button.click());
+    expect(onShare).toHaveBeenCalledOnce();
+    expect(host.querySelector('[aria-live="polite"]')?.textContent).toBe(share.copied);
+  });
+
   it("sem página e sem peças, mostra o estado vazio", () => {
     render();
     expect(host.textContent).toContain(messages.empty);
