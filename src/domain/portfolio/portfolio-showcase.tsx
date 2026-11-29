@@ -1,4 +1,4 @@
-import { ExternalLink, FileText, ImageOff, Link2, Printer } from "lucide-react";
+import { ExternalLink, FileText, ImageOff, Link2, Printer, Share2 } from "lucide-react";
 
 import { cn } from "../../lib/utils.js";
 import { useMessages } from "../../messages/messages-context.js";
@@ -6,6 +6,7 @@ import type { PortfolioBlock } from "../../types/domain/portfolio/portfolio-bloc
 import type { PortfolioShowcaseProps } from "../../types/domain/portfolio/portfolio-showcase-props.js";
 import { Button } from "../../ui/button.js";
 import { StyledName } from "../name/styled-name.js";
+import { PortfolioShareFeedback } from "../portfolio-explore/portfolio-share-feedback.js";
 
 /**
  * A vitrine profissional como qualquer pessoa a vê: a página em HTML/CSS no quadro isolado e as
@@ -26,6 +27,8 @@ export function PortfolioShowcase({
   publishedAt,
   renderHtmlFrame,
   onPrint,
+  onShare,
+  shareStatus,
   unavailable = false,
 }: PortfolioShowcaseProps) {
   const messages = useMessages().portfolioShowcase;
@@ -65,8 +68,24 @@ export function PortfolioShowcase({
               <>{messages.print}</>
             </Button>
           )}
+
+          {onShare && (
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              className="rounded-full"
+              onClick={onShare}
+            >
+              <Share2 className="h-3.5 w-3.5" aria-hidden />
+
+              <>{messages.share}</>
+            </Button>
+          )}
         </div>
       </header>
+
+      <PortfolioShareFeedback status={shareStatus} />
 
       {html && (
         <div className="overflow-hidden rounded-2xl border border-border-soft bg-surface-card">

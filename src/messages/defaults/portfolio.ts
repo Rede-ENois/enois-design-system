@@ -13,6 +13,7 @@ export const portfolioMessages: Pick<Messages, "portfolioShowcase" | "portfolioE
     mediaMissing: "A mídia desta peça não foi encontrada.",
     openPdf: "Abrir PDF",
     print: "Imprimir ou salvar em PDF",
+    share: "Compartilhar",
     openLink: "Abrir link",
     empty: "Esta vitrine ainda não tem nada publicado.",
     unavailable: "Esta vitrine não está no ar no momento.",

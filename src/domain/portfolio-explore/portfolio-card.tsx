@@ -1,14 +1,24 @@
-import { Briefcase, Eye, PenLine } from "lucide-react";
+import { Briefcase, Eye, PenLine, Share2 } from "lucide-react";
 
 import { useMessages } from "../../messages/messages-context.js";
 import type { PortfolioCardProps } from "../../types/domain/portfolio-explore/portfolio-card-props.js";
+import { Button } from "../../ui/button.js";
 import { UserAvatar } from "../avatar/user-avatar.js";
 
+import { PortfolioShareFeedback } from "./portfolio-share-feedback.js";
+
 /**
- * O card de uma vitrine. Com a vitrine no ar, mostra quem publicou e a primeira frase da página,
- * e abre a vitrine; sem ela, vira o convite para montar a própria, que leva ao editor.
+ * O card de uma vitrine. Com a vitrine no ar, mostra quem publicou, o título e a primeira frase
+ * da página, a data da publicação e as ações de abrir e compartilhar; sem ela, vira o convite para
+ * montar a própria, que leva ao editor.
  */
-export function PortfolioCard({ card, editorHref, mine = false }: PortfolioCardProps) {
+export function PortfolioCard({
+  card,
+  editorHref,
+  mine = false,
+  onShare,
+  shareStatus,
+}: PortfolioCardProps) {
   const messages = useMessages().portfolioExplore;
 
   if (!card) {
@@ -46,18 +56,52 @@ export function PortfolioCard({ card, editorHref, mine = false }: PortfolioCardP
         </p>
       </div>
 
+      {card.title && (
+        <p className="line-clamp-2 break-words text-base font-semibold text-text-strong">
+          {card.title}
+        </p>
+      )}
+
       <p className="line-clamp-2 text-sm font-normal text-muted-foreground">
         {card.headline ?? messages.mineHeadline}
       </p>
 
-      <a
-        href={card.href}
-        className="mt-auto inline-flex items-center gap-1.5 text-sm font-medium text-primary hover:underline"
-      >
-        <Eye aria-hidden className="h-3.5 w-3.5" />
+      <div className="mt-auto flex flex-wrap items-center justify-between gap-2">
+        {card.publishedAt ? (
+          <p className="text-xs font-normal text-text-subtle">
+            {messages.publishedOn(card.publishedAt)}
+          </p>
+        ) : (
+          <span />
+        )}
 
-        <>{messages.open}</>
-      </a>
+        <div className="flex flex-wrap items-center gap-2">
+          {onShare && (
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              className="rounded-full gap-1.5"
+              onClick={onShare}
+            >
+              <Share2 className="h-3.5 w-3.5" aria-hidden />
+
+              <>{messages.share}</>
+            </Button>
+          )}
+
+          <a
+            href={card.href}
+            className="inline-flex items-center gap-1.5 text-sm font-medium text-primary hover:underline"
+          >
+            <Eye aria-hidden className="h-3.5 w-3.5" />
+
+            <>{messages.open}</>
+          </a>
+        </div>
+      </div>
+
+      <PortfolioShareFeedback status={shareStatus} />
     </article>
   );
 }

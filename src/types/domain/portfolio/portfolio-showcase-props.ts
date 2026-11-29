@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 
+import type { PortfolioShareStatus } from "../portfolio-explore/portfolio-share-status.js";
 import type { ProfileHtmlFrameProps } from "../profile/profile-html-frame-props.js";
 
 import type { PortfolioAuthor } from "./portfolio-author.js";
@@ -20,6 +21,10 @@ export type PortfolioShowcaseProps = {
    * quem embute a vitrine decide se o visitante pode levar uma cópia.
    */
   onPrint?: () => void;
+  /** Compartilhar a vitrine pelo endereço da página; sem o gesto, o botão não aparece. */
+  onShare?: () => void;
+  /** O resultado da última tentativa de compartilhar, dito em voz alta ao lado do botão. */
+  shareStatus?: PortfolioShareStatus;
   /** Sem nada publicado: a última versão saiu do ar. */
   unavailable?: boolean;
 };
