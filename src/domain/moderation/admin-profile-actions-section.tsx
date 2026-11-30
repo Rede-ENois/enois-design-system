@@ -38,6 +38,7 @@ export function AdminProfileActionsSection({
   onSanction,
   onRevokeWarning,
   onDeleteAccount,
+  extraAction,
 }: AdminProfileActionsSectionProps) {
   const messages = useMessages().adminProfileActionsSection;
   const [reason, setReasonState] = useState("");
@@ -158,6 +159,8 @@ export function AdminProfileActionsSection({
 
             <>{messages.sanction}</>
           </Button>
+
+          {extraAction}
 
           {onDeleteAccount && (
             <Button
