@@ -19,4 +19,13 @@ export type HtmlEditorProps = {
    * sees here is what readers see later. Shown while the preview is on and the value is not blank.
    */
   preview: ReactNode;
+  /**
+   * Liga a prévia ao vivo com o botão que alterna "Editar HTML"/"Prévia". Desligada, o campo fica
+   * sempre à mão e a prévia (`preview`) é desenhada logo abaixo dele.
+   *
+   * Use `false` onde o arquivo é longo: alternar desmonta o campo, e um `value` controlado com
+   * centenas de milhares de caracteres pode redesenhar com um valor antigo — o campo esmaece por um
+   * instante e o que não foi gravado naquele intervalo se perde.
+   */
+  livePreview?: boolean;
 };
