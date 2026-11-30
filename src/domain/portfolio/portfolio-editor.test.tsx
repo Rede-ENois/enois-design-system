@@ -169,6 +169,20 @@ describe("PortfolioEditor", () => {
     expect(publish?.disabled).toBe(true);
   });
 
+  it("a página fica sempre no campo de código, sem o botão que troca o campo pela prévia", () => {
+    render({ html: "<p>página</p>" });
+
+    const area = host.querySelector<HTMLTextAreaElement>("textarea");
+    expect(area?.value).toBe("<p>página</p>");
+    const toggles = Array.from(host.querySelectorAll("button")).filter(
+      (element) =>
+        element.textContent === defaultMessages.htmlEditor.editHtml ||
+        element.textContent === defaultMessages.htmlEditor.preview,
+    );
+    expect(toggles).toHaveLength(0);
+    expect(host.textContent).toContain(defaultMessages.htmlEditor.savedPreview);
+  });
+
   function baseProps(overrides: Partial<PortfolioEditorProps>): PortfolioEditorProps {
     return {
       state: "ready",
