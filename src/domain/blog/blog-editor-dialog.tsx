@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 
+import { BLOG_CONTENT_MAX_LENGTH } from "../../constants/blog-content-max-length.js";
 import { useMessages } from "../../messages/messages-context.js";
 import { HtmlEditor } from "../../patterns/editor/html-editor.js";
 import type { BlogEditorDialogProps } from "../../types/domain/blog/blog-editor-dialog-props.js";
@@ -75,7 +76,7 @@ export function BlogEditorDialog({
             description={messages.themeHint}
             placeholder={messages.themePlaceholder}
             emptyPreview={messages.emptyPreview}
-            maxLength={20_000}
+            maxLength={BLOG_CONTENT_MAX_LENGTH}
             previewClassName="-mx-3 -mb-3 mt-3 h-[280px] w-full"
             preview={renderHtmlFrame({
               html: themeHtml,
