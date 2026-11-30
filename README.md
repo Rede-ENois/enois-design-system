@@ -35,6 +35,16 @@ pt-BR project defaults. `NEW_COMMUNITY_PROJECT` uses the existing project icon v
 See the [verification evidence](docs/evidence/community-project-notifications/README.md) for
 responsive captures, accessibility measurements and consumer validation limits.
 
+## Notifications page: load more per tab
+
+On the full page (`variant="page"`), `NotificationsPanel` can tell "Novas" and "Histórico"
+apart when loading more. Pass `hasMoreByTab={{ novas, historico }}`: both keys are required, and
+when it is set it alone decides the button. `onLoadMore(tab)` receives the open tab, `"novas"` or
+`"historico"`, so the app advances only the list that feeds it; a handler that ignores the
+argument keeps working. `hasMore` is deprecated: it still works when `hasMoreByTab` is absent and
+is ignored when it is set. In every case the button needs at least one row on screen and never
+shows in "Solicitações" or in the bell.
+
 ## Using it in an app
 
 `.npmrc` (GitHub Packages needs a token with `read:packages`, even for public packages):

@@ -55,7 +55,10 @@ const entry = (label: string) =>
 
 describe("ProfileEditMenu", () => {
   it("is one button that holds every profile edit", () => {
-    render({ professional: { href: "/profissional/ana", setup: false } });
+    render({
+      professional: { href: "/profissional/ana", setup: false },
+      portfolio: { href: "/portfolio/editar" },
+    });
     expect(container.querySelectorAll("button")).toHaveLength(1);
     expect(trigger().textContent).toContain("Editar perfil");
 
@@ -67,6 +70,7 @@ describe("ProfileEditMenu", () => {
       "Status",
       "Perfil profissional",
       "Currículo",
+      "Portfólio",
       "Aparência do perfil",
       "Bio em HTML",
       "Cores da interface",
@@ -74,6 +78,7 @@ describe("ProfileEditMenu", () => {
       expect(entry(label), label).toBeTruthy();
     }
     expect(entry("Perfil profissional")!.getAttribute("href")).toBe("/profissional/ana");
+    expect(entry("Portfólio")!.getAttribute("href")).toBe("/portfolio/editar");
   });
 
   it("closes and reports the pick", () => {
@@ -92,6 +97,7 @@ describe("ProfileEditMenu", () => {
     expect((entry("Enviando...") as HTMLButtonElement).disabled).toBe(true);
     expect(entry("Perfil profissional")).toBeUndefined();
     expect(entry("Ativar perfil profissional")).toBeUndefined();
+    expect(entry("Portfólio")).toBeUndefined();
   });
 });
 

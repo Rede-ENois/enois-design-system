@@ -2,6 +2,7 @@ import { useState } from "react";
 
 import { ArrowLeft, Eye, PenLine } from "lucide-react";
 
+import { BLOG_CONTENT_MAX_LENGTH } from "../../constants/blog-content-max-length.js";
 import { useMessages } from "../../messages/messages-context.js";
 import { HtmlEditor } from "../../patterns/editor/html-editor.js";
 import type { BlogPostEditorProps } from "../../types/domain/blog/blog-post-editor-props.js";
@@ -103,7 +104,7 @@ export function BlogPostEditor({
                 placeholder: messages.textHint,
                 className:
                   "min-h-[60vh] rounded-2xl border border-border bg-muted/40 px-3 py-2 text-sm font-normal",
-                maxLength: 20_000,
+                maxLength: BLOG_CONTENT_MAX_LENGTH,
                 toolbar: true,
               })
             )}
@@ -119,7 +120,7 @@ export function BlogPostEditor({
             description={messages.htmlHint}
             placeholder={messages.htmlPlaceholder}
             emptyPreview={messages.emptyPreview}
-            maxLength={20_000}
+            maxLength={BLOG_CONTENT_MAX_LENGTH}
             previewClassName="-mx-3 -mb-3 mt-3 h-[60vh] w-full"
             preview={renderHtmlFrame({
               html: body,
