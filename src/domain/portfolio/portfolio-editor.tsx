@@ -152,6 +152,9 @@ export function PortfolioEditor({
             className: "h-full w-full border-0",
             autoHeight: false,
           })}
+          // A página ocupa até 200 mil caracteres; aqui o campo fica sempre à mão e a prévia vem
+          // logo abaixo, do que já está gravado.
+          livePreview={false}
         />
 
         <div className="mt-3 flex justify-end">

@@ -20,6 +20,7 @@ export const editorMessages: EditorMessages = {
     editHtml: "Editar HTML",
     preview: "Pré-visualizar",
     previewLabel: "Pré visualização",
+    savedPreview: "Como aparece no ar, até a última gravação",
   },
   imageCropDialog: {
     loading: "Carregando a imagem...",
