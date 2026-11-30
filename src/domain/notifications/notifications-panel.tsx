@@ -49,12 +49,15 @@ export function NotificationsPanel({
   onNavigate = () => {},
   allHref,
   hasMore = false,
+  hasMoreByTab,
   loadingMore = false,
   onLoadMore,
 }: NotificationsPanelProps) {
   const messages = useMessages().notificationsPopover;
   const [tab, setTab] = useState<NotificationTab>("novas");
   const page = variant === "page";
+  const noticesTab = tab === "solicitacoes" ? null : tab;
+  const tabHasMore = noticesTab !== null && (hasMoreByTab ? hasMoreByTab[noticesTab] : hasMore);
 
   const unreadCount = notifications.filter((notification) => !notification.read).length;
   const shown = notifications.filter((notification) =>
@@ -186,10 +189,10 @@ export function NotificationsPanel({
         {/* Sem nada na tela o botao nao tem o que carregar: "Nenhuma notificacao nova" e
             "Carregar mais" juntos dizem coisas contraditorias (o servidor devolve `nextCursor`
             mesmo com a lista filtrada vazia). */}
-        {page && shown.length > 0 && hasMore && tab !== "solicitacoes" && onLoadMore && (
+        {page && shown.length > 0 && tabHasMore && noticesTab && onLoadMore && (
           <button
             type="button"
-            onClick={onLoadMore}
+            onClick={() => onLoadMore(noticesTab)}
             disabled={loadingMore}
             className="mx-auto mt-2 inline-flex h-10 items-center gap-2 rounded-full bg-surface-2 px-5 text-sm font-bold text-text-strong transition hover:bg-primary-soft disabled:opacity-60"
           >

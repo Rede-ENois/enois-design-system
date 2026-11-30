@@ -238,3 +238,28 @@ export const Page: StoryObj = {
     </div>
   ),
 };
+
+/** "Novas" already shows every unread notice; only "Histórico" has more pages. */
+export const PageLoadMorePerTab: StoryObj = {
+  render: () => (
+    <div className="mx-auto max-w-xl p-4">
+      <NotificationsPanel
+        variant="page"
+        notifications={pageNotifications}
+        requests={[]}
+        requestsLoading={false}
+        acceptingActorId={null}
+        rejectingActorId={null}
+        markAllPending={false}
+        onMarkAllRead={() => {}}
+        onMarkAsRead={() => {}}
+        onAcceptConnection={() => {}}
+        onRejectConnection={() => {}}
+        onOpenNotification={() => {}}
+        preferencesHref="#preferencias"
+        hasMoreByTab={{ novas: false, historico: true }}
+        onLoadMore={() => {}}
+      />
+    </div>
+  ),
+};
