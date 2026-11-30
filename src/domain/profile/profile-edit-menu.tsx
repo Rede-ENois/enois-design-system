@@ -6,6 +6,7 @@ import {
   FileText,
   IdCard,
   ImageIcon,
+  LayoutTemplate,
   MessageSquareText,
   Palette,
   Settings,
@@ -64,6 +65,7 @@ export function ProfileEditMenu({
   photoBusy = false,
   coverBusy = false,
   professional,
+  portfolio,
 }: ProfileEditMenuProps) {
   const messages = useMessages().profileEditMenu;
   const [open, setOpen] = useState(false);
@@ -130,6 +132,13 @@ export function ProfileEditMenu({
           <FileText aria-hidden />
           <Label text={messages.resume} hint={messages.resumeHint} />
         </button>
+
+        {portfolio && (
+          <AppLink href={portfolio.href} onClick={() => setOpen(false)} className={ITEM_CLASS}>
+            <LayoutTemplate aria-hidden />
+            <Label text={messages.portfolio} hint={messages.portfolioHint} />
+          </AppLink>
+        )}
       </Group>
 
       <Group title={messages.groups.look}>

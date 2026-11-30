@@ -135,6 +135,8 @@ export type ProfileMessages = {
     professionalHint: string;
     resume: string;
     resumeHint: string;
+    portfolio: string;
+    portfolioHint: string;
     look: string;
     lookHint: string;
     appearance: string;

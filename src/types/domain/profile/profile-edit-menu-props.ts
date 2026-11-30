@@ -17,4 +17,9 @@ export type ProfileEditMenuProps = {
    * the person cannot have one, and the entry is left out.
    */
   professional?: { href: string; setup: boolean } | null;
+  /**
+   * Where the person edits their own portfolio page. Absent when there is nothing to link to, and
+   * the entry is left out.
+   */
+  portfolio?: { href: string } | null;
 };

@@ -143,6 +143,8 @@ export const profileMessages: ProfileMessages = {
     professionalHint: "Sua vitrine para empresas",
     resume: "Currículo",
     resumeHint: "PDF para anexar nas candidaturas",
+    portfolio: "Portfólio",
+    portfolioHint: "Sua página de apresentação",
     look: "Aparência do perfil",
     lookHint: "O tema que quem visita vê",
     appearance: "Cores da interface",
