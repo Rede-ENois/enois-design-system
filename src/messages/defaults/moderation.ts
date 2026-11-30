@@ -80,6 +80,18 @@ export const moderationMessages: ModerationMessages = {
     cancel: "Cancelar",
     error: "Não foi possível remover a publicação.",
   },
+  adminSupporterSealAction: {
+    label: "Registrar apoiador",
+    title: "Registrar o selo de apoiador",
+    description:
+      "Use quando a doação chegou e o comprovante não foi reconhecido. O selo fica registrado na conta com o motivo.",
+    confirm: "Registrar selo",
+    cancel: "Cancelar",
+    reasonPlaceholder: "Motivo (mínimo 10 caracteres)",
+    reasonTooShort: "O motivo precisa de pelo menos 10 caracteres.",
+    alreadyGranted: "Selo de apoiador já registrado",
+    error: "Não foi possível registrar o selo de apoiador.",
+  },
   appealsSection: {
     title: "Moderação · recursos",
     description:

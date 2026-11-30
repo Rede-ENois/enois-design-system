@@ -67,6 +67,17 @@ export type ModerationMessages = {
     cancel: string;
     error: string;
   };
+  adminSupporterSealAction: {
+    label: string;
+    title: string;
+    description: string;
+    confirm: string;
+    cancel: string;
+    reasonPlaceholder: string;
+    reasonTooShort: string;
+    alreadyGranted: string;
+    error: string;
+  };
   appealsSection: {
     title: string;
     description: string;

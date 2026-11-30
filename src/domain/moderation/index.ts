@@ -9,6 +9,7 @@ export { AdminEntityPanel } from "./admin-entity-panel.js";
 export { AdminMembersSection } from "./admin-members-section.js";
 export { AdminProfileActionsSection } from "./admin-profile-actions-section.js";
 export { AdminRemovePostAction } from "./admin-remove-post-action.js";
+export { AdminSupporterSealAction } from "./admin-supporter-seal-action.js";
 export { AppealsSection } from "./appeals-section.js";
 export { ContributionsSection } from "./contributions-section.js";
 export { IdentityReleaseSection } from "./identity-release-section.js";
@@ -40,6 +41,7 @@ export type { AdminProfileAction } from "../../types/domain/moderation/admin-pro
 export type { AdminProfileActionsData } from "../../types/domain/moderation/admin-profile-actions-data.js";
 export type { AdminProfileActionsSectionProps } from "../../types/domain/moderation/admin-profile-actions-section-props.js";
 export type { AdminRemovePostActionProps } from "../../types/domain/moderation/admin-remove-post-action-props.js";
+export type { AdminSupporterSealActionProps } from "../../types/domain/moderation/admin-supporter-seal-action-props.js";
 export type { AppealData } from "../../types/domain/moderation/appeal-data.js";
 export type { AppealsSectionProps } from "../../types/domain/moderation/appeals-section-props.js";
 export type { ContributionsSectionProps } from "../../types/domain/moderation/contributions-section-props.js";

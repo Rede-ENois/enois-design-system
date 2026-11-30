@@ -1,3 +1,5 @@
+import type { ReactNode } from "react";
+
 import type { AdminHistoryRowData } from "./admin-history-row-data.js";
 import type { AdminProfileActionsData } from "./admin-profile-actions-data.js";
 import type { AdminSanctionRequest } from "./admin-sanction-request.js";
@@ -20,4 +22,9 @@ export type AdminProfileActionsSectionProps = {
    * without it the button is not offered, so an administrator cannot reach a backend that lacks it.
    */
   onDeleteAccount?: (reason: string) => Promise<boolean>;
+  /**
+   * Ação extra montada pelo app nesta seção (ex.: `AdminSupporterSealAction`). O slot existe para
+   * que uma ação da conta não obrigue o app a desenhar um painel próprio.
+   */
+  extraAction?: ReactNode;
 };
