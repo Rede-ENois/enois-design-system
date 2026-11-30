@@ -1,6 +1,6 @@
 {
   "name": "@rede-enois/design-system",
-  "version": "0.48.6",
+  "version": "0.48.7",
   "description": "Énois design system: tokens and React components consumed by enois-frontend.",
   "license": "GPL-3.0-only",
   "type": "module",
