@@ -12,6 +12,8 @@ export type FigurinhaComunidadeEnvioProps = {
   podeEnviar: boolean;
   onEnviar: () => void;
   erro: string | null;
+  /** O que aconteceu com a imagem escolhida, ao lado da ajuda do arquivo. */
+  avisoArquivo?: string | null;
   labels: {
     titulo: string;
     intro: string;
