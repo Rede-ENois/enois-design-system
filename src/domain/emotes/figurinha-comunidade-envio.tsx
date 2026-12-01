@@ -22,6 +22,7 @@ export function FigurinhaComunidadeEnvio({
   podeEnviar,
   onEnviar,
   erro,
+  avisoArquivo,
   labels,
   onAbrirDiretrizes,
   onEntrar,
@@ -64,6 +65,8 @@ export function FigurinhaComunidadeEnvio({
       </label>
 
       <p className="text-xs text-text-subtle">{labels.ajudaArquivo(KB)}</p>
+
+      {avisoArquivo && <p className="text-xs text-text-subtle">{avisoArquivo}</p>}
 
       <label className="flex flex-col gap-1 text-sm text-text-strong">
         {labels.codigo}
