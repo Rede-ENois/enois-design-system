@@ -36,6 +36,7 @@ export function SandboxedHtmlFrame({
   maxHeight,
   clip = false,
   stretchFirstChild,
+  containerType = false,
   theme,
   themeStyleElementId,
   lite = false,
@@ -127,11 +128,60 @@ export function SandboxedHtmlFrame({
     };
   }, [grows, html, measure]);
 
+  /**
+   * Quadro de página: o quadro preenche o pai, o documento dentro dele recebe essa altura, a
+   * medida do conteúdo sai DEPOIS, e só então o quadro passa a ter a altura do conteúdo.
+   *
+   * Isso não é detalhe de ordem: o quadro nasce escondido (`visibility:hidden`) porque a primeira
+   * pintura ainda não sabe o tamanho. Sem este passo, a página media dentro de uma janela de
+   * alguns pixels e o quadro "crescia" até a altura do primeiro elemento — virava uma faixa com o
+   * topo da página, e a página inteira ficava escondida atrás da rolagem de dentro.
+   *
+   * O `load` entra aqui de proposito: quando ele chega, o fim do efeito abaixo ja apagou a altura
+   * gravada no `<html>` (o `srcdoc` e reconstruido a cada render). Sem aplicar de novo, a pagina
+   * media numa janela de zero pixel, a conta dava zero, e o quadro ficava escondido para sempre.
+   */
+  useEffect(() => {
+    if (!containerType || !grows) return;
+    const element = frame.current;
+    if (!element) return;
+
+    const apply = () => {
+      const root = element.contentDocument?.documentElement;
+      const altura = elementHeight(element);
+      if (!root || altura <= 0) return;
+      root.style.height = `${altura}px`;
+    };
+    const handleLoad = () => {
+      apply();
+      measure();
+    };
+
+    apply();
+    measure();
+    element.addEventListener("load", handleLoad);
+    const observer =
+      typeof ResizeObserver === "undefined" ? null : new ResizeObserver(() => apply());
+    observer?.observe(element);
+    return () => {
+      element.removeEventListener("load", handleLoad);
+      observer?.disconnect();
+    };
+  }, [containerType, grows, measure]);
+
+  const frameStyle: Record<string, string | number> = { colorScheme: theme };
+  if (grows && measured) {
+    frameStyle.height = measured;
+  }
+  if (containerType && grows && !measured) {
+    frameStyle.visibility = "hidden";
+  }
+
   return (
     <iframe
       ref={frame}
       title={title}
-      srcDoc={buildDocument(html, innerPadding, clip, fill)}
+      srcDoc={buildDocument(html, innerPadding, clip, fill, containerType)}
       // Por padrão, o HTML colado não recebe scripts e mantém origem legível apenas para a medição.
       // O modo SoundCloud troca a origem legível por origem opaca e libera scripts para o iframe
       // aninhado; a CSP continua bloqueando scripts do documento e restringindo frames ao player.
@@ -154,9 +204,14 @@ export function SandboxedHtmlFrame({
       className={cn("w-full border-0 bg-transparent", className)}
       // A classe do chamador continua valendo como altura ate a medida chegar (o SSR nao mede):
       // o estilo em linha e que manda depois dela.
-      style={{ colorScheme: theme, ...(grows && measured ? { height: measured } : {}) }}
+      style={frameStyle}
     />
   );
+}
+
+/** Altura renderizada do quadro, em pixels: o número que o documento dele recebe como janela. */
+function elementHeight(element: HTMLIFrameElement | null): number {
+  return Math.round(element?.getBoundingClientRect().height ?? 0);
 }
 
 /**
@@ -186,7 +241,12 @@ const FRAME_CSP = [
  * o que quiser. Fundos e textos usam `light-dark()`: o pai grava `color-scheme` light ou dark no
  * quadro, e a cor acompanha o tema do app em vez do sistema operacional.
  */
-function buildBaseCss(innerPadding: boolean, clip: boolean, fill: boolean): string {
+function buildBaseCss(
+  innerPadding: boolean,
+  clip: boolean,
+  fill: boolean,
+  containerType: boolean,
+): string {
   const padding = innerPadding ? "14px 16px" : "0";
   // Faixa recortada (capa): o que passar da altura do quadro fica escondido em vez de virar barra
   // de rolagem — barra dentro de uma capa denuncia que ali dentro tem uma página, e não uma faixa.
@@ -194,7 +254,9 @@ function buildBaseCss(innerPadding: boolean, clip: boolean, fill: boolean): stri
   // A frame with a fixed height (a cover) hands that height down, so an author's `height:100%`
   // fills the strip instead of collapsing to its content. A frame that grows with its content
   // must not: the page would measure its own height and feed it back.
-  const height = fill ? "height:100%;" : "";
+  // Página: o `<html>` preenche a janela ATUAL do quadro (que o pai ajusta antes de medir), para
+  // valerem as dinâmicas dela — barra de rolagem, 50vh, `position:sticky` — como numa aba.
+  const height = fill || containerType ? "height:100%;" : "";
   const stretch = fill ? "\nbody>:first-child{min-height:100%}" : "";
   return `*{box-sizing:border-box}
 html,body{margin:0;${height}${overflow}}${stretch}
@@ -219,7 +281,13 @@ blockquote{margin:.6em 0;padding-left:12px;border-left:3px solid light-dark(#ddd
 border:1px dashed light-dark(#cfcfd6,#4a4860);margin:.8em 0}`;
 }
 
-function buildDocument(html: string, innerPadding: boolean, clip: boolean, fill: boolean): string {
+function buildDocument(
+  html: string,
+  innerPadding: boolean,
+  clip: boolean,
+  fill: boolean,
+  containerType: boolean,
+): string {
   return [
     '<!doctype html><html lang="pt-BR"><head>',
     `<meta http-equiv="Content-Security-Policy" content="${FRAME_CSP}">`,
@@ -227,7 +295,7 @@ function buildDocument(html: string, innerPadding: boolean, clip: boolean, fill:
     // telefone (e o print sai inteiro, sem rolagem).
     '<meta name="viewport" content="width=device-width, initial-scale=1">',
     '<base target="_blank">',
-    `<style>${buildBaseCss(innerPadding, clip, fill)}</style>`,
+    `<style>${buildBaseCss(innerPadding, clip, fill, containerType)}</style>`,
     "</head><body>",
     html,
     "</body></html>",
