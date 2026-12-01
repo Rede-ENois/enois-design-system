@@ -347,7 +347,7 @@
   },
   "src/patterns/html-frame/sandboxed-html-frame.tsx": {
     "local/style-only-css-vars": {
-      "count": 2
+      "count": 1
     },
     "no-restricted-syntax": {
       "count": 2

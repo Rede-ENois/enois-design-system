@@ -43,6 +43,18 @@ export type SandboxedHtmlFrameProps = {
    * primeiro bloco, gigante, e o sumiço do resto parecia corte na metade.
    */
   stretchFirstChild?: boolean;
+  /**
+   * Lê o HTML como uma PÁGINA, não como um documento que cresce com o conteúdo: o quadro nasce
+   * com a altura do pai, o `<html>` do autor recebe exatamente essa altura (então `50vh`,
+   * `position:sticky` e a barra de rolagem funcionam como numa aba), o conteúdo é medido nessa
+   * janela, e a altura final do quadro é essa medida.
+   *
+   * É para quem mostra o HTML CRU de página inteira — a vitrine publicada, por exemplo, que pode
+   * ser um único `div` de 100% de altura. Sem isto, essa página media dentro de uma janela de
+   * alguns pixels e o quadro crescia até a altura do primeiro elemento: uma faixa com o topo da
+   * página, e o resto escondido. Exige `autoHeight`.
+   */
+  containerType?: boolean;
   /** App theme: written into the frame so author CSS follows the app instead of the OS. */
   theme: ThemeName;
   /**

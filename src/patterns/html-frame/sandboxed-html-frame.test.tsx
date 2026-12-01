@@ -14,7 +14,12 @@ const root = createRoot(container);
 
 afterEach(() => act(() => root.render(null)));
 
-const srcDoc = (props: { autoHeight?: boolean; clip?: boolean; stretchFirstChild?: boolean }) => {
+const srcDoc = (props: {
+  autoHeight?: boolean;
+  clip?: boolean;
+  stretchFirstChild?: boolean;
+  containerType?: boolean;
+}) => {
   act(() =>
     root.render(
       <SandboxedHtmlFrame html="<div>capa</div>" title="Capa" theme="light" {...props} />,
@@ -46,5 +51,26 @@ describe("SandboxedHtmlFrame height", () => {
     const doc = srcDoc({ autoHeight: false, stretchFirstChild: false });
     expect(doc).toContain("html,body{margin:0;");
     expect(doc).not.toContain("body>:first-child");
+  });
+
+  it("a page frame hands the current window down, so size-dependent page CSS works", () => {
+    // A vitrine publicada é HTML de página inteira (às vezes um div de 100%): ele precisa receber
+    // a altura da janela para medirem barra de rolagem, 50vh e sticky antes da medida final.
+    expect(srcDoc({ containerType: true })).toContain("html,body{margin:0;height:100%;");
+    // O primeiro filho é conteúdo de página: esticá-lo empurraria o resto para fora do quadro.
+    expect(srcDoc({ containerType: true })).not.toContain("body>:first-child");
+    // Documento que cresce com o conteúdo continua sem altura imposta.
+    expect(srcDoc({})).not.toContain("height:100%");
+  });
+
+  it("the page frame waits for the first measurement before painting", () => {
+    act(() =>
+      root.render(
+        <SandboxedHtmlFrame html="<div>página</div>" title="Página" theme="light" containerType />,
+      ),
+    );
+    const frame = container.querySelector("iframe");
+    // Em jsdom o quadro não tem altura; o que o teste prende é a regra: sem medida, escondido.
+    expect(frame?.style.visibility).toBe("hidden");
   });
 });
