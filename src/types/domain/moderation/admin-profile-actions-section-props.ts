@@ -27,4 +27,10 @@ export type AdminProfileActionsSectionProps = {
    * que uma ação da conta não obrigue o app a desenhar um painel próprio.
    */
   extraAction?: ReactNode;
+  /**
+   * Onde a ação extra aparece: `account` (padrão) junto de advertir/sancionar/excluir conta, dentro
+   * do formulário que pede o motivo; `own` num cartão próprio, para ações com motivo e diálogo
+   * próprios (ex.: `AdminSupporterSealAction`).
+   */
+  extraActionSide?: "account" | "own";
 };
