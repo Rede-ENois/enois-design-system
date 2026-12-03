@@ -154,6 +154,20 @@ describe("ProfilePhotoCarousel", () => {
     expect(reset()).toBeNull();
   });
 
+  it("a foto mantém a própria proporção: a vertical não é esticada na caixa (#1221)", async () => {
+    render();
+
+    await clicar(miniaturas()[0]);
+    const fotoAberta = dialogo().querySelector("img:not([alt=''])");
+    if (!fotoAberta) throw new Error("foto aberta não renderizada");
+
+    // `w-auto h-auto` vence a deformação padrão do flex, que é quem esticava a foto.
+    expect(fotoAberta.className).toContain("object-contain");
+    expect(fotoAberta.className).toMatch(/\bh-auto\b/);
+    expect(fotoAberta.className).toMatch(/\bw-auto\b/);
+    expect(fotoAberta.className).toMatch(/\bmax-h-full\b/);
+  });
+
   it("trocar de foto volta o zoom ao natural", async () => {
     render();
 

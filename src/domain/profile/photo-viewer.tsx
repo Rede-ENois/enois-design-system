@@ -81,9 +81,11 @@ export function ProfilePhotoViewer({ photos, index, onIndexChange }: ProfilePhot
         }}
         className="flex h-[92dvh] w-[94vw] max-w-none items-center justify-center overflow-hidden border-0 bg-black/90 p-0 shadow-none"
       >
+        {/* A caixa não aperta a foto em altura: a <img> tem `w-auto h-auto` e proporção própria,
+            então o flex não a deforma e a foto vertical aparece inteira (#1221 do front). */}
         <DialogTitle className="sr-only">{messages.counter(index + 1, photos.length)}</DialogTitle>
 
-        <figure className="relative flex max-h-full max-w-full items-center justify-center">
+        <figure className="relative flex h-full max-h-full w-full max-w-full items-center justify-center">
           {foto.mediaSpoiler && !revelada ? (
             <button
               type="button"
@@ -202,7 +204,7 @@ function FotoAmpliada({
   setPan,
   alternarToqueDuplo,
 }: {
-  foto: { mediaUrl: string; description: string | null };
+  foto: { mediaUrl: string; description: string | null; largura?: number; altura?: number };
   escala: number;
   pan: { x: number; y: number };
   arrastando: RefObject<{ px: number; py: number; ox: number; oy: number } | null>;
@@ -213,6 +215,8 @@ function FotoAmpliada({
     <img
       src={foto.mediaUrl}
       alt={foto.description ?? ""}
+      width={foto.largura}
+      height={foto.altura}
       draggable={false}
       onDoubleClick={alternarToqueDuplo}
       onPointerDown={(event) => {
@@ -231,7 +235,7 @@ function FotoAmpliada({
       onPointerUp={() => {
         arrastando.current = null;
       }}
-      className="max-h-full max-w-full touch-none select-none object-contain [transform:translate(var(--pan-x),var(--pan-y))_scale(var(--escala))]"
+      className="h-auto max-h-full w-auto max-w-full touch-none select-none object-contain [transform:translate(var(--pan-x),var(--pan-y))_scale(var(--escala))]"
       style={{ "--pan-x": `${pan.x}px`, "--pan-y": `${pan.y}px`, "--escala": escala }}
     />
   );
