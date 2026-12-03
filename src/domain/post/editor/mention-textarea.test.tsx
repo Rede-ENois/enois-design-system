@@ -39,6 +39,13 @@ describe("MentionTextarea", () => {
     expect(html).toContain('data-max-length="1200"');
   });
 
+  it("não deixa o corretor do iOS pintar o texto (lateral do É Nóis #1225)", () => {
+    const html = render();
+
+    expect(html).toContain('spellCheck="false"');
+    expect(html).toContain('autoCorrect="off"');
+  });
+
   it("recolhe a formatação atrás do botão de três pontos", () => {
     const html = renderWithMenu();
 
