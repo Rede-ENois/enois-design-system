@@ -39,6 +39,7 @@ export function AdminProfileActionsSection({
   onRevokeWarning,
   onDeleteAccount,
   extraAction,
+  extraActionSide,
 }: AdminProfileActionsSectionProps) {
   const messages = useMessages().adminProfileActionsSection;
   const [reason, setReasonState] = useState("");
@@ -104,6 +105,10 @@ export function AdminProfileActionsSection({
         </h2>
       </div>
 
+      {/* Ação com motivo e diálogo próprios (ex.: `AdminSupporterSealAction`) não mora no cartão
+          que pede o motivo da sanção: tem o seu (#459). */}
+      {extraActionSide === "own" && <div className="surface-card space-y-2 p-4">{extraAction}</div>}
+
       <div className="surface-card space-y-3 p-4">
         <p className="text-sm text-text-subtle">{messages.description(target)}</p>
 
@@ -160,7 +165,7 @@ export function AdminProfileActionsSection({
             <>{messages.sanction}</>
           </Button>
 
-          {extraAction}
+          {extraActionSide !== "own" && extraAction}
 
           {onDeleteAccount && (
             <Button

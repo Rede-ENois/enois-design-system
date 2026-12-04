@@ -799,6 +799,11 @@ export function MentionTextarea({
         aria-controls={stickerMenu ? stickerMenu.id : undefined}
         aria-expanded={stickerMenu ? true : undefined}
         contentEditable="plaintext-only"
+        // No iOS o campo cai para contentEditable="true" e o corretor do sistema pinta as palavras
+        // com as marcas de corretagem, que parecem um teclado quebrado (lateral do É Nóis #1225).
+        spellCheck={false}
+        autoCorrect="off"
+        autoCapitalize="sentences"
         suppressContentEditableWarning
         data-placeholder={placeholder}
         data-max-length={maxLength}
