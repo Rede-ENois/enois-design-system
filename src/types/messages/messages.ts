@@ -57,6 +57,7 @@ import type { SupportUsMessages } from "./support-us-messages.js";
 import type { TalentBankMessages } from "./talent-bank-messages.js";
 import type { TermometroMessages } from "./termometro-messages.js";
 import type { UiMessages } from "./ui-messages.js";
+import type { WalletEconomyMessages } from "./wallet-economy-messages.js";
 import type { WalletMessages } from "./wallet-messages.js";
 import type { WellbeingMessages } from "./wellbeing-messages.js";
 import type { WhatsNewMessages } from "./whats-new-messages.js";
@@ -92,6 +93,7 @@ export type Messages = SanctionsMessages &
   GamesMessages &
   AppearanceMessages &
   WalletMessages &
+  WalletEconomyMessages &
   SecurityMessages &
   ProfileMessages &
   JobsMessages &
