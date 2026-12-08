@@ -12,6 +12,7 @@ export type WalletEconomyMessages = {
     rewardsEmpty: string;
     rewardsHint: string;
     rewardsMore: (hidden: number) => string;
+    titlesTitle: string;
     kind: { rbu: string; rpa: string };
     reasonLabel: string;
   };
