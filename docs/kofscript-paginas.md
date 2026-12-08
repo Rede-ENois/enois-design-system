@@ -39,7 +39,7 @@ app (enois.ia.br)                       origem de conteúdo (paginas.enois.ia.br
 
 Todas as mensagens são um envelope com `protocolo: 1`, `tipo`, `token`.
 
-Quadro → pai: `KOF_QUADRO_PRONTO` (anúncio com o token da instância), `KOF_SCRIPTS`,
+Quadro → pai: `KOF_QUADRO_PRONTO` (o anúncio da ponte, `token: null` + `chave`), `KOF_SCRIPTS`,
 `KOF_RESULTADO`, `KOF_FIM`, `KOF_ALTURA`, `KOF_ERRO` (`HTML_GRANDE`, `SCRIPT_GRANDE`,
 `RUNTIME_INVALIDO`).
 
@@ -49,9 +49,22 @@ versao }`), `KOF_PONTE` (pedido de re-anúncio).
 Regras:
 
 - O quadro é de **origem opaca**: o navegador entrega `event.origin === "null"` e um
-  `postMessage` com origem fixa não chega. Por isso o pai envia a `"*"` e identifica o quadro por
-  `event.source === iframe.contentWindow` **mais** o token do anúncio. Payloads fora do contrato
-  são descartados (tipos, índices, alturas negativas etc.).
+  `postMessage` com origem fixa não chega — nem do quadro para o pai. Por isso tudo vai a `"*"`; o
+  gate é `event.source` (só a janela-mãe / só a janela do quadro) **mais** o token.
+- **O token é do pai.** O primeiro anúncio do quadro (`KOF_QUADRO_PRONTO`, da ponte do documento)
+  chega com `token: null` e uma `chave` sorteada pelo quadro; o pai guarda a primeira chave, gera
+  `kof-<uuid>` e manda no `KOF_INICIAR` (e no `KOF_RUNTIME`). A ponte — script clássico, fixado
+  pelo hash do CSP, que o markup do autor não reescreve — guarda esse token; o módulo do quadro lê
+  dele. O token nunca muda: um quadro roda uma conversa só. O `KOF_PONTE` é só "você está aí?": a
+  ponte responde com o mesmo anúncio (sem token, mesma chave), sem abrir nada.
+- **CSP com dois hashes inline**: o script clássico da ponte e o `<script type="module">` do
+  quadro. O hash do módulo só sai depois de o hash da ponte entrar no CSP (o `<meta>` faz parte do
+  texto hasheado), por isso o build do design-system calcula os dois
+  ([`scripts/montar-kof-dist.mjs`](../scripts/montar-kof-dist.mjs)) sobre `sandbox/kof-sandbox.html`
+  e o backend serve o `dist/` sem tocar no arquivo.
+- Payloads fora do contrato são descartados (tipos, token, índices, alturas negativas etc.). O
+  HTML do autor vira nós por `DOMParser` + `importNode` (documento inerte próprio), sem sink de
+  `innerHTML`.
 - O pai baixa o runtime e o `pacote.json` da origem de conteúdo **sem credencial**
   (`credentials: "omit"`), confere o SHA-256 do texto e só então entrega ao quadro. Hash errado =
   falha fechada: a página aparece sem os scripts.
@@ -62,8 +75,9 @@ Regras:
 - **Origem separada** (`paginas.enois.ia.br`), **sandbox sem `allow-same-origin`**: sem cookie,
   sem `localStorage`/`sessionStorage`, sem DOM do app, sem sessão. O browser de verdade confirma
   (ver "Testes").
-- **CSP do quadro**: `default-src 'none'; script-src blob: 'sha256-<inline>'; connect-src 'none';
-worker-src 'none'; form-action 'none'; base-uri 'none'; frame-ancestors <domínios do site>`.
+- **CSP do quadro**: `default-src 'none'; script-src 'sha256-<ponte>' blob: 'sha256-<módulo>';
+connect-src 'none'; worker-src 'none'; form-action 'none'; base-uri 'none'; frame-ancestors
+<domínios do site>`.
   Nada de `eval`/`Function` do código do autor: o runtime é o oficial, e o código passa pelo
   interpretador — o quadro não executa JS do autor. `frame-src` libera os provedores de mídia.
 - **A ponte HTTP**: só `GET/HEAD` de `/kof/kof-runtime.mjs` e `/kof/pacote.json` passam pelo gate de

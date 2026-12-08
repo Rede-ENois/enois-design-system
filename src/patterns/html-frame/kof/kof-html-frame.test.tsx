@@ -75,10 +75,22 @@ function montar(props: Partial<Parameters<typeof KofHtmlFrame>[0]> = {}) {
       );
       await new Promise((r) => setTimeout(r, 0));
     });
+  montagemAtual = { posts };
   return { iframe, posts, destinos, receber };
 }
 
-const anuncio = (token = "tk-1") => ({
+// O primeiro anuncio no navegador vem da ponte do documento, SEM token (o pai escolhe o dele no
+// `KOF_INICIAR`); o modulo re-anuncia com o token do pai.
+let montagemAtual: { posts: Array<Record<string, unknown>> } = { posts: [] };
+
+/** Abre a conversa como no navegador (anuncio sem token) e devolve o token que o PAI escolheu. */
+const abrirConversa = async (receber: (dados: unknown, origem?: string) => Promise<void>) => {
+  await receber(anuncio());
+  const { posts } = montagemAtual;
+  return posts.find((p) => p.tipo === "KOF_INICIAR")!.token as string;
+};
+
+const anuncio = (token: string | null = null) => ({
   protocolo: PROTOCOLO_KOF,
   tipo: "KOF_QUADRO_PRONTO",
   token,
@@ -106,15 +118,19 @@ describe("KofHtmlFrame", () => {
     expect(iframe.getAttribute("referrerpolicy")).toBe("no-referrer");
   });
 
-  it("anúncio do quadro dispara KOF_INICIAR e KOF_RUNTIME com o texto conferido", async () => {
+  it("anúncio sem token do quadro dispara KOF_INICIAR com o token do pai e KOF_RUNTIME conferido", async () => {
     const { posts, receber } = montar();
     await receber(anuncio());
-    expect(posts.find((p) => p.tipo === "KOF_INICIAR")).toMatchObject({
+    const iniciar = posts.find((p) => p.tipo === "KOF_INICIAR")!;
+    expect(iniciar).toMatchObject({
       protocolo: PROTOCOLO_KOF,
-      token: "tk-1",
       html: HTML,
       tetoDePassos: 400_000,
     });
+    expect(iniciar.token).toMatch(/^kof-[0-9a-f-]{36}$/);
+    await vi.waitFor(() =>
+      expect(posts.find((p) => p.tipo === "KOF_RUNTIME")?.token).toBe(iniciar.token),
+    );
     await vi.waitFor(() => expect(posts.some((p) => p.tipo === "KOF_RUNTIME")).toBe(true));
     const runtime = posts.find((p) => p.tipo === "KOF_RUNTIME")!.runtime as {
       texto: string;
@@ -134,8 +150,9 @@ describe("KofHtmlFrame", () => {
     expect(posts.map((p) => p.tipo)).toEqual(["KOF_INICIAR", "KOF_RUNTIME"]);
     expect(destinos.every((alvo) => alvo === "*")).toBe(true);
     // Resposta do quadro com a origem real (só quando não há sandbox) também passa.
+    const token = posts.find((p) => p.tipo === "KOF_INICIAR")!.token;
     await receber(
-      { protocolo: PROTOCOLO_KOF, tipo: "KOF_ALTURA", token: "tk-1", altura: 640 },
+      { protocolo: PROTOCOLO_KOF, tipo: "KOF_ALTURA", token, altura: 640 },
       ORIGEM.origem,
     );
     expect(container.querySelector("iframe")!.getAttribute("style")).toContain(
@@ -145,7 +162,7 @@ describe("KofHtmlFrame", () => {
 
   it("ignora anúncios e mensagens com token, origem ou tipo forjados", async () => {
     const { posts, receber } = montar();
-    await receber(anuncio("tk-1"));
+    const token = await abrirConversa(receber);
     await esperarRuntime(posts);
     posts.length = 0;
     const aoResultado = vi.fn();
@@ -161,11 +178,17 @@ describe("KofHtmlFrame", () => {
       "https://evil.test",
     );
     await receber({ ...anuncio("outro-token") });
-    await receber({ protocolo: 2, tipo: "KOF_ALTURA", token: "tk-1", altura: 999 });
+    await receber({
+      protocolo: PROTOCOLO_KOF,
+      tipo: "KOF_ALTURA",
+      token: "outro-token",
+      altura: 999,
+    });
+    await receber({ protocolo: 2, tipo: "KOF_ALTURA", token, altura: 999 });
     await receber({
       protocolo: PROTOCOLO_KOF,
       tipo: "KOF_EVAL",
-      token: "tk-1",
+      token,
       codigo: "alert(1)",
     });
     void aoResultado;
@@ -175,30 +198,31 @@ describe("KofHtmlFrame", () => {
 
   it("a segunda conversa não recomeça: novo anúncio depois do início é ignorado", async () => {
     const { posts, receber } = montar();
-    await receber(anuncio());
+    await abrirConversa(receber);
     await esperarRuntime(posts);
     posts.length = 0;
     await receber(anuncio());
+    await receber(anuncio("outro-token"));
     expect(posts).toHaveLength(0);
   });
 
   it("KOF_ALTURA move o quadro; o teto de 20.000 px segura um valor absurdo", async () => {
     const { iframe, receber } = montar();
-    await receber(anuncio());
-    await receber({ protocolo: PROTOCOLO_KOF, tipo: "KOF_ALTURA", token: "tk-1", altura: 812 });
+    const token = await abrirConversa(receber);
+    await receber({ protocolo: PROTOCOLO_KOF, tipo: "KOF_ALTURA", token, altura: 812 });
     expect(iframe.getAttribute("style")).toContain("--altura-quadro: 812px");
-    await receber({ protocolo: PROTOCOLO_KOF, tipo: "KOF_ALTURA", token: "tk-1", altura: 50_000 });
+    await receber({ protocolo: PROTOCOLO_KOF, tipo: "KOF_ALTURA", token, altura: 50_000 });
     expect(iframe.getAttribute("style")).toContain("--altura-quadro: 20000px");
   });
 
   it("KOF_RESULTADO chega ao callback do chamador", async () => {
     const aoResultado = vi.fn();
     const { receber } = montar({ aoResultado });
-    await receber(anuncio());
+    const token = await abrirConversa(receber);
     await receber({
       protocolo: PROTOCOLO_KOF,
       tipo: "KOF_RESULTADO",
-      token: "tk-1",
+      token,
       indice: 0,
       output: "a",
       error: null,
@@ -209,16 +233,16 @@ describe("KofHtmlFrame", () => {
 
   it("KOF_ERRO vira aviso visível, e para o canal", async () => {
     const { posts, receber } = montar();
-    await receber(anuncio());
+    const token = await abrirConversa(receber);
     await receber({
       protocolo: PROTOCOLO_KOF,
       tipo: "KOF_ERRO",
-      token: "tk-1",
+      token,
       codigo: "RUNTIME_INVALIDO",
     });
     expect(container.textContent).toContain("recusado pelo quadro");
     posts.length = 0;
-    await receber({ protocolo: PROTOCOLO_KOF, tipo: "KOF_ALTURA", token: "tk-1", altura: 400 });
+    await receber({ protocolo: PROTOCOLO_KOF, tipo: "KOF_ALTURA", token, altura: 400 });
     expect(posts).toHaveLength(0);
   });
 

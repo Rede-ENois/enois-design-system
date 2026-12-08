@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { cn } from "../../../lib/utils.js";
 import type { KofHtmlFrameProps } from "../../../types/patterns/kof-html-frame-props.js";
 import type { MensagemIniciar } from "../../../types/patterns/kof-mensagem-iniciar.js";
+import type { MensagemPonte } from "../../../types/patterns/kof-mensagem-ponte.js";
 
 import { extrairScriptsKof } from "./leitura.js";
 import {
@@ -24,8 +25,8 @@ const ALTURA_PADRAO = 320;
  * Por que um quadro so para isto, e nao `SandboxedHtmlFrame`: o quadro de leitura nao roda script
  * e deixa o documento legivel daqui (para medir). O codigo do autor precisa do OPOSTO — rodar, e
  * nao alcancar nada do app. Entao: origem opaca, um unico canal `postMessage` tipado (ver
- * `./protocolo`), e o pai so fala com o quadro depois do `KOF_QUADRO_PRONTO` dele — que carrega o
- * token da conversa.
+ * `./protocolo`), e o pai so fala com o quadro depois do `KOF_QUADRO_PRONTO` dele. O token da
+ * conversa e do PAI (vai no `KOF_INICIAR`); o primeiro anuncio traz `null`.
  *
  * O interpretador nao viaja com o app: o pai o baixa da origem do quadro, confere o SHA-256 do
  * `pacote.json` do build, e so entao entrega o texto. Se o hash nao bate, o quadro nao recebe nada
@@ -88,12 +89,17 @@ export function KofHtmlFrame({
       setAviso(motivo);
     };
 
-    const abrirConversa = (anuncioToken: string) => {
-      token = anuncioToken;
+    const abrirConversa = () => {
+      // O token e do PAI, nao do quadro: o primeiro anuncio (da ponte do documento) vem sem token,
+      // e o quadro so aceita o `KOF_INICIAR` com este. O texto do quadro e o unico script alem da
+      // ponte que o CSP deixa rodar (hash), mas o token e o runtime ficam fora do texto — um script
+      // de autor que consiga se passar pelo modulo nao tem com que abrir a conversa.
+      token = `kof-${crypto.randomUUID()}`;
+      const daConversa = token;
       const iniciar: MensagemIniciar = {
         protocolo: PROTOCOLO_KOF,
         tipo: "KOF_INICIAR",
-        token: anuncioToken,
+        token: daConversa,
         html,
         tetoDePassos,
       };
@@ -102,7 +108,7 @@ export function KofHtmlFrame({
         try {
           const runtime = await prepararRuntime(origem, buscar);
           if (!vivo) return;
-          postar({ protocolo: PROTOCOLO_KOF, tipo: "KOF_RUNTIME", token: anuncioToken, runtime });
+          postar({ protocolo: PROTOCOLO_KOF, tipo: "KOF_RUNTIME", token: daConversa, runtime });
         } catch {
           terminar("Não foi possível carregar o interpretador do KofScript.");
         }
@@ -113,16 +119,16 @@ export function KofHtmlFrame({
       if (!vivo) return;
       if (event.source !== elemento.contentWindow || !origemDoQuadro(event.origin)) return;
       const dados = event.data as Record<string, unknown> | null;
-      // O anuncio abre a conversa: a partir dele o token desta instancia vale para os dois lados.
+      // O anuncio abre a conversa — venha ele da ponte (sem token) ou do modulo (com este token).
       if (
         token === null &&
         dados !== null &&
         typeof dados === "object" &&
         dados.protocolo === PROTOCOLO_KOF &&
         dados.tipo === "KOF_QUADRO_PRONTO" &&
-        typeof dados.token === "string"
+        (dados.token === null || typeof dados.token === "string")
       ) {
-        abrirConversa(dados.token);
+        abrirConversa();
         return;
       }
       if (token === null) return;
