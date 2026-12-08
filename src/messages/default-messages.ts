@@ -59,6 +59,7 @@ import { supportMessages } from "./defaults/support.js";
 import { talentBankMessages } from "./defaults/talent-bank.js";
 import { termometroMessages } from "./defaults/termometro.js";
 import { uiMessages } from "./defaults/ui.js";
+import { walletEconomyMessages } from "./defaults/wallet-economy.js";
 import { walletMessages } from "./defaults/wallet.js";
 import { wellbeingMessages } from "./defaults/wellbeing.js";
 import { whatsNewMessages } from "./defaults/whats-new.js";
@@ -87,6 +88,7 @@ export const defaultMessages: Messages = {
   ...gamesMessages,
   ...appearanceMessages,
   ...walletMessages,
+  ...walletEconomyMessages,
   ...securityMessages,
   ...profileMessages,
   ...developersMessages,
