@@ -4,6 +4,11 @@ import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { Maximize2, X } from "lucide-react";
 
 import { useMessages } from "../../../messages/messages-context.js";
+import {
+  KofHtmlFrame,
+  ORIGEM_KOF_PADRAO,
+  extrairScriptsKof,
+} from "../../../patterns/html-frame/index.js";
 import type { PostPageProps } from "../../../types/domain/post/post-page-props.js";
 import { Dialog, DialogContent, DialogTitle } from "../../../ui/dialog.js";
 
@@ -18,10 +23,55 @@ import { Dialog, DialogContent, DialogTitle } from "../../../ui/dialog.js";
  * O documento vem da ORIGEM DE CONTEUDO (`/pages/{id}`), separada da origem do app — e por isso o
  * quadro pode liberar script (o player de terceiros precisa) sem que o HTML colado alcance a sessao
  * de quem le. Sem essa origem configurada, cai no modo embutido, que nao roda script nenhum.
+ *
+ * Pagina com KofScript tem um quadro proprio: quando o HTML (`pageHtml`) traz `<script type="text/kof">`
+ * e a pagina vem da origem de conteudo, entra o `KofHtmlFrame` — sandbox de origem opaca que roda os
+ * scripts com o interpretador oficial servido em `/kof/*` daquela origem. O interpretador NAO roda no
+ * iframe de pagina comum (a CSP do documento e `script-src 'none'`) nem no quadro de reserva: sem
+ * origem de conteudo, a pagina aparece sem os scripts executarem.
  */
-export function PostPage({ pageUrl, embedHeight, frame }: PostPageProps) {
+export function PostPage({ pageUrl, embedHeight, frame, pageHtml = null }: PostPageProps) {
   const messages = useMessages().postPage;
   const [expanded, setExpanded] = useState(false);
+
+  // `null` ate o corpo chegar (a listagem nao traz o HTML da pagina): ai a pagina segue o caminho
+  // de sempre, e a troca para o quadro de Kof acontece quando o conteudo e conhecido.
+  const paginaKof =
+    pageUrl !== null && pageHtml !== null && extrairScriptsKof(pageHtml).length > 0
+      ? { html: pageHtml, origem: new URL(pageUrl).origin }
+      : null;
+
+  const quadro = (lazy: boolean, alturaKof?: number) =>
+    pageUrl === null ? (
+      frame
+    ) : paginaKof ? (
+      // O quadro cresce ate a altura da pagina e o excedente rola AQUI (dentro da janela do post) —
+      // por isso `overflow-auto` em vez do `overflow-hidden` do iframe de pagina comum.
+      <KofHtmlFrame
+        html={paginaKof.html}
+        origem={{ ...ORIGEM_KOF_PADRAO, origem: paginaKof.origem }}
+        title={messages.frameTitle}
+        altura={alturaKof}
+        className="h-full overflow-auto"
+      />
+    ) : (
+      // Origem separada: aqui o quadro PODE rodar script (o player vive dentro da página) sem
+      // que isso dê acesso ao app — é a origem diferente, não a política, que garante o corte.
+      // Sem `allow-same-origin` o player do YouTube não monta; com ela, mas em outra origem,
+      // o documento não alcança nada do énóis. `autoplay` na delegação é o que deixa acontecer
+      // o autoplay pedido dentro da página (o `autoplay=1` do player de terceiros e o vídeo do
+      // próprio autor) — a página só pode repassar o que este quadro concede.
+      <iframe
+        title={messages.frameTitle}
+        src={pageUrl}
+        sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox"
+        allow="autoplay; fullscreen"
+        allowFullScreen
+        referrerPolicy="no-referrer"
+        loading={lazy ? "lazy" : undefined}
+        className="h-full w-full bg-white"
+      />
+    );
 
   return (
     // `-mx-*` cancela o padding do card do post: a página encosta nas laterais em vez de flutuar
@@ -30,26 +80,7 @@ export function PostPage({ pageUrl, embedHeight, frame }: PostPageProps) {
       {/* Altura fixa de "post de ~800 caracteres": nos dois modos o que passar rola por dentro,
           então a página nunca estica a lista. A largura continua a do post. */}
       <div className="w-full overflow-hidden" style={{ height: embedHeight }}>
-        {pageUrl ? (
-          // Origem separada: aqui o quadro PODE rodar script (o player vive dentro da página) sem
-          // que isso dê acesso ao app — é a origem diferente, não a política, que garante o corte.
-          // Sem `allow-same-origin` o player do YouTube não monta; com ela, mas em outra origem,
-          // o documento não alcança nada do énóis. `autoplay` na delegação é o que deixa acontecer
-          // o autoplay pedido dentro da página (o `autoplay=1` do player de terceiros e o vídeo do
-          // próprio autor) — a página só pode repassar o que este quadro concede.
-          <iframe
-            title={messages.frameTitle}
-            src={pageUrl}
-            sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox"
-            allow="autoplay; fullscreen"
-            allowFullScreen
-            referrerPolicy="no-referrer"
-            loading="lazy"
-            className="h-full w-full bg-white"
-          />
-        ) : (
-          frame
-        )}
+        {quadro(true, embedHeight)}
       </div>
 
       <div className="mt-2 flex justify-end">
@@ -82,19 +113,7 @@ export function PostPage({ pageUrl, embedHeight, frame }: PostPageProps) {
             <DialogTitle>{messages.dialogTitle}</DialogTitle>
           </span>
 
-          {pageUrl ? (
-            <iframe
-              title={messages.frameTitle}
-              src={pageUrl}
-              sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox"
-              allow="autoplay; fullscreen"
-              allowFullScreen
-              referrerPolicy="no-referrer"
-              className="h-full w-full bg-white"
-            />
-          ) : (
-            frame
-          )}
+          {quadro(false)}
         </DialogContent>
       </Dialog>
     </div>
