@@ -9,6 +9,13 @@ export type PostPageProps = {
   /** Altura do quadro embutido no post (o que passar rola por dentro). */
   embedHeight: number;
   /**
+   * HTML da página como foi publicado (já sanitizado). É o que decide se a página tem KofScript:
+   * com `pageUrl` e `<script type="text/kof">` no HTML, o quadro vira o `KofHtmlFrame`, que roda os
+   * scripts com o interpretador oficial na origem de conteúdo. Sem o corpo (ainda não chegou), a
+   * página segue exatamente o caminho de sempre.
+   */
+  pageHtml?: string | null;
+  /**
    * Fallback frame (sandboxed HTML, full size, no inner padding, no auto height), rendered when
    * there is no `pageUrl`, both in the post and in the full-screen dialog.
    */
