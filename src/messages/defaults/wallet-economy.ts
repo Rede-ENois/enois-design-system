@@ -15,6 +15,7 @@ export const walletEconomyMessages: WalletEconomyMessages = {
     rewardsHint:
       "Cada recebimento diz por que existe: a renda básica é de todos; os títulos do RPA vêm de contribuições avaliadas.",
     rewardsMore: (hidden) => `Mostrar mais ${hidden} recebimento(s)`,
+    titlesTitle: "Títulos",
     kind: {
       rbu: "Renda básica",
       rpa: "Contribuição",

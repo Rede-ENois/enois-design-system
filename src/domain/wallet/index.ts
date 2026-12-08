@@ -1,6 +1,7 @@
 export { FrameShop } from "./frame-shop.js";
 export { EconomySummaryCard } from "./economy-summary-card.js";
 export { EconomyRewardsList } from "./economy-rewards-list.js";
+export { EconomyTitlesList } from "./economy-titles-list.js";
 export { TransferFeePreview } from "./transfer-fee-preview.js";
 export { AdminEconomyPanel } from "./admin-economy-panel.js";
 export type { FrameShopItem } from "../../types/domain/wallet/frame-shop-item.js";
@@ -13,6 +14,8 @@ export type { EconomyRewardKind } from "../../types/domain/wallet/economy-reward
 export type { WalletTransferFee } from "../../types/domain/wallet/wallet-transfer-fee.js";
 export type { EconomySummaryProps } from "../../types/domain/wallet/economy-summary-props.js";
 export type { EconomyRewardsProps } from "../../types/domain/wallet/economy-rewards-props.js";
+export type { EconomyTitle } from "../../types/domain/wallet/economy-title.js";
+export type { EconomyTitlesProps } from "../../types/domain/wallet/economy-titles-props.js";
 export type { TransferFeePreviewProps } from "../../types/domain/wallet/transfer-fee-preview-props.js";
 export type { AdminEconomyProps } from "../../types/domain/wallet/admin-economy-props.js";
 export type { AdminEconomyRow } from "../../types/domain/wallet/admin-economy-row.js";
