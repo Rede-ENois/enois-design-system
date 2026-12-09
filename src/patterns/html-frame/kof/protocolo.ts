@@ -1,12 +1,12 @@
 /**
- * O contrato entre o app (pai, `KofHtmlFrame`) e o quadro do KofScript (`kof-sandbox.html`,
- * servido na origem de conteudo).
+ * O contrato entre o app (pai, `KofHtmlFrame`) e o quadro do KofScript (`sandbox/kof-sandbox.html`,
+ * servido pela própria app e montado por `srcdoc` — a mesma origem do app, mas sandbox sem
+ * `allow-same-origin`, ou seja, ORIGEM OPACA depois do sandbox).
  *
- * O canal e `postMessage` so: o quadro tem origem OPACA (sandbox sem `allow-same-origin`), entao o
- * pai nao le o documento nem o documento le o pai — tudo passa por mensagens, cada uma com
- * `protocolo` + `tipo` + `token` conferidos. Um `tipo` que nao esta aqui nao existe, e um `tipo`
- * desconhecido que chega e ignorado. Nao ha ponte generica: nao existe "executar isto no quadro"
- * nem "ler aquilo do app".
+ * O canal e `postMessage` so: o pai nao le o documento e o documento nao le o pai — tudo passa por
+ * mensagens, cada uma com `protocolo` + `tipo` + `token` conferidos. Um `tipo` que nao esta aqui nao
+ * existe, e um `tipo` desconhecido que chega e ignorado. Nao ha ponte generica: nao existe
+ * "executar isto no quadro" nem "ler aquilo do app".
  */
 import type { MensagemQuadro } from "../../../types/patterns/kof-mensagem-quadro.js";
 import type { OrigemKof } from "../../../types/patterns/kof-origem.js";
@@ -68,26 +68,23 @@ export function mensagemDoQuadro(dados: unknown, token: string): MensagemQuadro 
   }
 }
 
+/** O caso normal: tudo em `/kof/` da própria app (origem vazia = a do documento). */
 export const ORIGEM_KOF_PADRAO: OrigemKof = {
   origem: "",
-  caminhoQuadro: "/kof/kof-sandbox.html",
   caminhoRuntime: "/kof/kof-runtime.mjs",
   caminhoPacote: "/kof/pacote.json",
 };
 
-/** URL absoluta do quadro, com a barra normalizada (`https://x.com/kof/kof-sandbox.html`). */
-export function urlDoQuadro(o: OrigemKof): string {
-  return new URL(o.caminhoQuadro, `${o.origem}/`).href;
-}
-
 /** URL absoluta do interpretador (o pai baixa e confere; o quadro recebe o texto). */
 export function urlDoRuntime(o: OrigemKof): string {
-  return new URL(o.caminhoRuntime, `${o.origem}/`).href;
+  // Origem vazia = própria origem do documento: o caminho relativo resolve nela (e `new URL` com
+  // base "/" não vale).
+  return o.origem === "" ? o.caminhoRuntime : new URL(o.caminhoRuntime, `${o.origem}/`).href;
 }
 
 /** URL absoluta do `pacote.json`. */
 export function urlDoPacote(o: OrigemKof): string {
-  return new URL(o.caminhoPacote, `${o.origem}/`).href;
+  return o.origem === "" ? o.caminhoPacote : new URL(o.caminhoPacote, `${o.origem}/`).href;
 }
 
 /** O pacote so vale se tiver a versao e o hash do arquivo no formato esperado. */
@@ -112,8 +109,8 @@ export async function sha256Hex(texto: string): Promise<string> {
 
 /**
  * O jeito padrao de buscar os arquivos do quadro: `no-store` para a versao certa nao envelhecer em
- * cache, `omit` porque a busca nao leva credencial nenhuma, `cors` porque a origem do conteudo e
- * outra.
+ * cache e `omit` porque a busca nao leva credencial nenhuma. A origem e a do proprio app; `cors`
+ * fica porque o mesmo pacote tambem serve testes e Storybook de outra porta.
  */
 export async function buscarSemCredencial(url: string): Promise<string> {
   const resposta = await fetch(url, { credentials: "omit", cache: "no-store", mode: "cors" });

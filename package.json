@@ -38,9 +38,9 @@
       "import": "./dist/domain/index.js"
     },
     "./styles.css": "./dist/styles.css",
-    "./kof/kof-sandbox.html": "./dist/kof/kof-sandbox.html",
     "./kof/kof-runtime.mjs": "./dist/kof/kof-runtime.mjs",
-    "./kof/pacote.json": "./dist/kof/pacote.json"
+    "./kof/pacote.json": "./dist/kof/pacote.json",
+    "./kof/kof-sandbox.html": "./dist/kof/kof-sandbox.html"
   },
   "scripts": {
     "build": "npm run build:ts && cp src/styles.css dist/styles.css && if [ -d src/assets ]; then cp -R src/assets dist/assets; fi && node scripts/montar-kof-dist.mjs",

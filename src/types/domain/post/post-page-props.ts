@@ -10,9 +10,9 @@ export type PostPageProps = {
   embedHeight: number;
   /**
    * HTML da página como foi publicado (já sanitizado). É o que decide se a página tem KofScript:
-   * com `pageUrl` e `<script type="text/kof">` no HTML, o quadro vira o `KofHtmlFrame`, que roda os
-   * scripts com o interpretador oficial na origem de conteúdo. Sem o corpo (ainda não chegou), a
-   * página segue exatamente o caminho de sempre.
+   * com `<script type="text/kof">` no HTML, o quadro vira o `KofHtmlFrame`, que roda os scripts com
+   * o interpretador oficial da própria app (`/kof/*`) — com ou sem origem de conteúdo. Sem o corpo
+   * (ainda não chegou), a página segue exatamente o caminho de sempre.
    */
   pageHtml?: string | null;
   /**
