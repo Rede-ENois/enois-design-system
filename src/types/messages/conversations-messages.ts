@@ -31,8 +31,12 @@ export type ConversationsMessages = {
     activate: string;
     loading: string;
     passwordPrompt: string;
+    /** Explains what the password does (it opens the server's encrypted copy, it is not sent as chat). */
+    passwordHint: string;
     passwordPlaceholder: string;
     passwordError: string;
+    /** Shown under the password field: resetting the login password does not open old messages. */
+    passwordForgot: string;
     definePrompt: string;
     newPasswordPlaceholder: string;
     confirmPasswordPlaceholder: string;

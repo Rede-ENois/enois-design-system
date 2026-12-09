@@ -72,3 +72,48 @@ describe("E2eSetupBanner", () => {
     expect(container.querySelectorAll("input")).toHaveLength(2);
   });
 });
+
+describe("E2eSetupBanner: recuperar a senha das mensagens", () => {
+  function openPassword(onSetupWithPassword: (password: string) => Promise<boolean>) {
+    act(() =>
+      root.render(
+        <E2eSetupBanner
+          hasPassword
+          onSetupWithPassword={onSetupWithPassword}
+          onDefinePassword={async () => true}
+        />,
+      ),
+    );
+    act(() => container.querySelector("button")!.click());
+    return container.querySelector("input")!;
+  }
+
+  it("presents the step as recovering the messages and says resetting the login password does not open old ones", () => {
+    openPassword(async () => true);
+
+    expect(container.textContent).toContain("Digite a senha do seu login");
+    expect(container.textContent).toContain(
+      "Redefinir a senha do login não abre as mensagens antigas",
+    );
+  });
+
+  it("hands the login password to the app so it can restore the key", async () => {
+    const onSetupWithPassword = vi.fn(async () => true);
+    const input = openPassword(onSetupWithPassword);
+
+    type(input, "senha-da-ana");
+    await submit();
+
+    expect(onSetupWithPassword).toHaveBeenCalledWith("senha-da-ana");
+  });
+
+  it("keeps the field and asks again when the password is wrong", async () => {
+    const input = openPassword(async () => false);
+
+    type(input, "errada");
+    await submit();
+
+    expect(container.textContent).toContain("Senha incorreta. Confira e tente de novo.");
+    expect(container.querySelector("input")).not.toBeNull();
+  });
+});
