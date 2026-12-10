@@ -22,22 +22,11 @@ export function urlDoDocumento(origem: string = ""): string {
 }
 
 /**
- * O texto de um `<script>` inline do quadro, pelo início EXATO da tag de abertura. A abertura é
- * procurada no HTML CRU, nunca no texto sem comentários: tirar os `<!-- -->` só encurta o arquivo e
- * desloca a tag certa, e o corte cai no comentário do CSS ou no do `<head>`. Comentário do HTML
- * dentro da tag (entre a abertura e o primeiro `</script>`) continua valendo como código dela.
- */
-export function textoInline(html: string, abertura: string): string {
-  const inicio = html.indexOf(abertura);
-  const fim = html.indexOf("</script>", inicio + abertura.length);
-  if (inicio < 0 || fim < 0) throw new Error(`kof-sandbox.html sem ${abertura}`);
-  return html.slice(inicio + abertura.length, fim);
-}
-
-/**
- * O texto que o navegador entrega a cada `<script>` inline do quadro: da tag de abertura até o
- * fechamento MAIS PRÓXIMO, sem olhar comentário nem string — é o que o parser do HTML faz, e o hash
- * do CSP tem de sair daqui (um fechamento citado corta o script no meio para o CSP).
+ * Os inlines do quadro como o parser do HTML os entrega: o corpo de cada `<script>` vai da tag de
+ * abertura até o fechamento MAIS PRÓXIMO, e a leitura segue DEPOIS dele. Nada de proibir trechos no
+ * texto: se um comentário citar uma tag de abertura, o parser abre um script ali, e o hash do CSP é
+ * o dessa leitura. A soma dos corpos é o texto que o navegador executa, e nenhum deles pode começar
+ * num comentário de HTML — é o `quadroPronto` que cobra isso.
  */
 export function scriptDoDocumento(html: string): string[] {
   const abre = /<script\b[^>]*>/gi;
@@ -47,15 +36,17 @@ export function scriptDoDocumento(html: string): string[] {
     const inicio = achado.index + achado[0].length;
     fecha.lastIndex = inicio;
     const fecho = fecha.exec(html);
-    const texto = fecho ? html.slice(inicio, fecho.index) : html.slice(inicio);
-    if (texto.trim() !== "") textos.push(texto);
-    if (!fecho) break;
+    if (!fecho) {
+      textos.push(html.slice(inicio));
+      break;
+    }
+    textos.push(html.slice(inicio, fecho.index));
     abre.lastIndex = fecha.lastIndex;
   }
   return textos;
 }
 
-/** A ponte e o módulo, na ordem do documento (o teste compara as duas com `textoInline`). */
+/** A ponte e o módulo, na ordem do documento. */
 export function scriptsDoQuadro(html: string): { ponte: string; modulo: string } {
   const [ponte, modulo] = scriptDoDocumento(html);
   if (ponte === undefined || modulo === undefined) {
@@ -69,9 +60,21 @@ export function sha256Base64(texto: string): string {
   return createHash("sha256").update(texto, "utf8").digest("base64");
 }
 
-/** O quadro com os hashes no lugar (a mesma conta do build). Falha se um placeholder sobrar. */
+/**
+ * O quadro com os hashes no lugar (a mesma conta do build). Falha se um placeholder sobrar ou se um
+ * dos dois inlines começar em comentário: o `textoInline` de antes do conserto (comentários fora,
+ * corte no HTML cru) devolvia exatamente isso, e o CSP bloqueava a ponte e o módulo calado.
+ */
 export function quadroPronto(html: string): string {
   const { ponte, modulo } = scriptsDoQuadro(html);
+  for (const [nome, corpo] of [
+    ["ponte", ponte],
+    ["módulo", modulo],
+  ] as const) {
+    if (corpo.trimStart().startsWith("<!--")) {
+      throw new Error(`o texto do ${nome} cai num comentário de HTML`);
+    }
+  }
   const hashModulo = sha256Base64(modulo);
   const hashPonte = sha256Base64(ponte);
   const pronto = html

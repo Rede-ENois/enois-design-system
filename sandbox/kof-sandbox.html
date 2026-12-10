@@ -3,7 +3,9 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <!-- Politica do QUADRO (o cabecalho que serve este arquivo espelha a mesma coisa):
+    <!-- Politica do QUADRO (o cabecalho que serve este arquivo espelha a mesma coisa). Sem
+     nada que comece um comentario de comentario (abertura ou duplo hifen) nem citacoes de tag:
+     escritos, o parser fecharia este comentario cedo e o texto ate a ponte sairia da pagina.
      - `script-src` so os dois inlines deste arquivo (hashes gerados no build: a ponte classica e o
        modulo) e o blob: do interpretador — o texto conferido pelo SHA-256 antes de importar; nada
        de origem externa.
@@ -71,8 +73,8 @@
       #pagina:empty {
         display: none;
       }
-      /* A saída do Kof: colada embaixo da página, discreta e sempre visível — um script que não roda
-     não pode sumir em silêncio (o Playground diz o mesmo dos "gaps honestos"). */
+      /* A saida do Kof: colada embaixo da pagina, discreta e sempre visivel, porque um script que
+     nao roda nao pode sumir em silencio. */
       #saida {
         margin: 14px 0 0;
         padding: 0;
@@ -124,7 +126,8 @@
 
       NADA de tag de script escrita aqui nem no codigo abaixo: o parser do HTML corta este script no
       primeiro fechamento que encontrar, mesmo dentro de um comentario, e o que sobra nao roda. Por
-      isso os literais saem de `concat` (o teste `kof-sandbox.test.ts` confere peca por peca).
+      isso os literais saem de `concat` e as citacoes de tag nao aparecem (o parser nao le string
+      nem comentario). O teste `kof-sandbox.test.ts` confere peca por peca.
     -->
     <script>
       (function () {
@@ -145,8 +148,8 @@
           );
         }
 
-        // Anuncio da ponte: no parse (antes do modulo) e a cada `KOF_PONTE` do pai — o pai nunca muda
-        // de chave, e so o primeiro anuncio com conteudo abre a conversa.
+        // Anuncio da ponte: uma vez no parse (antes do modulo), e de novo a cada `KOF_PONTE` do pai —
+        // o pai nunca muda de chave, e so o primeiro anuncio com conteudo abre a conversa.
         function limparMarkupDeScript() {
           if (limpo) return;
           limpo = true;

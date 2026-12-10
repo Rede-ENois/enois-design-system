@@ -2,13 +2,7 @@ import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { describe, expect, it, vi } from "vitest";
 
-import {
-  documentoDoQuadro,
-  quadroPronto,
-  scriptDoDocumento,
-  sha256Base64,
-  textoInline,
-} from "./quadro.js";
+import { documentoDoQuadro, quadroPronto, scriptDoDocumento, sha256Base64 } from "./quadro.js";
 
 const RAIZ = new URL("../../../../", import.meta.url);
 const ler = (relativo: string) => readFileSync(new URL(relativo, RAIZ), "utf8");
@@ -43,24 +37,40 @@ describe("quadro do KofScript", () => {
   const fonte = ler("sandbox/kof-sandbox.html");
   const runtime = ler("src/patterns/html-frame/kof/kof-runtime.mjs");
 
-  it("os hashes do CSP são os SHA-256 da ponte e do módulo, e nada fica com placeholder", () => {
-    const ponte = textoInline(fonte, "\n    <script>");
-    const modulo = textoInline(fonte, '<script type="module">');
+  it("os hashes do CSP são os SHA-256 do texto que o navegador entrega", () => {
+    const entregue = scriptDoDocumento(fonte);
+    expect(entregue).toHaveLength(2);
     const pronto = quadroPronto(fonte);
-    expect(pronto).toContain(`'sha256-${sha256Base64(ponte)}'`);
-    expect(pronto).toContain(`'sha256-${sha256Base64(modulo)}'`);
+    for (const texto of entregue) expect(pronto).toContain(`'sha256-${sha256Base64(texto)}'`);
     expect(pronto).not.toContain("__KOF_SHA256_");
+    // e os dois textos rodam de verdade: a ponte anuncia, o módulo fala o protocolo.
+    expect(anunciosDaPonte(entregue[0])).toContain("KOF_QUADRO_PRONTO");
+    expect(entregue[1]).toContain("KOF_INICIAR");
   });
 
-  it("o hash do CSP é do texto que o navegador entrega ao script", () => {
-    // O quadro já saiu com o hash da ponte calculado como o texto de módulo (a tag de abertura e o
-    // comentário do `<head>` iam junto): o CSP recusava a ponte e o quadro nunca anunciava.
+  it("nenhum dos dois inlines começa num comentário de HTML", () => {
+    // O `textoInline` de antes do conserto tirava os comentários e cortava o HTML cru com o índice
+    // do texto sem eles: módulo e ponte saíam de dentro do comentário do módulo e do CSS. O CSP
+    // recusava os dois, e o quadro ficava calado.
     const entregue = scriptDoDocumento(fonte);
-    const pronto = quadroPronto(fonte);
-    expect(entregue).toHaveLength(2);
-    for (const texto of entregue) expect(pronto).toContain(`'sha256-${sha256Base64(texto)}'`);
-    expect(textoInline(fonte, "\n    <script>")).toBe(entregue[0]);
-    expect(textoInline(fonte, '<script type="module">')).toBe(entregue[1]);
+    for (const texto of entregue) expect(texto.trimStart()).not.toMatch(/^<!--/);
+    // Do comentário do `<head>` até a ponte não pode nascer outro comentário: o parser fecharia o
+    // primeiro cedo e o texto até a ponte sairia da página (o `<title>` sumia junto).
+    const cabeca = fonte.slice(fonte.indexOf("<!--"), fonte.indexOf("</head>"));
+    const corpo = cabeca.slice(4, cabeca.indexOf("-->"));
+    expect(cabeca.match(/<!--/g)).toHaveLength(1);
+    expect(corpo).not.toContain("--");
+  });
+
+  it("o controle: a conta antiga (comentários fora, índice no HTML cru) erra o texto", () => {
+    const antigo = (abertura: string) => {
+      const inicio = fonte.replace(/<!--[\s\S]*?-->/g, "").indexOf(abertura);
+      const fim = fonte.indexOf("</script>", inicio + abertura.length);
+      return fonte.slice(inicio + abertura.length, fim);
+    };
+    const [ponte, modulo] = scriptDoDocumento(fonte);
+    expect(antigo("\n    <script>")).not.toBe(ponte);
+    expect(antigo('<script type="module">')).not.toBe(modulo);
   });
 
   it("o interpretador embutido confere com o pacote", () => {
@@ -91,21 +101,11 @@ describe("quadro do KofScript", () => {
     expect(fonte).toContain("form-action 'none'");
   });
 
-  it("a ponte roda inteira com o texto que o navegador entrega", () => {
-    // Um fechamento de script citado num comentário já derrubou a ponte: o parser corta o script ali,
-    // o que sobra não parseia e o quadro nunca anuncia. Os dois scripts têm de chegar inteiros — a
-    // ponte anuncia, o módulo carrega o interpretador — e o último texto do documento não pode ser um
-    // resto que o navegador engole.
+  it("a ponte anuncia uma vez no parse e o módulo não sobra engolido", () => {
     const entregue = scriptDoDocumento(fonte);
-    // Um "fechamento" de script citado no comentário do módulo já o cortou em duas partes no
-    // navegador (a primeira parte parseia: erro só em tempo de execução, "Unexpected token '?'").
-    expect(entregue).toHaveLength(2);
-    expect(entregue[0]).toContain("KOF_QUADRO_PRONTO");
+    // O anúncio é só do parse: repetir dentro da mesma execução dobrava a mensagem no `srcdoc`.
+    expect(anunciosDaPonte(entregue[0])).toEqual(["KOF_QUADRO_PRONTO"]);
     expect(entregue[0].trimEnd().endsWith("})();")).toBe(true);
-    // Dois fechamentos de verdade: um a mais cortaria o documento e o último texto viraria o resto
-    // engolido pelo navegador (até o fim do arquivo, com o markup junto).
     expect(entregue[1].trimEnd()).not.toContain("<html");
-    // e a ponte não só parseia: ela anuncia ao pai.
-    expect(anunciosDaPonte(entregue[0])).toContain("KOF_QUADRO_PRONTO");
   });
 });
