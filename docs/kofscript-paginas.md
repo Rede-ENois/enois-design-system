@@ -36,9 +36,9 @@ app (enois.ia.br)
 └───────────────────────────────┘            └────────────────────────────────────────┘
 ```
 
-- O documento do quadro vem do **pacote** (o mesmo para todas as superfícies: post, bio, capa…),
-  versionado em `sandbox/kof-sandbox.html` e montado com os hashes do CSP em `quadro.ts`. O HTML do
-  autor é o corpo da mensagem `KOF_INICIAR`, não um `src` remoto.
+- O documento do quadro é **o mesmo para todas as superfícies** (post, bio, capa…): a fonte
+  `sandbox/kof-sandbox.html` vira texto em `quadro.ts`, que calcula os hashes do CSP e entrega por
+  `srcdoc`. O HTML do autor é o corpo da mensagem `KOF_INICIAR`, não um `src` remoto.
 - Sem `<script type="text/kof">` no HTML, nada muda: o quadro comum de antes.
 - Este documento descreve o quadro. O que cada superfície faz (sanitização no backend, onde o
   componente entra no front) fica nos PRs de cada superfície.
