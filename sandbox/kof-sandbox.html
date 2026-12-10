@@ -117,10 +117,14 @@
     <!--
       PONTE DO HANDSHAKE, em script classico ANTES do modulo.
       Por que existe: o token da conversa nasce no pai e e guardado aqui, num script que o CSP fixa
-      pelo hash. Se o token vivesse so no modulo, um `<script type="text/kof">` do autor que fechasse
-      o modulo poderia deixar um `<script>` de verdade (markup estranho, montado de novo) falando com
-      o pai no lugar dele. Assim: o modulo le o token da ponte, e a ponte e a unica coisa que responde
-      ao pedido de anuncio antes do modulo. Mesmo espirito do markup do autor: markup nao e codigo.
+      pelo hash. Se o token vivesse so no modulo, o script Kof do autor que fechasse o modulo
+      poderia deixar um script de verdade (markup estranho, montado de novo) falando com o pai no
+      lugar dele. Assim: o modulo le o token da ponte, e a ponte e a unica coisa que responde ao
+      pedido de anuncio antes do modulo. Mesmo espirito do markup do autor: markup nao e codigo.
+
+      NADA de tag de script escrita aqui nem no codigo abaixo: o parser do HTML corta este script no
+      primeiro fechamento que encontrar, mesmo dentro de um comentario, e o que sobra nao roda. Por
+      isso os literais saem de `concat` (o teste `kof-sandbox.test.ts` confere peca por peca).
     -->
     <script>
       (function () {
@@ -149,7 +153,12 @@
           document.querySelectorAll("script").forEach(function (script) {
             if (script.type === "module") return;
             const fonte = script.textContent;
-            if (fonte.includes('type="text/kof"') || fonte.includes("KOF_QUADRO_PRONTO")) {
+            // Os literais saem de `concat`: escritos inteiros, o fechamento de script dentro de uma
+            // string cortaria a ponte no meio (o parser do HTML nao le string).
+            if (
+              fonte.includes("type=".concat('"text/kof"')) ||
+              fonte.includes("KOF_QUADRO".concat("_PRONTO"))
+            ) {
               script.remove();
             }
           });
@@ -192,9 +201,14 @@
        *  2. o pai responde `KOF_RUNTIME` (o texto do interpretador + SHA-256 + versao) e logo
        *     `KOF_INICIAR` (o token da conversa + HTML + teto de passos) — os dois podem chegar em
        *     qualquer ordem nos dois eventos deste modulo;
-       *  3. aqui: HTML → `#pagina` como nos inertes; os `<script type="text/kof">` saem do HTML e viram
-       *     texto; o interpretador e conferido pelo SHA-256 e importado; os scripts rodam um por um, na
-       *     ordem, e cada resultado vai para `#saida` e para o pai (`KOF_RESULTADO`), ate `KOF_FIM`.
+       *  3. aqui: HTML → `#pagina` como nos inertes; os scripts do autor marcados com `text/kof` saem
+       *     do HTML e viram texto; o interpretador e conferido pelo SHA-256 e importado; os
+       *     scripts rodam, na ordem, e cada resultado vai para `#saida` e para o pai
+       *     (`KOF_RESULTADO`), ate `KOF_FIM`.
+       *
+       * Este comentario nao cita tag de script (nem a de abertura): escrita, ela viraria o
+       * comeco de outro script no parser do HTML, e o hash do CSP deixaria de bater com a
+       * ponte. A tag do autor e falada aqui como `text/kof`.
        */
       const PROTOCOLO = 1;
       const TETO_DE_PASSOS_PADRAO = 400_000;
