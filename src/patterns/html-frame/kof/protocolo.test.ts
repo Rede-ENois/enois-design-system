@@ -8,14 +8,13 @@ import {
   prepararRuntime,
   sha256Hex,
   urlDoPacote,
-  urlDoQuadro,
   urlDoRuntime,
 } from "./protocolo.js";
 
 void webcrypto; // o ambiente do teste de component garante `crypto.subtle`; aqui só documenta a fonte
 
 const TOKEN = "t-1";
-const ORIGEM = "https://conteudo.test";
+const ORIGEM = "https://app.test";
 
 const envelope = (extra: Record<string, unknown> = {}) => ({
   protocolo: PROTOCOLO_KOF,
@@ -70,15 +69,13 @@ describe("mensagemDoQuadro", () => {
 
 describe("URLs do quadro", () => {
   const origem = {
-    origem: "https://conteudo.test",
-    caminhoQuadro: "/kof/kof-sandbox.html",
+    origem: "https://app.test",
     caminhoRuntime: "/kof/kof-runtime.mjs",
     caminhoPacote: "/kof/pacote.json",
   };
-  it("monta os caminhos absolutos sem dobrar barras", () => {
-    expect(urlDoQuadro(origem)).toBe("https://conteudo.test/kof/kof-sandbox.html");
-    expect(urlDoRuntime(origem)).toBe("https://conteudo.test/kof/kof-runtime.mjs");
-    expect(urlDoPacote(origem)).toBe("https://conteudo.test/kof/pacote.json");
+  it("monta os caminhos absolutos da própria origem, sem dobrar barras", () => {
+    expect(urlDoRuntime(origem)).toBe("https://app.test/kof/kof-runtime.mjs");
+    expect(urlDoPacote(origem)).toBe("https://app.test/kof/pacote.json");
   });
 });
 
@@ -104,12 +101,7 @@ describe("prepararRuntime", () => {
       return texto;
     };
     const runtime = await prepararRuntime(
-      {
-        origem: ORIGEM,
-        caminhoQuadro: "/kof/kof-sandbox.html",
-        caminhoRuntime: "/kof/kof-runtime.mjs",
-        caminhoPacote: "/kof/pacote.json",
-      },
+      { origem: ORIGEM, caminhoRuntime: "/kof/kof-runtime.mjs", caminhoPacote: "/kof/pacote.json" },
       buscar,
     );
     expect(runtime.texto).toBe(texto);
@@ -126,7 +118,6 @@ describe("prepararRuntime", () => {
       prepararRuntime(
         {
           origem: ORIGEM,
-          caminhoQuadro: "/kof/kof-sandbox.html",
           caminhoRuntime: "/kof/kof-runtime.mjs",
           caminhoPacote: "/kof/pacote.json",
         },

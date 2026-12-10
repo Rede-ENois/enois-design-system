@@ -16,6 +16,12 @@
 import { createHash } from "node:crypto";
 import { readFileSync, writeFileSync } from "node:fs";
 
+// A FRENTE (o que o quadro importa) sai logo depois do miolo. O interpretador roda num `blob:` com
+// a CARA da propria pagina (é o texto que o quadro entrega ao `import()`), entao um
+// `</script` soletrado em qualquer lugar do texto — comentario de procedencia incluido — fecharia o
+// script do quadro. Escrito separado de proposito: aqui a sequencia nunca aparece inteira.
+const FECHA_SCRIPT = "<" + "/script";
+
 const CAMINHO_RUNTIME = new URL("../src/patterns/html-frame/kof/kof-runtime.mjs", import.meta.url);
 const CAMINHO_PACOTE = new URL("../src/patterns/html-frame/kof/pacote.json", import.meta.url);
 
@@ -116,16 +122,27 @@ const sha256 = (texto) => createHash("sha256").update(texto).digest("hex");
 
 if (process.argv.includes("--verificar")) {
   const pacote = JSON.parse(readFileSync(CAMINHO_PACOTE, "utf8"));
-  const atual = sha256(readFileSync(CAMINHO_RUNTIME, "utf8"));
+  const texto = readFileSync(CAMINHO_RUNTIME, "utf8");
+  const atual = sha256(texto);
   if (atual !== pacote.sha256Runtime || atual !== pacote.arquivo.sha256) {
     throw new Error(`kof-runtime.mjs não confere com pacote.json (${atual})`);
   }
+  if (texto.toLowerCase().includes(FECHA_SCRIPT))
+    throw new Error("kof-runtime.mjs contem fechamento de script");
   console.log(`ok ${pacote.versao} ${atual}`);
   process.exit(0);
 }
 
 const modulo = fonte();
 const corpo = extrair(modulo);
+for (const [onde, trecho] of [
+  ["procedencia", PROCEDENCIA],
+  ["miolo", corpo],
+  ["frente", FRENTE],
+]) {
+  if (trecho.toLowerCase().includes(FECHA_SCRIPT))
+    throw new Error(`trecho ${onde} do interpretador contem fechamento de script`);
+}
 const runtime = PROCEDENCIA + "\n" + corpo + "\n" + FRENTE;
 writeFileSync(CAMINHO_RUNTIME, runtime);
 

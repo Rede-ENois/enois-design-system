@@ -12,7 +12,6 @@ export {
   buscarSemCredencial,
   mensagemDoQuadro,
   prepararRuntime,
-  urlDoQuadro,
   urlDoRuntime,
   urlDoPacote,
 } from "./kof/protocolo.js";
