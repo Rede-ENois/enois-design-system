@@ -190,6 +190,33 @@ describe("KofHtmlFrame", () => {
     expect(iframe.getAttribute("referrerpolicy")).toBe("no-referrer");
   });
 
+  // Campo (bio, capa, banner, corpo de blog): o html do autor cresce até `altura` e rola por dentro,
+  // para não esticar o diálogo; a página do post não leva teto — ela rola no contêiner do post.
+  it("no campo o quadro não passa da altura pedida; na página embutida, sem teto", async () => {
+    await montar({ variante: "campo", altura: 200 });
+    const teto = () => container.querySelector("iframe")?.parentElement ?? null;
+    expect(teto()?.getAttribute("style")).toContain("--altura-quadro-max: 200px");
+    expect(teto()?.getAttribute("style")).toContain("--altura-quadro: 200px");
+    expect(teto()?.className).toContain("max-h-[var(--altura-quadro-max)]");
+
+    // Remonta de verdade: sem desmontar, o React atualizaria a mesma árvore e o estilo ficaria.
+    await act(async () => root.render(null));
+    await act(async () =>
+      root.render(
+        <KofHtmlFrame
+          html={HTML}
+          origem={ORIGEM}
+          title="Pagina"
+          buscar={buscarFake}
+          variante="post"
+        />,
+      ),
+    );
+    await expect.poll(() => container.querySelector("iframe")?.hasAttribute("srcdoc")).toBe(true);
+    expect(teto()?.getAttribute("style")).toContain("--altura-quadro-max: none");
+    expect(teto()?.className).not.toContain("max-h-[");
+  });
+
   it("pede o anúncio no load do quadro (o anúncio da ponte pode ter chegado antes)", async () => {
     const { iframe, posts } = await montar();
     await act(async () => {
@@ -239,7 +266,7 @@ describe("KofHtmlFrame", () => {
       { protocolo: PROTOCOLO_KOF, tipo: "KOF_ALTURA", token, altura: 640 },
       ORIGEM.origem,
     );
-    expect(container.querySelector("iframe")!.getAttribute("style")).toContain(
+    expect(container.querySelector("iframe")!.parentElement!.getAttribute("style")).toContain(
       "--altura-quadro: 640px",
     );
   });
@@ -294,9 +321,9 @@ describe("KofHtmlFrame", () => {
     const { iframe, receber } = await montar();
     const token = await abrirConversa(receber);
     await receber({ protocolo: PROTOCOLO_KOF, tipo: "KOF_ALTURA", token, altura: 812 });
-    expect(iframe.getAttribute("style")).toContain("--altura-quadro: 812px");
+    expect(iframe.parentElement!.getAttribute("style")).toContain("--altura-quadro: 812px");
     await receber({ protocolo: PROTOCOLO_KOF, tipo: "KOF_ALTURA", token, altura: 50_000 });
-    expect(iframe.getAttribute("style")).toContain("--altura-quadro: 20000px");
+    expect(iframe.parentElement!.getAttribute("style")).toContain("--altura-quadro: 20000px");
   });
 
   it("KOF_RESULTADO chega ao callback do chamador", async () => {

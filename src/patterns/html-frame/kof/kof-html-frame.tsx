@@ -227,8 +227,23 @@ export function KofHtmlFrame({
 
   const alturaFinal =
     alturaDaPagina === null ? altura : Math.max(40, Math.min(alturaDaPagina, 20_000));
+  // No campo, o contêiner não passa da altura pedida: o conteúdo que cresce não pode esticar o
+  // diálogo acima do quadro. O excedente rola DENTRO do iframe (o documento dele tem o próprio
+  // scroll), como na prévia do editor — é o campo, não uma página embutida. A página embutida
+  // (`post`) não leva teto: quem rola ali é o contêiner do post. O teto e a altura do iframe saem
+  // das MESMAS variáveis, um valor por variante.
   return (
-    <div className={cn("w-full", className)}>
+    <div
+      className={cn(
+        "w-full",
+        variante === "campo" && "max-h-[var(--altura-quadro-max)]",
+        className,
+      )}
+      style={{
+        "--altura-quadro": `${alturaFinal}px`,
+        "--altura-quadro-max": variante === "campo" ? `${altura}px` : "none",
+      }}
+    >
       <iframe
         key={chaveHtml}
         ref={quadro}
@@ -243,7 +258,6 @@ export function KofHtmlFrame({
         // O iframe nunca rola por dentro: a altura dele é a do conteúdo, e quem rola é o contêiner —
         // o post embutido, a janela do diálogo ou o campo do app (com `h-full`, dentro de um campo).
         className="h-[var(--altura-quadro)] w-full border-0 bg-transparent"
-        style={{ "--altura-quadro": `${alturaFinal}px` }}
       />
       {aviso ? <p className="mt-2 text-xs text-text-subtle">{aviso}</p> : null}
     </div>
