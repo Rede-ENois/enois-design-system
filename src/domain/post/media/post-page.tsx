@@ -4,11 +4,7 @@ import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { Maximize2, X } from "lucide-react";
 
 import { useMessages } from "../../../messages/messages-context.js";
-import {
-  KofHtmlFrame,
-  ORIGEM_KOF_PADRAO,
-  extrairScriptsKof,
-} from "../../../patterns/html-frame/index.js";
+import { KofHtmlFrame, extrairScriptsKof } from "../../../patterns/html-frame/index.js";
 import type { PostPageProps } from "../../../types/domain/post/post-page-props.js";
 import { Dialog, DialogContent, DialogTitle } from "../../../ui/dialog.js";
 
@@ -20,15 +16,12 @@ import { Dialog, DialogContent, DialogTitle } from "../../../ui/dialog.js";
  * era uma janela fixa; o modo de reserva agora segue a mesma regra. Quem quiser ler com folga abre o
  * diálogo em tela cheia, que é uma janela.
  *
- * O documento vem da ORIGEM DE CONTEUDO (`/pages/{id}`), separada da origem do app — e por isso o
- * quadro pode liberar script (o player de terceiros precisa) sem que o HTML colado alcance a sessao
- * de quem le. Sem essa origem configurada, cai no modo embutido, que nao roda script nenhum.
- *
- * Pagina com KofScript tem um quadro proprio: quando o HTML (`pageHtml`) traz `<script type="text/kof">`
- * e a pagina vem da origem de conteudo, entra o `KofHtmlFrame` — sandbox de origem opaca que roda os
- * scripts com o interpretador oficial servido em `/kof/*` daquela origem. O interpretador NAO roda no
- * iframe de pagina comum (a CSP do documento e `script-src 'none'`) nem no quadro de reserva: sem
- * origem de conteudo, a pagina aparece sem os scripts executarem.
+ * Página com KofScript tem um quadro próprio: quando o HTML (`pageHtml`) traz
+ * `<script type="text/kof">`, entra o `KofHtmlFrame` — sandbox de origem opaca (sem
+ * `allow-same-origin`) que roda os scripts com o interpretador oficial servido pela própria app em
+ * `/kof/*`. Não depende de origem de conteúdo: o quadro é montado localmente (`srcdoc`) e o HTML do
+ * autor nunca alcança a sessão de quem lê. Nos outros caminhos (iframe da origem de conteúdo ou o
+ * quadro de reserva) o script do autor não roda, como antes.
  */
 export function PostPage({ pageUrl, embedHeight, frame, pageHtml = null }: PostPageProps) {
   const messages = useMessages().postPage;
@@ -36,24 +29,20 @@ export function PostPage({ pageUrl, embedHeight, frame, pageHtml = null }: PostP
 
   // `null` ate o corpo chegar (a listagem nao traz o HTML da pagina): ai a pagina segue o caminho
   // de sempre, e a troca para o quadro de Kof acontece quando o conteudo e conhecido.
-  const paginaKof =
-    pageUrl !== null && pageHtml !== null && extrairScriptsKof(pageHtml).length > 0
-      ? { html: pageHtml, origem: new URL(pageUrl).origin }
-      : null;
+  const paginaKof = pageHtml !== null && extrairScriptsKof(pageHtml).length > 0 ? pageHtml : null;
 
   const quadro = (lazy: boolean, alturaKof?: number) =>
-    pageUrl === null ? (
-      frame
-    ) : paginaKof ? (
+    paginaKof !== null ? (
       // O quadro cresce ate a altura da pagina e o excedente rola AQUI (dentro da janela do post) —
       // por isso `overflow-auto` em vez do `overflow-hidden` do iframe de pagina comum.
       <KofHtmlFrame
-        html={paginaKof.html}
-        origem={{ ...ORIGEM_KOF_PADRAO, origem: paginaKof.origem }}
+        html={paginaKof}
         title={messages.frameTitle}
         altura={alturaKof}
         className="h-full overflow-auto"
       />
+    ) : pageUrl === null ? (
+      frame
     ) : (
       // Origem separada: aqui o quadro PODE rodar script (o player vive dentro da página) sem
       // que isso dê acesso ao app — é a origem diferente, não a política, que garante o corte.

@@ -1,20 +1,32 @@
 import type { OrigemKof } from "./kof-origem.js";
 import type { ResultadoKof } from "./kof-resultado.js";
 
-/** Props do `KofHtmlFrame`: a página com KofScript, no quadro isolado da origem de conteúdo. */
+/**
+ * Props do `KofHtmlFrame`: o HTML de qualquer superfície do É Nóis (post, página, bio, capa, blog...)
+ * no quadro isolado que roda os `<script type="text/kof">` com o interpretador oficial.
+ */
 export interface KofHtmlFrameProps {
-  /** O HTML da página, já sanitizado pelo backend (com os `<script type="text/kof">`). */
+  /** O HTML da superfície, já sanitizado pelo backend (com os `<script type="text/kof">` dentro). */
   html: string;
-  /** Onde vive o quadro (a origem de conteúdo). Sem origem configurada, o quadro não rende nada. */
+  /**
+   * De onde o app busca o documento do quadro, o interpretador e o `pacote.json`. Sem isto, os
+   * caminhos relativos resolvem na origem do documento (o caso normal, `/kof/*` da própria app).
+   */
   origem?: OrigemKof;
   title: string;
   className?: string;
-  /** Altura até a página informar a sua (o padrão é a de um "post de ~800 caracteres"). */
+  /**
+   * Estilo do quadro: `"post"` (página dentro do card, altura inicial de página) ou `"campo"` (bio,
+   * capa, banner, corpo de blog e de projeto — texto pequeno num campo do app, altura inicial da
+   * primeira linha).
+   */
+  variante?: "post" | "campo";
+  /** Altura antes de o quadro informar a altura do conteúdo. */
   altura?: number;
   /** Teto de passos por script (o padrão do produto). */
   tetoDePassos?: number;
-  /** Busca o texto de um arquivo da origem do quadro. Trocável nos testes; por padrão, HTTP sem credencial. */
+  /** Busca o texto de um arquivo do app. Trocável nos testes; por padrão, HTTP sem credencial. */
   buscar?: (url: string) => Promise<string>;
-  /** Cada script que terminou (com `output` ou `error`), na ordem da página. */
+  /** Cada script que terminou (com `output` ou `error`), na ordem do HTML. */
   aoResultado?: (resultado: ResultadoKof) => void;
 }

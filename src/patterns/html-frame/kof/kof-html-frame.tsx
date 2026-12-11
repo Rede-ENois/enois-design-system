@@ -12,34 +12,48 @@ import {
   buscarSemCredencial,
   mensagemDoQuadro,
   prepararRuntime,
-  urlDoQuadro,
 } from "./protocolo.js";
+import { documentoDoQuadro, urlDoDocumento } from "./quadro.js";
 
-const ALTURA_PADRAO = 320;
+const ALTURA_POST = 320;
+const ALTURA_CAMPO = 80;
+
+/** Por que nada rodou — falha fechada, e o motivo aparece embaixo do quadro. */
+const AVISOS = {
+  frameUnavailable: "Não foi possível carregar o quadro do KofScript.",
+  runtimeUnavailable: "Não foi possível carregar o interpretador do KofScript.",
+  htmlTooLarge: "O conteúdo passa do tamanho máximo para o KofScript.",
+  scriptTooLarge: "Um dos scripts do KofScript passa do tamanho máximo.",
+  runtimeRejected: "O interpretador do KofScript foi recusado pelo quadro.",
+} as const;
 
 /**
- * A pagina com KofScript: o HTML do autor num quadro ISOLADO (origem de conteudo, sandbox sem
- * `allow-same-origin`) que roda os `<script type="text/kof">` com o interpretador oficial.
+ * O HTML de QUALQUER superfície do É Nóis que traz `<script type="text/kof">` — post, página, bio,
+ * capa, banner, blog, projeto — num quadro que roda os scripts com o interpretador oficial.
  *
- * Por que um quadro so para isto, e nao `SandboxedHtmlFrame`: o quadro de leitura nao roda script
- * e deixa o documento legivel daqui (para medir). O codigo do autor precisa do OPOSTO — rodar, e
- * nao alcancar nada do app. Entao: origem opaca, um unico canal `postMessage` tipado (ver
- * `./protocolo`), e o pai so fala com o quadro depois do `KOF_QUADRO_PRONTO` dele — que carrega o
- * token da conversa.
+ * Por que um quadro só para isto, e não o `SandboxedHtmlFrame`: o quadro de leitura não roda script
+ * e deixa o documento legível daqui (para medir). O código do autor precisa do OPOSTO — rodar, e
+ * não alcançar nada do app.
  *
- * O interpretador nao viaja com o app: o pai o baixa da origem do quadro, confere o SHA-256 do
- * `pacote.json` do build, e so entao entrega o texto. Se o hash nao bate, o quadro nao recebe nada
- * e a pagina aparece sem os scripts — falha fechada, com aviso.
+ * Isolamento (versão 0.50): o documento é o do build do pacote (`dist/kof/kof-sandbox.html`,
+ * servido pela própria app), entra por **`srcdoc`** — a mesma origem do app,
+ * mas o iframe é `sandbox="allow-scripts"` SEM `allow-same-origin`: o documento roda numa origem
+ * OPACA, sem cookie, storage ou DOM. O canal é um único `postMessage` tipado (`./protocolo`).
+ * O token da conversa é do PAI (vai no `KOF_INICIAR`); a ponte do documento (script fixado pelo hash
+ * do CSP) é quem o guarda. O interpretador é buscado da própria origem, conferido pelo SHA-256 do
+ * `pacote.json` e só então entregue — hash errado, nada roda. O documento chega pelo mesmo caminho
+ * (busca `buscar`), com os hashes trocados aqui dentro (`quadro.ts`).
  *
- * `html` novo remonta o quadro (a key): o documento do quadro guarda a primeira carga, e um
- * reenvio de `KOF_INICIAR` seria ignorado por ele — recarregar e o unico jeito honesto.
+ * `html` novo remonta o quadro (a key): o documento do quadro guarda a primeira carga, e um reenvio
+ * de `KOF_INICIAR` seria ignorado por ele — recarregar é o único jeito honesto.
  */
 export function KofHtmlFrame({
   html,
   origem = ORIGEM_KOF_PADRAO,
   title,
   className,
-  altura = ALTURA_PADRAO,
+  variante = "post",
+  altura = variante === "campo" ? ALTURA_CAMPO : ALTURA_POST,
   tetoDePassos = LIMITES_KOF.passosPorScript,
   buscar = buscarSemCredencial,
   aoResultado,
@@ -47,38 +61,72 @@ export function KofHtmlFrame({
   const quadro = useRef<HTMLIFrameElement>(null);
   const [alturaDaPagina, setAlturaDaPagina] = useState<number | null>(null);
   const [aviso, setAviso] = useState<string | null>(null);
+  // O documento do quadro vem da própria origem (o build copia a fonte para `public/kof/`); até
+  // chegar, não há o que embutir — e um `srcdoc` vazio seria um quadro em branco sem aviso.
+  const [documento, setDocumento] = useState<string | null>(null);
   const aoResultadoRef = useRef(aoResultado);
   aoResultadoRef.current = aoResultado;
-  // Os valores da conversa vivem num ref estável: o efeito depende das CHAVES (html/origem), e
-  // um objeto-props novo a cada render não reinicia a conversa nem desregistra o efeito no meio.
+  // Os valores da conversa vivem num ref estável: o efeito depende das CHAVES (html/origem), e um
+  // objeto-props novo a cada render não reinicia a conversa.
   const propsRef = useRef({ html, origem, buscar });
   propsRef.current = { html, origem, buscar };
 
   const scripts = extrairScriptsKof(html);
-  const temScripts = scripts.length > 0;
-  const pronto = temScripts && origem.origem !== "";
-  // Identidade estavel da origem para o efeito (o objeto pode ser novo a cada render).
-  const chaveOrigem = `${origem.origem}|${origem.caminhoQuadro}|${origem.caminhoRuntime}|${origem.caminhoPacote}`;
-  // Chave barata do HTML: mudar a pagina remonta o iframe, e o recado do quadro recomeca limpo.
+  // Não depende de origem de conteúdo: o documento é o do pacote (srcdoc) e o interpretador vem da
+  // própria app (`origem` vazio = mesmo endereço do documento). Basta ter script Kof.
+  const pronto = scripts.length > 0;
+  // Valor (não identidade) numa string: um `origem` com o mesmo conteúdo a cada render não reinicia
+  // a conversa — e um prop novo a cada render não desfaz o efeito em andamento.
+  const chaveOrigem = `${origem.origem}|${origem.caminhoRuntime}|${origem.caminhoPacote}`;
+  // Chave barata do HTML: mudar o conteúdo remonta o iframe, e a conversa recomeça limpa.
   const chaveHtml = `${html.length}:${scripts.length}`;
 
   useEffect(() => {
     if (!pronto) return;
+    let vivo = true;
+    void (async () => {
+      try {
+        const fonte = await propsRef.current.buscar(urlDoDocumento(propsRef.current.origem.origem));
+        const novo = documentoDoQuadro(fonte);
+        if (!vivo) return;
+        // Uma busca anterior pode ter falhado: o sucesso desfaz o aviso dele, senão a falha fica
+        // na tela mesmo com o quadro carregado.
+        setAviso(null);
+        setDocumento(novo);
+      } catch {
+        if (vivo) setAviso(AVISOS.frameUnavailable);
+      }
+    })();
+    return () => {
+      vivo = false;
+    };
+    // `chaveHtml` junto: HTML novo tem documento novo (o iframe remonta pela key, e o `load` dele
+    // pede o anúncio de novo), e sem refazer a busca a falha de um HTML antigo ficaria no do novo.
+  }, [pronto, chaveOrigem, chaveHtml]);
+
+  // A conversa começa com o documento (o efeito depende dele): a `key` do iframe muda junto com o
+  // `srcdoc`, e o efeito enxerga o elemento novo antes do `load`.
+  useEffect(() => {
+    if (!pronto) return;
     const elemento = quadro.current;
-    if (!elemento) return;
+    // Sem o documento ainda não há quadro para conversar: o efeito sai e volta quando ele chega
+    // (e o `load` do `srcdoc` pede o anúncio).
+    if (!elemento || documento === null) return;
 
     const { html, origem, buscar } = propsRef.current;
-    const origemQuadro = new URL(urlDoQuadro(origem)).origin;
     let token: string | null = null;
+    let comecou = false;
     let vivo = true;
 
-    // A origem do quadro é OPACA (sandbox sem `allow-same-origin`): o navegador entrega as mensagens
-    // dele com `origin: "null"`, e um `postMessage` com `targetOrigin` fixo nem chegaria nele — por
-    // isso o envio vai a `"*"`. Quem identifica o quadro é `event.source` (a janela DESTE iframe) e
-    // o token do anúncio; a origem "null" (ou a origem do quadro sem sandbox, em testes) só fecha o
-    // filtro. O conteúdo que vai por esse canal é o HTML público da página e o interpretador.
+    // As mensagens do quadro chegam com `origin: "null"` (origem opaca), e um `postMessage` com
+    // `targetOrigin` fixo nem chegaria nele — por isso o envio vai a `"*"`. Quem identifica o quadro
+    // é `event.source` (a janela DESTE iframe) e o token do anúncio; o `origin` só fecha o filtro:
+    // `"null"` ou a própria origem do documento (nos testes, o quadro sem sandbox).
     const origemDoQuadro = (origemRecebida: string) =>
-      origemRecebida === "null" || origemRecebida === origemQuadro;
+      origemRecebida === "null" ||
+      origemRecebida === "" ||
+      origemRecebida === origem.origem ||
+      origemRecebida === window.location.origin;
 
     const postar = (mensagem: object) => elemento.contentWindow?.postMessage(mensagem, "*");
 
@@ -88,23 +136,33 @@ export function KofHtmlFrame({
       setAviso(motivo);
     };
 
-    const abrirConversa = (anuncioToken: string) => {
-      token = anuncioToken;
-      const iniciar: MensagemIniciar = {
-        protocolo: PROTOCOLO_KOF,
-        tipo: "KOF_INICIAR",
-        token: anuncioToken,
-        html,
-        tetoDePassos,
-      };
-      postar(iniciar);
+    const abrirConversa = () => {
+      if (comecou) return;
+      comecou = true;
+      // O token é do PAI, não do quadro: o primeiro anúncio (da ponte do documento) vem sem token,
+      // e o quadro só aceita `KOF_INICIAR`/`KOF_RUNTIME` com este. Um script de autor que consiga se
+      // passar pelo módulo não tem com o que abrir a conversa.
+      token = `kof-${crypto.randomUUID()}`;
+      const daConversa = token;
+      // Os dois envios saem juntos: o quadro aceita `KOF_RUNTIME` e `KOF_INICIAR` em qualquer ordem
+      // (guarda o interpretador até o início chegar). Abrir a conversa não pode esperar rede — o
+      // token existe a partir daqui, e nada do quadro é processado antes dele.
       void (async () => {
         try {
           const runtime = await prepararRuntime(origem, buscar);
           if (!vivo) return;
-          postar({ protocolo: PROTOCOLO_KOF, tipo: "KOF_RUNTIME", token: anuncioToken, runtime });
+          // O interpretador primeiro: o quadro importa e já pode rodar quando o início chegar.
+          postar({ protocolo: PROTOCOLO_KOF, tipo: "KOF_RUNTIME", token: daConversa, runtime });
+          const iniciar: MensagemIniciar = {
+            protocolo: PROTOCOLO_KOF,
+            tipo: "KOF_INICIAR",
+            token: daConversa,
+            html,
+            tetoDePassos,
+          };
+          postar(iniciar);
         } catch {
-          terminar("Não foi possível carregar o interpretador do KofScript.");
+          terminar(AVISOS.runtimeUnavailable);
         }
       })();
     };
@@ -113,16 +171,16 @@ export function KofHtmlFrame({
       if (!vivo) return;
       if (event.source !== elemento.contentWindow || !origemDoQuadro(event.origin)) return;
       const dados = event.data as Record<string, unknown> | null;
-      // O anuncio abre a conversa: a partir dele o token desta instancia vale para os dois lados.
+      // O anúncio abre a conversa — venha ele da ponte (sem token) ou do módulo (com este token).
       if (
-        token === null &&
+        !comecou &&
         dados !== null &&
         typeof dados === "object" &&
         dados.protocolo === PROTOCOLO_KOF &&
         dados.tipo === "KOF_QUADRO_PRONTO" &&
-        typeof dados.token === "string"
+        (dados.token === null || typeof dados.token === "string")
       ) {
-        abrirConversa(dados.token);
+        abrirConversa();
         return;
       }
       if (token === null) return;
@@ -143,10 +201,10 @@ export function KofHtmlFrame({
         case "KOF_ERRO":
           terminar(
             mensagem.codigo === "SCRIPT_GRANDE"
-              ? "Um dos scripts do KofScript passa do tamanho máximo."
+              ? AVISOS.scriptTooLarge
               : mensagem.codigo === "HTML_GRANDE"
-                ? "A página passa do tamanho máximo para o KofScript."
-                : "O interpretador do KofScript foi recusado pelo quadro.",
+                ? AVISOS.htmlTooLarge
+                : AVISOS.runtimeRejected,
           );
           return;
         default:
@@ -155,16 +213,22 @@ export function KofHtmlFrame({
     };
 
     window.addEventListener("message", tratar);
-    // O anuncio pode ter chegado ANTES deste efeito (quadro carregado de cache): cada `load` pede
-    // o aviso de novo, e o quadro re-anuncia enquanto nao recebeu o `KOF_INICIAR`.
-    const pedirPronto = () => postar({ protocolo: PROTOCOLO_KOF, tipo: "KOF_PONTE" });
+    // O anúncio da ponte pode ter chegado ANTES deste efeito (quadro já carregado): cada `load` pede
+    // o anúncio de novo, e o quadro responde enquanto não recebeu o `KOF_INICIAR`. O primeiro pedido
+    // sai quando o iframe está no documento (em `onLoad` do React, que cobre o `load` já ocorrido).
+    const pedirPronto = () => {
+      if (!comecou) postar({ protocolo: PROTOCOLO_KOF, tipo: "KOF_PONTE" });
+    };
     elemento.addEventListener("load", pedirPronto);
+    // Nada de pedido imediato: o `load` de um `srcdoc` chega logo depois do parse do documento, e um
+    // pedido cedo demais correria com o anúncio da própria ponte (que também abre a conversa, com o
+    // mesmo resultado). Um pedido por `load`, sempre antes de a conversa abrir, basta.
     return () => {
       vivo = false;
       window.removeEventListener("message", tratar);
       elemento.removeEventListener("load", pedirPronto);
     };
-  }, [pronto, chaveOrigem, chaveHtml, tetoDePassos]);
+  }, [pronto, chaveOrigem, chaveHtml, tetoDePassos, documento]);
 
   if (!pronto) return null;
 
@@ -176,14 +240,16 @@ export function KofHtmlFrame({
         key={chaveHtml}
         ref={quadro}
         title={title}
-        src={urlDoQuadro(origem)}
-        // A origem opaca e o ponto: sem `allow-same-origin`, o documento nao ve cookie, storage nem
+        srcDoc={documento ?? undefined}
+        // A origem opaca é o ponto: sem `allow-same-origin`, o documento não vê cookie, storage nem
         // o DOM do app; com `allow-scripts`, roda o interpretador oficial. Os pop-ups seguem as
-        // regras do quadro de pagina (o embed de provedor precisa deles).
+        // regras do quadro de página (o embed de provedor precisa deles).
         sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox"
         referrerPolicy="no-referrer"
         loading="lazy"
-        className="h-(--altura-quadro) w-full border-0 bg-transparent"
+        // O iframe nunca rola por dentro: a altura dele é a do conteúdo, e quem rola é o contêiner —
+        // o post embutido, a janela do diálogo ou o campo do app (com `h-full`, dentro de um campo).
+        className="h-[var(--altura-quadro)] w-full border-0 bg-transparent"
         style={{ "--altura-quadro": `${alturaFinal}px` }}
       />
       {aviso ? <p className="mt-2 text-xs text-text-subtle">{aviso}</p> : null}

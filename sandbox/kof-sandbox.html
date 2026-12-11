@@ -3,17 +3,24 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <!-- Politica do QUADRO (o cabecalho que serve este arquivo espelha a mesma coisa):
-     - `script-src` so o inline deste arquivo (hash gerado no build) e o blob: do interpretador —
-       o texto conferido pelo SHA-256 antes de importar; nada de origem externa.
+    <!-- Politica do QUADRO (o cabecalho que serve este arquivo espelha a mesma coisa). Sem
+     nada que comece um comentario de comentario (abertura ou duplo hifen) nem citacoes de tag:
+     escritos, o parser fecharia este comentario cedo e o texto ate a ponte sairia da pagina.
+     - `script-src` so os dois inlines deste arquivo (hashes gerados no build: a ponte classica e o
+       modulo) e o blob: do interpretador — o texto conferido pelo SHA-256 antes de importar; nada
+       de origem externa.
      - `connect-src 'none'`: o quadro nao faz rede. Quem baixa o interpretador e o pai.
      - `frame-src`: os mesmos players de provedor que o documento de pagina libera, para o embed
        do autor funcionar aqui tambem.
-     - `frame-ancestors`: quem pode embutir o quadro — so o app (dominios do site). O build troca
-       o placeholder `__KOF_FRAME_ANCESTORS__` pelos dominios do ambiente. -->
+     - `frame-ancestors 'self'`: so a propria app embute este documento. O quadro roda com a
+       PROPRIA ORIGEM da app (este documento entra por `srcdoc`, e `srcdoc` herda a origem de quem
+       embute — de outro site o navegador recusa a janela). Quem corta o HTML do autor da origem da
+       app e o `sandbox` do iframe (sem `allow-same-origin`), nao o `src`.
+     - `base-uri 'none'`: link relativo nao escapa do quadro. O pai manda o proprio `<base>` (com
+       `target=_blank`), que esta CSP nao deixa o autor trocar. -->
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'none'; script-src blob: 'sha256-__KOF_SHA256_SCRIPT__'; connect-src 'none'; img-src https: data:; media-src https: data:; font-src data:; style-src 'unsafe-inline'; frame-src https://www.youtube-nocookie.com https://www.youtube.com https://player.vimeo.com https://www.dailymotion.com https://player.twitch.tv https://open.spotify.com https://w.soundcloud.com; worker-src 'none'; form-action 'none'; base-uri 'none'; frame-ancestors __KOF_FRAME_ANCESTORS__"
+      content="default-src 'none'; script-src 'sha256-__KOF_SHA256_PONTE__' blob: 'sha256-__KOF_SHA256_SCRIPT__'; connect-src 'none'; img-src https: data:; media-src https: data:; font-src data:; style-src 'unsafe-inline'; frame-src https://www.youtube-nocookie.com https://www.youtube.com https://player.vimeo.com https://www.dailymotion.com https://player.twitch.tv https://open.spotify.com https://w.soundcloud.com; worker-src 'none'; form-action 'none'; base-uri 'none'; frame-ancestors 'self'"
     />
     <title>KofScript · É Nóis</title>
     <style>
@@ -66,8 +73,8 @@
       #pagina:empty {
         display: none;
       }
-      /* A saída do Kof: colada embaixo da página, discreta e sempre visível — um script que não roda
-     não pode sumir em silêncio (o Playground diz o mesmo dos "gaps honestos"). */
+      /* A saida do Kof: colada embaixo da pagina, discreta e sempre visivel, porque um script que
+     nao roda nao pode sumir em silencio. */
       #saida {
         margin: 14px 0 0;
         padding: 0;
@@ -109,24 +116,102 @@
     <div id="pagina"></div>
     <div id="saida" aria-live="polite"></div>
 
+    <!--
+      PONTE DO HANDSHAKE, em script classico ANTES do modulo.
+      Por que existe: o token da conversa nasce no pai e e guardado aqui, num script que o CSP fixa
+      pelo hash. Se o token vivesse so no modulo, o script Kof do autor que fechasse o modulo
+      poderia deixar um script de verdade (markup estranho, montado de novo) falando com o pai no
+      lugar dele. Assim: o modulo le o token da ponte, e a ponte e a unica coisa que responde ao
+      pedido de anuncio antes do modulo. Mesmo espirito do markup do autor: markup nao e codigo.
+
+      NADA de tag de script escrita aqui nem no codigo abaixo: o parser do HTML corta este script no
+      primeiro fechamento que encontrar, mesmo dentro de um comentario, e o que sobra nao roda. Por
+      isso os literais saem de `concat` e as citacoes de tag nao aparecem (o parser nao le string
+      nem comentario). O teste `kof-sandbox.test.ts` confere peca por peca.
+    -->
+    <script>
+      (function () {
+        // Sorteada pelo quadro: o pai guarda a primeira que chegar e so aceita anuncio com ela.
+        const CHAVE = crypto.randomUUID();
+        let limpo = false;
+
+        // O pai escolhe o token no PRIMEIRO `KOF_INICIAR` e ele nunca mais muda: um quadro roda uma
+        // conversa so. O modulo aceita o inicio pelo proprio envelope (protocolo + tipo + token) e le
+        // o token daqui — a ponte, que o CSP fixa pelo hash, e quem o guarda e quem responde por ele.
+        const estado = { token: null };
+        window.__enoisKofPonte = { estado };
+
+        function anunciar() {
+          window.parent.postMessage(
+            { protocolo: 1, tipo: "KOF_QUADRO_PRONTO", token: null, chave: CHAVE },
+            "*",
+          );
+        }
+
+        // Anuncio da ponte: uma vez no parse (antes do modulo), e de novo a cada `KOF_PONTE` do pai —
+        // o pai nunca muda de chave, e so o primeiro anuncio com conteudo abre a conversa.
+        function limparMarkupDeScript() {
+          if (limpo) return;
+          limpo = true;
+          document.querySelectorAll("script").forEach(function (script) {
+            if (script.type === "module") return;
+            const fonte = script.textContent;
+            // Os literais saem de `concat`: escritos inteiros, o fechamento de script dentro de uma
+            // string cortaria a ponte no meio (o parser do HTML nao le string).
+            if (
+              fonte.includes("type=".concat('"text/kof"')) ||
+              fonte.includes("KOF_QUADRO".concat("_PRONTO"))
+            ) {
+              script.remove();
+            }
+          });
+        }
+
+        window.addEventListener("message", function (event) {
+          if (event.source !== window.parent) return;
+          const dados = event.data;
+          if (dados === null || typeof dados !== "object" || dados.protocolo !== 1) return;
+          if (dados.tipo === "KOF_PONTE") anunciar();
+          if (
+            dados.tipo === "KOF_INICIAR" &&
+            typeof dados.token === "string" &&
+            estado.token === null
+          ) {
+            estado.token = dados.token;
+            limparMarkupDeScript();
+          }
+        });
+        document.addEventListener("DOMContentLoaded", limparMarkupDeScript);
+        anunciar();
+      })();
+    </script>
+
     <script type="module">
       /*
        * O quadro do KofScript.
        *
-       * Isolamento: o documento é servido numa ORIGEM PRÓPRIA e embutido com `sandbox="allow-scripts"`
-       * SEM `allow-same-origin` — origem opaca: sem cookie, sem storage, sem DOM do app. O único canal
-       * com o pai é `postMessage` tipado (mesmo `protocolo` + `tipo` + `token` nos dois sentidos).
-       * Não existe ponte genérica: o código do autor só roda pelo interpretador oficial, e o único
-       * efeito que um script tem sobre a página é o que ele imprime (o oficial não conhece DOM).
+       * Isolamento: o documento roda na propria origem da app (chega por `srcdoc`, que herda a
+       * origem) embutido com `sandbox="allow-scripts"` SEM `allow-same-origin` — origem opaca: sem
+       * cookie, sem storage, sem DOM do app. O unico canal com o pai e `postMessage` tipado (mesmo
+       * `protocolo` + `tipo` + `token` nos dois sentidos). Nao existe ponte generica: o codigo do
+       * autor so roda pelo interpretador oficial, e o unico efeito que um script tem sobre a pagina
+       * e o que ele imprime (o oficial nao conhece DOM).
        *
        * Fluxo:
-       *  1. o quadro anuncia `KOF_QUADRO_PRONTO` (com o token desta instância) e repete a cada
-       *     `KOF_PONTE` do pai enquanto não iniciou (o `load` pode chegar antes de o pai escutar);
-       *  2. o pai responde `KOF_INICIAR` (HTML + teto de passos) e `KOF_RUNTIME` (o texto do
-       *     interpretador + SHA-256 + versão);
-       *  3. aqui: HTML → `#pagina` como nós inertes; os `<script type="text/kof">` saem do HTML e viram
-       *     texto; o interpretador é conferido pelo SHA-256 e importado; os scripts rodam um por um, na
-       *     ordem, e cada resultado vai para `#saida` e para o pai (`KOF_RESULTADO`), até `KOF_FIM`.
+       *  1. a ponte anuncia `KOF_QUADRO_PRONTO` (sem token, com a chave) ja no parse, e repete o
+       *     anuncio a cada `KOF_PONTE` do pai enquanto a conversa nao abriu (o `load` pode chegar
+       *     antes de o pai escutar, ou tarde demais num `srcdoc`);
+       *  2. o pai responde `KOF_RUNTIME` (o texto do interpretador + SHA-256 + versao) e logo
+       *     `KOF_INICIAR` (o token da conversa + HTML + teto de passos) — os dois podem chegar em
+       *     qualquer ordem nos dois eventos deste modulo;
+       *  3. aqui: HTML → `#pagina` como nos inertes; os scripts do autor marcados com `text/kof` saem
+       *     do HTML e viram texto; o interpretador e conferido pelo SHA-256 e importado; os
+       *     scripts rodam, na ordem, e cada resultado vai para `#saida` e para o pai
+       *     (`KOF_RESULTADO`), ate `KOF_FIM`.
+       *
+       * Este comentario nao cita tag de script (nem a de abertura): escrita, ela viraria o
+       * comeco de outro script no parser do HTML, e o hash do CSP deixaria de bater com a
+       * ponte. A tag do autor e falada aqui como `text/kof`.
        */
       const PROTOCOLO = 1;
       const TETO_DE_PASSOS_PADRAO = 400_000;
@@ -138,54 +223,84 @@
 
       const estado = {
         origemPai: null,
-        token: crypto.randomUUID(),
+        token: null,
         iniciado: false,
         scripts: [],
         teto: TETO_DE_PASSOS_PADRAO,
         executando: false,
         runtime: null,
         executar: null,
+        // O `KOF_RUNTIME` pode chegar antes do `KOF_INICIAR`: o texto espera aqui ate o inicio.
+        runtimePendente: null,
+        carregando: false,
       };
 
-      /** Só aceita mensagens que vêm da janela que embutiu este quadro. */
+      /** So aceita mensagens que vem da janela que embutiu este quadro. */
       function doPai(event) {
         return event.source !== null && event.source === window.parent;
       }
 
-      /** Envelope: protocolo, tipo e o token desta instância do quadro. */
+      const jaIniciando = () => ponteDoQuadro()?.estado.token != null;
+
+      /**
+       * A ponte do documento: o token da conversa e guardado nela (e copiado para `estado.token`).
+       * O texto do modulo pode ser adulterado por um script de autor (ver a ponte), e quem entra no
+       * `KOF_INICIAR` e o token conferido por ela contra o hash do CSP.
+       */
+      function ponteDoQuadro() {
+        const ponte = window.__enoisKofPonte;
+        return ponte && ponte.estado ? ponte : null;
+      }
+
+      /** O token desta conversa — de `estado` quando ele ja veio do pai, senao da ponte. */
+      function tokenAtual() {
+        if (typeof estado.token === "string") return estado.token;
+        const daPonte = ponteDoQuadro()?.estado.token;
+        return typeof daPonte === "string" ? daPonte : null;
+      }
+
+      /** Envelope: protocolo, tipo e o token desta instancia do quadro. */
       function envelopeValido(dados, tipo) {
+        const token = tokenAtual();
         return (
           dados !== null &&
           typeof dados === "object" &&
           dados.protocolo === PROTOCOLO &&
           dados.tipo === tipo &&
-          dados.token === estado.token
+          token !== null &&
+          dados.token === token
         );
       }
 
       /**
-       * Anúncio: o token do quadro para o pai. Vai a `"*"` porque este quadro roda com ORIGEM OPACA
+       * Anuncio: o token do quadro para o pai. Vai a `"*"` porque este quadro roda com ORIGEM OPACA
        * (sandbox sem `allow-same-origin`): as mensagens do pai chegam com `event.origin === "null"`,
-       * então não há origem de confiança para fixar no envio. O anúncio não revela nada além do token
-       * desta instância — usá-lo só autoriza a falar COM ESTE quadro, o que já exige ser a
-       * janela-mãe (ver `doPai`), e é `doPai` + token que fazem o gate, não a origem.
+       * entao nao ha origem de confianca para fixar no envio. O anuncio nao revela nada alem do token
+       * desta instancia — usa-lo so autoriza a falar COM ESTE quadro, o que ja exige ser a
+       * janela-mae (ver `doPai`).
        */
-      function anunciar() {
+      function anunciar(chave) {
         window.parent.postMessage(
-          { protocolo: PROTOCOLO, tipo: "KOF_QUADRO_PRONTO", token: estado.token },
+          {
+            protocolo: PROTOCOLO,
+            tipo: "KOF_QUADRO_PRONTO",
+            token: tokenAtual(),
+            chave,
+          },
           "*",
         );
       }
 
+      // Respostas vao a `"*"` como os anuncios: o quadro e de ORIGEM OPACA, e o `origin` da mensagem
+      // do pai e `"null"` — usar `"null"` como alvo do postMessage derruba a mensagem (so `"*"`
+      // entrega). O gate e `doPai` (so a janela-mae) + token; nada aqui depende da origem no envio.
       function responder(tipo, corpo) {
-        if (!estado.origemPai) return;
-        window.parent.postMessage(
-          { protocolo: PROTOCOLO, tipo, token: estado.token, ...corpo },
-          estado.origemPai,
-        );
+        const token = tokenAtual();
+        if (!estado.origemPai || token === null) return;
+        window.parent.postMessage({ protocolo: PROTOCOLO, tipo, token, ...corpo }, "*");
       }
 
-      /** Altura do conteúdo: o quadro a avisa ao pai, que ajusta o quadro (a origem é opaca: o pai não lê nada). */
+      /** Altura do conteudo: o quadro a avisa ao pai, que ajusta o quadro (a origem e opaca: o pai nao le nada). */
       let ultimaAltura = -1;
       function avisarAltura() {
         const altura = Math.max(
@@ -205,8 +320,8 @@
       }
 
       /**
-       * Escreve um bloco de saída. O primeiro bloco leva a marca do interpretador — "quem rodou isto"
-       * fica visível na página, junto do crédito da licença.
+       * Escreve um bloco de saida. O primeiro bloco leva a marca do interpretador — "quem rodou isto"
+       * fica visivel na pagina, junto do credito da licenca.
        */
       function escreverSaida(texto, falhou) {
         if (!saida.firstChild) {
@@ -225,9 +340,9 @@
       }
 
       /**
-       * Separa o HTML do autor em: página (sem os scripts Kof) e scripts, com a LINHA em que cada um
+       * Separa o HTML do autor em: pagina (sem os scripts Kof) e scripts, com a LINHA em que cada um
        * abre no HTML. A mesma leitura vive em `src/patterns/html-frame/kof/leitura.ts` (usada no CI);
-       * aqui ela é repetida de propósito: o quadro é um documento autônomo, sem pacotes.
+       * aqui ela e repetida de proposito: o quadro e um documento autonomo, sem pacotes.
        */
       function lerHtml(html) {
         const aberturas = [];
@@ -247,7 +362,7 @@
           m !== null && proxima < aberturas.length;
           m = reFechamento.exec(html)
         ) {
-          // O fechamento pertence ao ÚLTIMO script aberto antes dele (scripts não aninham).
+          // O fechamento pertence ao ULTIMO script aberto antes dele (scripts nao aninham).
           let dono = -1;
           for (let i = proxima; i < aberturas.length && aberturas[i].inicioConteudo <= m.index; i++)
             dono = i;
@@ -271,7 +386,7 @@
         };
       }
 
-      /** O HTML sem os scripts (a página desenhada). */
+      /** O HTML sem os scripts (a pagina desenhada). */
       function remover(html, scripts) {
         if (scripts.length === 0) return html;
         let fora = "";
@@ -293,13 +408,13 @@
       }
 
       /**
-       * Importa o interpretador oficial — o `kof-runtime.mjs` gerado pelo build (versão e SHA-256 em
-       * `pacote.json`), um ES module que exporta `executarKof`. O oficial não conhece DOM, e este quadro
-       * não lhe abre um: sem `eval`, sem `Function`, e o código do autor não alcança `window` nenhum —
-       * `executarKof` só roda o código e devolve `{output, error}` com o teto de passos do pai.
+       * Importa o interpretador oficial — o `kof-runtime.mjs` gerado pelo build (versao e SHA-256 em
+       * `pacote.json`), um ES module que exporta `executarKof`. O oficial nao conhece DOM, e este quadro
+       * nao lhe abre um: sem `eval`, sem `Function`, e o codigo do autor nao alcanca `window` nenhum —
+       * `executarKof` so roda o codigo e devolve `{output, error}` com o teto de passos do pai.
        *
-       * Blob → import dinâmico (a mesma porta que o Playground usa para o código do usuário). Antes: o
-       * SHA-256 bate com o registrado? Se não bate, o quadro não roda nada (falha fechada, pai avisado).
+       * Blob → import dinamico (a mesma porta que o Playground usa para o codigo do usuario). Antes: o
+       * SHA-256 bate com o registrado? Se nao bate, o quadro nao roda nada (falha fechada, pai avisado).
        */
       async function carregarRuntime(runtime) {
         if (!runtime || typeof runtime.texto !== "string" || typeof runtime.sha256 !== "string") {
@@ -323,8 +438,8 @@
       }
 
       /**
-       * Roda um script. O código vai ao interpretador como UMA linha de fonte: ele conta linhas por
-       * quebra, e a linha que importa para o autor é a do script no HTML — ela vai no resultado
+       * Roda um script. O codigo vai ao interpretador como UMA linha de fonte: ele conta linhas por
+       * quebra, e a linha que importa para o autor e a do script no HTML — ela vai no resultado
        * (`linha`) e no texto do erro.
        */
       async function executarScript(script) {
@@ -343,10 +458,10 @@
       }
 
       /**
-       * O laço dos scripts: um por vez, na ordem, com a macrotarefa entre dois — o que o script anterior
-       * pintou aparece antes do próximo começar, e nada roda duas vezes (`executando` é reservado antes
-       * de qualquer espera). Dentro de UM script a execução é a do Playground: presa ao teto de passos
-       * que o pai manda (no Playground o teto são 10 milhões ≈ 5 s de aba ocupada).
+       * O laco dos scripts: um por vez, na ordem, com a macrotarefa entre dois — o que o script anterior
+       * pintou aparece antes do proximo comecar, e nada roda duas vezes (`executando` e reservado antes
+       * de qualquer espera). Dentro de UM script a execucao e a do Playground: presa ao teto de passos
+       * que o pai manda (no Playground o teto sao 10 milhoes ≈ 5 s de aba ocupada).
        */
       async function processar() {
         if (estado.executando || !estado.iniciado || !estado.runtime) return;
@@ -382,8 +497,8 @@
           return;
         }
         const lido = lerHtml(html);
-        // O HTML do autor entra como NÓS num `<template>` (inerte: nada carrega, nada executa) e só então
-        // é mudado para a página. É por aqui, e só aqui, que markup do autor vira documento.
+        // O HTML do autor entra como NOS num `<template>` (inerte: nada carrega, nada executa) e so entao
+        // e mudado para a pagina. E por aqui, e so aqui, que markup do autor vira documento.
         for (const filho of paraNodes(lido.html)) pagina.appendChild(filho);
         if (lido.scripts.some((script) => script.codigo.length > SCRIPT_MAXIMO)) {
           escreverSaida("um dos scripts passa do tamanho máximo do quadro", true);
@@ -400,50 +515,93 @@
         processar();
       }
 
+      /**
+       * HTML do autor → nos inertes, sem sink de `innerHTML` (nada de varredura de XSS nem de
+       * atributo de evento escapando por engano). O `DOMParser` num documento proprio nao carrega
+       * imagem, nao roda script e nao dispara nada; os nos sao so copiados para ca depois.
+       */
       function paraNodes(html) {
-        const modelo = document.createElement("template");
-        modelo.innerHTML = html;
-        return Array.from(modelo.content.childNodes);
+        const lido = new DOMParser().parseFromString(html, "text/html");
+        const fragmento = document.createDocumentFragment();
+        for (const filho of Array.from(lido.body.childNodes)) {
+          fragmento.appendChild(document.importNode(filho, true));
+        }
+        return Array.from(fragmento.childNodes);
       }
 
-      window.addEventListener("message", async (event) => {
+      /**
+       * Recebe o interpretador: antes do inicio ele espera; depois, e importado e o laco comeca. So
+       * uma vez — um segundo `KOF_RUNTIME` e ignorado.
+       */
+      function entregarRuntime(runtime) {
+        if (!estado.iniciado) {
+          if (estado.runtimePendente === null) estado.runtimePendente = runtime;
+          return;
+        }
+        if (estado.runtime || estado.carregando) return;
+        estado.carregando = true;
+        void carregarRuntime(runtime)
+          .then(() => processar())
+          .catch((erro) => {
+            escreverSaida(String(erro && erro.message ? erro.message : erro), true);
+            responder("KOF_ERRO", { codigo: "RUNTIME_INVALIDO" });
+          })
+          .finally(() => {
+            estado.carregando = false;
+          });
+      }
+
+      /**
+       * A primeira mensagem valida (do runtime ou do inicio) fixa a origem do pai; as demais sao
+       * conferidas contra ela. Com a origem do quadro opaca ela vem como "null" (o pai do sandbox),
+       * e `"*"` e o valor certo para responder — o gate continua sendo `doPai` + token.
+       */
+      function aceitarOrigem(event) {
+        if (estado.origemPai === null) {
+          estado.origemPai = event.origin;
+          return true;
+        }
+        return event.origin === estado.origemPai;
+      }
+
+      window.addEventListener("message", (event) => {
         if (!doPai(event)) return;
         const dados = event.data;
-        // O pedido de re-anúncio não exige token (o pai ainda não tem nenhum): é só um "você está aí?".
+        // O pedido de re-anuncio nao exige token (o pai ainda nao tem nenhum): e so um "voce esta ai?".
+        // A ponte (script classico, antes deste modulo) responde a ele.
         if (
-          !estado.iniciado &&
           dados !== null &&
           typeof dados === "object" &&
           dados.protocolo === PROTOCOLO &&
           dados.tipo === "KOF_PONTE"
         ) {
-          anunciar();
           return;
         }
-        if (!estado.iniciado) {
-          if (envelopeValido(dados, "KOF_INICIAR")) {
-            // A origem do pai é fixada na primeira mensagem válida e conferida nas demais. Com a
-            // origem do quadro opaca ela vem como "null" (o pai do sandbox), e `"*"` é o valor certo
-            // para responder a ele — o gate continua sendo `doPai` + token.
-            estado.origemPai = event.origin;
-            iniciar(dados);
-          }
+        if (!estado.iniciado && envelopeValido(dados, "KOF_RUNTIME")) {
+          if (!aceitarOrigem(event)) return;
+          if (ponteDoQuadro() === null) return;
+          entregarRuntime(dados.runtime);
           return;
         }
-        if (event.origin !== estado.origemPai) return;
-        if (envelopeValido(dados, "KOF_RUNTIME")) {
-          try {
-            await carregarRuntime(dados.runtime);
-            processar();
-          } catch (erro) {
-            escreverSaida(String(erro && erro.message ? erro.message : erro), true);
-            responder("KOF_ERRO", { codigo: "RUNTIME_INVALIDO" });
+        if (envelopeValido(dados, "KOF_INICIAR")) {
+          if (!aceitarOrigem(event)) return;
+          // Se o texto deste modulo foi adulterado por um script de autor, ele nao bate com a
+          // ponte (o outro script que o hash do CSP deixa rodar) — e nada roda.
+          if (ponteDoQuadro() === null) return;
+          estado.token = dados.token;
+          iniciar(dados);
+          const pendente = estado.runtimePendente;
+          if (pendente !== null && estado.iniciado) {
+            estado.runtimePendente = null;
+            entregarRuntime(pendente);
           }
         }
       });
 
-      // O quadro se anuncia; o pai responde com `KOF_INICIAR` + `KOF_RUNTIME`.
-      anunciar();
+      // O quadro se anuncia (a ponte ja anunciou no parse; este repeteco cobre o pai que so passou
+      // a escutar depois disso). O pai responde com `KOF_RUNTIME` + `KOF_INICIAR`, ou pede outro
+      // anuncio com `KOF_PONTE`.
+      anunciar(null);
     </script>
   </body>
 </html>

@@ -89,7 +89,9 @@ export function E2eSetupBanner({
         onSubmit={handleSetupWithPassword}
         className="rounded-lg border border-primary/20 bg-primary/5 px-4 py-3"
       >
-        <p className="mb-2 text-xs text-text-subtle">{messages.passwordPrompt}</p>
+        <p className="mb-1 text-xs text-text-subtle">{messages.passwordPrompt}</p>
+
+        <p className="mb-2 text-[11px] text-text-subtle/80">{messages.passwordHint}</p>
 
         <div className="flex gap-2">
           <Input
@@ -106,6 +108,8 @@ export function E2eSetupBanner({
           </Button>
         </div>
         {error && <p className="mt-1 text-xs text-destructive">{error}</p>}
+
+        <p className="mt-2 text-[11px] text-text-subtle">{messages.passwordForgot}</p>
       </form>
     );
   }
