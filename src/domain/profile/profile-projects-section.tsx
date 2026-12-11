@@ -1,5 +1,7 @@
 import { Fragment, useState } from "react";
 
+import { ChevronDown } from "lucide-react";
+
 import { safeHref } from "../../lib/safe-href.js";
 import { useMessages } from "../../messages/messages-context.js";
 import type { ProfileProjectsSectionProps } from "../../types/domain/profile/profile-projects-section-props.js";
@@ -29,11 +31,31 @@ export function ProfileProjectsSection({
 }: ProfileProjectsSectionProps) {
   const messages = useMessages().profileProjectsSection;
   const [diarioAberto, setDiarioAberto] = useState<string | null>(null);
+  // Recolhida só no celular: os cards longos empurravam as publicações recentes para o fim da
+  // página no meio do caminho (#1106). Do `sm` para cima a classe `sm:block` ignora o estado.
+  const [aberta, setAberta] = useState(false);
 
   return (
     <section className="rounded-2xl border border-border-soft bg-surface-card">
       <div className="flex items-center justify-between px-4 pb-3 pt-4 sm:px-6 sm:pt-6">
-        <h2 className="text-base font-normal text-text-strong">{messages.title}</h2>
+        <div className="flex min-w-0 items-center gap-3">
+          <h2 className="text-base font-normal text-text-strong">{messages.title}</h2>
+
+          {projects.length > 0 && (
+            <button
+              type="button"
+              onClick={() => setAberta((valor) => !valor)}
+              aria-expanded={aberta}
+              aria-controls="perfil-projetos"
+              className="inline-flex items-center gap-1 rounded-full border border-border-soft px-3 py-1.5 text-xs font-medium text-text-subtle transition hover:border-primary/40 hover:bg-primary/10 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary sm:hidden"
+            >
+              {aberta ? messages.hide : messages.show(projects.length)}
+              <ChevronDown
+                className={`h-3.5 w-3.5 transition-transform ${aberta ? "rotate-180" : ""}`}
+              />
+            </button>
+          )}
+        </div>
 
         {isOwner && (
           <div className="flex flex-wrap gap-2">
@@ -53,7 +75,10 @@ export function ProfileProjectsSection({
       {projects.length === 0 ? (
         <p className="px-4 pb-5 text-sm font-normal text-text-subtle sm:px-6">{messages.empty}</p>
       ) : (
-        <div className="space-y-4 px-4 pb-5 sm:px-6">
+        <div
+          id="perfil-projetos"
+          className={`space-y-4 px-4 pb-5 sm:block sm:px-6 ${aberta ? "" : "hidden"}`}
+        >
           {projects.map((project) =>
             project.html ? (
               <Fragment key={project.id}>

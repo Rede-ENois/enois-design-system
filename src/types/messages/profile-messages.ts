@@ -158,6 +158,9 @@ export type ProfileMessages = {
   };
   profileExperiencesSection: {
     title: string;
+    /** No celular a lista nasce recolhida para as publicações não ficarem lá embaixo (#1106). */
+    show: (count: number) => string;
+    hide: string;
     present: string;
     /** "1 ano e 2 meses": a duração de uma posição, em meses inclusivos. */
     duration: (months: number) => string;
@@ -253,6 +256,9 @@ export type ProfileMessages = {
   };
   profileProjectsSection: {
     title: string;
+    /** No celular a lista nasce recolhida para as publicações não ficarem lá embaixo (#1106). */
+    show: (count: number) => string;
+    hide: string;
     manage: string;
     importFromGithub: string;
     empty: string;
