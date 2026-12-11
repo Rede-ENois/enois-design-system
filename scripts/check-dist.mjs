@@ -14,6 +14,13 @@ for (const [entry, target] of Object.entries(exports)) {
   console.log(`ok ${entry}`);
 }
 
+const pacote = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8"));
+
+// `files` decide o tarball. A 0.50.8 saiu com o build montando `kof/` e o tarball levando só
+// `dist` (conferido nos "Tarball Contents" do publish): o front ficaria sem os estáticos do quadro.
+if (!pacote.files?.includes("kof"))
+  throw new Error(`o files do package.json precisa incluir "kof"`);
+
 for (const nome of ["kof-runtime.mjs", "pacote.json", "kof-sandbox.html"]) {
   const publico = readFileSync(new URL(`../kof/${nome}`, import.meta.url), "utf8");
   const empacotado = readFileSync(new URL(`../dist/kof/${nome}`, import.meta.url), "utf8");
