@@ -1,4 +1,4 @@
-// Monta `dist/kof/` com os arquivos que a app serve (ver docs/kofscript-paginas.md):
+// Monta `kof/`, na raiz do pacote, com os arquivos que a app serve (ver docs/kofscript-paginas.md):
 //
 //   kof-runtime.mjs     — o interpretador oficial gerado por `scripts/kof-runtime.mjs` (cópia pura);
 //   pacote.json         — versão + SHA-256 do runtime (o pai busca e confere antes de entregar);
@@ -10,19 +10,25 @@
 // Policy` para `/kof/*`). Um texto de script novo exige um build novo — que é o que garante que os
 // hashes no arquivo são dos textos que estão nele.
 //
-// O app copia `dist/kof/` para o `dist/kof` (e o `public/kof` no dev). O pacote NÃO embute a fonte
-// no módulo (`?raw`): `test:dist` importa o dist no Node puro, onde um `.html` não carrega.
+// O app precisa destes três arquivos como estáticos da própria origem, e a forma de chegar lá já
+// falhou duas vezes: `cp -R dist/kof/. public/kof/` depois do `vite build` (o Vite já tinha lido o
+// `public/`: `/kof/pacote.json` virava o caminho do arquivo) e `kof-dist --destino <publicDir>`
+// (o arquivo do pacote, `node_modules/@rede-enois/design-system/kof`, onde o `verifyDependencies`
+// o apaga no `vite build`, e o destino `dist/kof` que o Vite pula em silêncio). Agora é UMA pasta,
+// levada inteira, e é este build que a monta. O pacote NÃO embute a fonte no módulo (`?raw`):
+// `test:dist` importa o dist no Node puro, onde um `.html` não carrega.
 //
-// `--verificar` compara o dist existente com o que seria montado.
-import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+// `--verificar` compara a pasta com o que seria montado.
+import { copyFileSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { documentoMontado } from "../src/patterns/html-frame/kof/quadro.ts";
 
+import { PASTA_KOF, arquivosDoKof } from "./kof-dist.mjs";
+
 const RAIZ = fileURLToPath(new URL("..", import.meta.url));
-const KOF_FONTES = join(RAIZ, "src/patterns/html-frame/kof");
-const DIST_KOF = join(RAIZ, "dist/kof");
+const PASTAS = [join(RAIZ, PASTA_KOF), join(RAIZ, "dist", PASTA_KOF)];
 
 const verificar = process.argv.includes("--verificar");
 
@@ -60,25 +66,38 @@ if (!corpos.some((corpo) => corpo.includes("moduloChegou"))) {
 if (documento.includes("__KOF_SHA256_")) {
   throw new Error("o documento servido saiu com hash pendente no CSP");
 }
-const ARQUIVOS = [
-  [join(KOF_FONTES, "kof-runtime.mjs"), "kof-runtime.mjs"],
-  [join(KOF_FONTES, "pacote.json"), "pacote.json"],
-  [documento, "kof-sandbox.html"],
-];
+const ARQUIVOS = arquivosDoKof(documento);
+
+// Um caminho (absoluto, como `arquivosDoKof` devolve para os dois estáticos) ou o documento já montado.
+const ehCaminho = (conteudo) => conteudo.startsWith("/");
+
+function escrever(conteudo, destino) {
+  if (ehCaminho(conteudo)) copyFileSync(conteudo, destino);
+  else writeFileSync(destino, conteudo);
+}
 
 if (verificar) {
-  for (const [conteudo, nome] of ARQUIVOS) {
-    if (readFileSync(join(DIST_KOF, nome), "utf8") !== conteudo) {
-      throw new Error(`dist/kof/${nome} está defasado do fonte`);
+  for (const pasta of PASTAS) {
+    for (const [conteudo, nome] of ARQUIVOS) {
+      const esperado = ehCaminho(conteudo) ? readFileSync(conteudo, "utf8") : conteudo;
+      const relativo = pasta.slice(RAIZ.length + 1);
+      let atual;
+      try {
+        atual = readFileSync(join(pasta, nome), "utf8");
+      } catch {
+        throw new Error(`${relativo}${nome} não existe: rode o build`);
+      }
+      if (atual !== esperado) throw new Error(`${relativo}${nome} está defasado do fonte`);
     }
   }
-  console.log("ok dist/kof em dia");
+  console.log(`ok ${PASTA_KOF}/ em dia`);
   process.exit(0);
 }
 
-mkdirSync(DIST_KOF, { recursive: true });
-for (const [conteudo, nome] of ARQUIVOS) {
-  if (typeof conteudo === "string") writeFileSync(join(DIST_KOF, nome), conteudo);
-  else copyFileSync(conteudo, join(DIST_KOF, nome));
+for (const pasta of PASTAS) {
+  // Do zero: o `tsc` gera os `.js` dos `kof/*.ts` neste mesmo `dist/kof`, e nada além dos três sai no app.
+  rmSync(pasta, { recursive: true, force: true });
+  mkdirSync(pasta, { recursive: true });
+  for (const [conteudo, nome] of ARQUIVOS) escrever(conteudo, join(pasta, nome));
 }
-console.log(`montado dist/kof/ (${ARQUIVOS.map(([, nome]) => nome).join(", ")})`);
+console.log(`montado ${PASTA_KOF}/ (${ARQUIVOS.map(([, nome]) => nome).join(", ")})`);

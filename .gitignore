@@ -12,3 +12,6 @@ storybook-static
 
 # Páginas geradas pela prova visual (o gerador é versionado; a saída não).
 scripts/prova-*.html
+
+# kof/ da raiz: montada pelo build de public/ do front (`npm run build`), como o dist.
+/kof

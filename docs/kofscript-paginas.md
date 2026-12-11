@@ -137,13 +137,17 @@ Regras:
 
 ## Distribuição e deploy
 
-- **Design-system**: `npm run build` (ou `npm run kof:dist`) monta `dist/kof/` (`kof-runtime.mjs`,
-  `pacote.json` e `kof-sandbox.html` com a CSP escrita) a partir de `src/patterns/html-frame/kof/` e
-  `sandbox/kof-sandbox.html`. O pacote publicado leva essa pasta; `test:dist` confere que ela está
-  em dia com a fonte.
-- **Front**: copia `node_modules/@rede-enois/design-system/dist/kof` para `public/kof` no build (e
-  no dev), então `/kof/kof-runtime.mjs`, `/kof/pacote.json` e `/kof/kof-sandbox.html` ficam na
-  própria origem do app. O `KofHtmlFrame` usa `ORIGEM_KOF_PADRAO` (caminhos relativos) quando não
+- **Design-system**: `npm run build` monta `kof/`, na raiz do pacote (`kof-runtime.mjs`,
+  `pacote.json` e `kof-sandbox.html` com a CSP escrita), a partir de `src/patterns/html-frame/kof/` e
+  `sandbox/kof-sandbox.html`, e a mesma cópia em `dist/kof/`. `npm run kof:dist:verificar` compara as
+  duas com a fonte; `test:dist` confere que `kof/` e `dist/kof/` batem byte a byte. O tarball leva só
+  `dist` — o `kof/` da raiz ainda está na pasta instalada, fora do `dist`.
+- **Front**: copia `node_modules/@rede-enois/design-system/kof` inteira para o `public/` do app
+  **antes do `vite build`** (o Vite lê o `public/` de uma vez e não relê o que chega depois), então
+  `/kof/kof-runtime.mjs`, `/kof/pacote.json` e `/kof/kof-sandbox.html` ficam na
+  própria origem do app. A cópia não pode virar `cp` no `publicDir` do próprio pacote: o Vite apaga
+  arquivo do pacote que não esteja no `exports` antes de ler o `public/`, e um destino que não existe
+  (`dist/kof`) é pulado em silêncio. O `KofHtmlFrame` usa `ORIGEM_KOF_PADRAO` (caminhos relativos) quando não
   recebe `origem`, e monta o iframe com `src={urlDoDocumento(...)}`. **O servidor estático não pode
   pôr `Content-Security-Policy`/`X-Frame-Options`/`Cross-Origin-Opener-Policy` em `/kof/*` nem
   reescrever o HTML** (o documento traz a própria política no `<meta>`).
