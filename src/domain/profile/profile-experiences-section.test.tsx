@@ -38,4 +38,13 @@ describe("ProfileExperiencesSection", () => {
     expect(html).toContain(">atual<");
     expect(html).not.toContain("mês");
   });
+
+  it("no celular a lista nasce recolhida, com botão que conta as posições (#1106)", () => {
+    const html = render([item({}), item({ id: "e2", title: "QA" })]);
+
+    expect(html).toContain('aria-controls="perfil-experiencias"');
+    expect(html).toContain('aria-expanded="false"');
+    expect(html).toContain(">Exibir experiências (2)");
+    expect(html).toMatch(/<ul id="perfil-experiencias" class="[^"]*sm:block[^"]* hidden"/);
+  });
 });

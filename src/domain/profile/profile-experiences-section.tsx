@@ -1,4 +1,6 @@
-import { Briefcase, MapPin } from "lucide-react";
+import { useState } from "react";
+
+import { Briefcase, ChevronDown, MapPin } from "lucide-react";
 
 import { useMessages } from "../../messages/messages-context.js";
 import type { ProfileExperienceItem } from "../../types/domain/profile/profile-experience-item.js";
@@ -59,16 +61,35 @@ function ExperienceItem({ item }: { item: ProfileExperienceItem }) {
  */
 export function ProfileExperiencesSection({ experiences }: ProfileExperiencesSectionProps) {
   const messages = useMessages().profileExperiencesSection;
+  // Recolhida só no celular: a lista longa empurrava as publicações recentes para o fim da
+  // página no meio do caminho (#1106). Do `sm` para cima a classe `sm:block` ignora o estado.
+  const [aberta, setAberta] = useState(false);
 
   if (experiences.length === 0) return null;
 
   return (
     <section className="border border-border-soft bg-surface-card">
-      <div className="px-4 pb-3 pt-4 sm:px-6 sm:pt-6">
+      <div className="flex items-center justify-between gap-3 px-4 pb-3 pt-4 sm:px-6 sm:pt-6">
         <h2 className="text-base font-normal text-text-strong">{messages.title}</h2>
+
+        <button
+          type="button"
+          onClick={() => setAberta((valor) => !valor)}
+          aria-expanded={aberta}
+          aria-controls="perfil-experiencias"
+          className="inline-flex items-center gap-1 rounded-full border border-border-soft px-3 py-1.5 text-xs font-medium text-text-subtle transition hover:border-primary/40 hover:bg-primary/10 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary sm:hidden"
+        >
+          {aberta ? messages.hide : messages.show(experiences.length)}
+          <ChevronDown
+            className={`h-3.5 w-3.5 transition-transform ${aberta ? "rotate-180" : ""}`}
+          />
+        </button>
       </div>
 
-      <ul className="space-y-4 px-4 pb-5 sm:px-6">
+      <ul
+        id="perfil-experiencias"
+        className={`space-y-4 px-4 pb-5 sm:block sm:px-6 ${aberta ? "" : "hidden"}`}
+      >
         {experiences.map((item) => (
           <ExperienceItem key={item.id} item={item} />
         ))}
