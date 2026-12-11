@@ -26,14 +26,6 @@
       "count": 2
     }
   },
-  "src/domain/appearance/profile-identity-section.tsx": {
-    "local/style-only-css-vars": {
-      "count": 9
-    },
-    "no-restricted-syntax": {
-      "count": 1
-    }
-  },
   "src/domain/appearance/profile-look-dialog.tsx": {
     "no-restricted-syntax": {
       "count": 1

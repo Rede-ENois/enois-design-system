@@ -5,18 +5,15 @@ import {
   PROFILE_NAME_COLORS,
   PROFILE_NAME_FONTS,
   PROFILE_NAME_THEMES,
-  profileNameFontFamily,
   profileNameTheme,
-  profileNameThemePaint,
 } from "../../lib/theme/profile-name-fonts.js";
 import { cn } from "../../lib/utils.js";
 import type { AppearanceNameStyleSelection } from "../../types/domain/appearance/appearance-name-style-selection.js";
 import type { ProfileIdentitySectionProps } from "../../types/domain/appearance/profile-identity-section-props.js";
 import type { ProfileNameFont } from "../../types/lib/theme/profile-name-font.js";
 import type { ProfileNameTheme } from "../../types/lib/theme/profile-name-theme.js";
-
-/** Onde o seletor de cor começa enquanto a tag ainda usa a cor primária. */
-const CONTRIBUTOR_TAG_PICKER_START = "var(--primary)";
+import { NameSwatch } from "../name/name-swatch.js";
+import { ProfileNamePreview } from "../name/profile-name-preview.js";
 
 /**
  * Identidade do perfil: estilo do nome e cor da tag de contribuidor.
@@ -36,7 +33,7 @@ export function ProfileIdentitySection({
   const selectedNameTheme: ProfileNameTheme = nameStyle.theme ?? "DEFAULT";
   const selectedNameThemeDefinition = profileNameTheme(selectedNameTheme);
   const selectedNameFont: ProfileNameFont = nameStyle.font ?? selectedNameThemeDefinition.font;
-  const selectedNameColor = nameStyle.color ?? "#ff7a18";
+  const selectedNameColor = nameStyle.color ?? PROFILE_NAME_THEMES.DEFAULT.colors[0];
 
   const updateNameStyle = (
     patch: Partial<{
@@ -69,44 +66,29 @@ export function ProfileIdentitySection({
           <p className="text-xs font-normal text-text-subtle">{messages.nameStyleThemesHint}</p>
 
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-            {FREE_PROFILE_NAME_THEMES.map((themeId) => {
-              const definition = PROFILE_NAME_THEMES[themeId];
-              const themeColors = profileNameThemePaint(themeId);
-              const gradient = definition.colors.length > 1;
-              return (
-                <button
-                  key={themeId}
-                  type="button"
-                  onClick={() => updateNameStyle({ theme: themeId })}
-                  aria-pressed={selectedNameTheme === themeId}
-                  className={cn(
-                    "rounded-xl border px-2 py-3 text-center text-sm transition",
-                    selectedNameTheme === themeId
-                      ? "border-primary bg-primary-soft text-primary"
-                      : "border-border-soft bg-surface-1 text-text-subtle hover:border-primary/60 hover:text-text-strong",
-                    definition.className,
-                  )}
-                  style={{
-                    fontFamily: profileNameFontFamily(definition.font),
-                    ...(gradient
-                      ? {
-                          backgroundImage: themeColors,
-                          WebkitBackgroundClip: "text",
-                          backgroundClip: "text",
-                          color: "transparent",
-                        }
-                      : { color: definition.colors[0] }),
-                  }}
-                >
+            {FREE_PROFILE_NAME_THEMES.map((themeId) => (
+              <button
+                key={themeId}
+                type="button"
+                onClick={() => updateNameStyle({ theme: themeId })}
+                aria-pressed={selectedNameTheme === themeId}
+                className={cn(
+                  "rounded-xl border px-2 py-3 text-center text-sm transition",
+                  selectedNameTheme === themeId
+                    ? "border-primary bg-primary-soft text-primary"
+                    : "border-border-soft bg-surface-1 text-text-subtle hover:border-primary/60 hover:text-text-strong",
+                )}
+              >
+                <ProfileNamePreview theme={themeId} sample>
                   {messages.nameStyleThemes[themeId]}
-                </button>
-              );
-            })}
+                </ProfileNamePreview>
+              </button>
+            ))}
           </div>
         </div>
 
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-5">
-          {Object.entries(PROFILE_NAME_FONTS).map(([font, family]) => {
+          {Object.keys(PROFILE_NAME_FONTS).map((font) => {
             const fontId = font as typeof selectedNameFont;
             return (
               <button
@@ -120,9 +102,9 @@ export function ProfileIdentitySection({
                     ? "border-primary bg-primary-soft text-primary"
                     : "border-border-soft bg-surface-1 text-text-subtle hover:border-primary/60 hover:text-text-strong",
                 )}
-                style={{ fontFamily: family }}
+                data-name-font={fontId}
               >
-                {messages.nameStyleFonts[fontId]}
+                <ProfileNamePreview sample>{messages.nameStyleFonts[fontId]}</ProfileNamePreview>
               </button>
             );
           })}
@@ -130,19 +112,12 @@ export function ProfileIdentitySection({
 
         <div className="flex flex-wrap items-center gap-2">
           {PROFILE_NAME_COLORS.map((color) => (
-            <button
+            <NameSwatch
               key={color}
-              type="button"
-              aria-label={messages.nameStyleUseColor(color)}
-              aria-pressed={selectedNameColor === color}
-              onClick={() => updateNameStyle({ color })}
-              className={cn(
-                "h-8 w-8 rounded-full border-2 transition",
-                selectedNameColor === color
-                  ? "border-text-strong ring-2 ring-primary ring-offset-2 ring-offset-surface-card"
-                  : "border-transparent",
-              )}
-              style={{ backgroundColor: color }}
+              color={color}
+              label={messages.nameStyleUseColor(color)}
+              pressed={selectedNameColor === color}
+              onSelect={(next) => updateNameStyle({ color: next })}
             />
           ))}
           <label className="inline-flex items-center gap-2 rounded-full border border-border-soft bg-surface-1 px-3 py-1.5 text-xs text-text-subtle">
@@ -159,21 +134,14 @@ export function ProfileIdentitySection({
         <div className="rounded-xl border border-border-soft bg-surface-1 px-4 py-3">
           <p className="text-xs text-text-subtle">{messages.nameStylePreview}</p>
 
-          <p
-            className={cn("mt-1 text-xl font-semibold", selectedNameThemeDefinition.className)}
-            style={{
-              fontFamily: profileNameFontFamily(selectedNameFont),
-              ...(selectedNameThemeDefinition.colors.length > 1
-                ? {
-                    backgroundImage: profileNameThemePaint(selectedNameTheme, selectedNameColor),
-                    WebkitBackgroundClip: "text",
-                    backgroundClip: "text",
-                    color: "transparent",
-                  }
-                : { color: selectedNameColor }),
-            }}
-          >
-            {profileName ?? messages.nameStylePreviewName}
+          <p className="mt-1 text-xl font-semibold">
+            <ProfileNamePreview
+              theme={selectedNameTheme}
+              font={selectedNameFont}
+              color={nameStyle.color}
+            >
+              {profileName ?? messages.nameStylePreviewName}
+            </ProfileNamePreview>
           </p>
         </div>
       </section>
@@ -202,19 +170,12 @@ export function ProfileIdentitySection({
             </button>
 
             {PROFILE_NAME_COLORS.map((color) => (
-              <button
+              <NameSwatch
                 key={color}
-                type="button"
-                aria-label={messages.nameStyleUseColor(color)}
-                aria-pressed={contributorTagColor === color}
-                onClick={() => onContributorTagColorChange(color)}
-                className={cn(
-                  "h-8 w-8 rounded-full border-2 transition",
-                  contributorTagColor === color
-                    ? "border-text-strong ring-2 ring-primary ring-offset-2 ring-offset-surface-card"
-                    : "border-transparent",
-                )}
-                style={{ backgroundColor: color }}
+                color={color}
+                label={messages.nameStyleUseColor(color)}
+                pressed={contributorTagColor === color}
+                onSelect={onContributorTagColorChange}
               />
             ))}
 
@@ -222,7 +183,7 @@ export function ProfileIdentitySection({
               {messages.nameStyleOtherColor}
               <input
                 type="color"
-                value={contributorTagColor ?? CONTRIBUTOR_TAG_PICKER_START}
+                value={contributorTagColor ?? PROFILE_NAME_THEMES.DEFAULT.colors[0]}
                 onChange={(event) => onContributorTagColorChange(event.target.value)}
                 className="h-6 w-6 cursor-pointer rounded-full border-0 bg-transparent p-0"
               />
@@ -234,10 +195,7 @@ export function ProfileIdentitySection({
 
             <span
               className="mt-1 inline-flex items-center rounded-full border px-2 py-0.5 text-xs font-medium"
-              style={{
-                color: contributorTagColor ?? "var(--primary)",
-                borderColor: contributorTagColor ?? "var(--primary)",
-              }}
+              style={{ "--profile-name-tag": contributorTagColor ?? "var(--primary)" }}
             >
               {messages.contributorTagLabel}
             </span>
