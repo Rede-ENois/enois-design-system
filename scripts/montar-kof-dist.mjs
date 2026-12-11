@@ -19,7 +19,7 @@
 // `test:dist` importa o dist no Node puro, onde um `.html` não carrega.
 //
 // `--verificar` compara a pasta com o que seria montado.
-import { copyFileSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { copyFileSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -45,6 +45,13 @@ function corposDosScripts(html) {
     achado = abre.exec(html);
   }
   return corpos;
+}
+
+const packageJson = JSON.parse(readFileSync(join(RAIZ, "package.json"), "utf8"));
+if (!packageJson.files?.includes(PASTA_KOF)) {
+  throw new Error(
+    `o \`files\` do package.json não inclui "${PASTA_KOF}": o tarball sairia sem os estáticos do quadro`,
+  );
 }
 
 const fonte = readFileSync(join(RAIZ, "sandbox/kof-sandbox.html"), "utf8");
@@ -99,5 +106,9 @@ for (const pasta of PASTAS) {
   rmSync(pasta, { recursive: true, force: true });
   mkdirSync(pasta, { recursive: true });
   for (const [conteudo, nome] of ARQUIVOS) escrever(conteudo, join(pasta, nome));
+  const faltando = ARQUIVOS.map(([, nome]) => nome).filter(
+    (nome) => !existsSync(join(pasta, nome)),
+  );
+  if (faltando.length) throw new Error(`montado sem ${faltando.join(", ")}: ${pasta}`);
 }
 console.log(`montado ${PASTA_KOF}/ (${ARQUIVOS.map(([, nome]) => nome).join(", ")})`);
