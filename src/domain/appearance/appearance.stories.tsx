@@ -4,7 +4,6 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 
 import { DEFAULT_THEME_SETTINGS } from "../../lib/theme/theme-defaults.js";
 import type { BackgroundStyle } from "../../types/lib/theme/background-style.js";
-import type { ProfileNameStyle } from "../../types/lib/theme/profile-name-style.js";
 import type { ThemeSettings } from "../../types/lib/theme/theme-settings.js";
 import type { Theme } from "../../types/lib/theme/theme.js";
 
@@ -30,22 +29,13 @@ export const Dialog: StoryObj = {
     const [collectionId, setCollectionId] = useState<string | null>(null);
     const [widget, setWidget] = useState<BackgroundStyle | null>(null);
     const [page, setPage] = useState<BackgroundStyle | null>(null);
-    const [nameStyle, setNameStyle] = useState<ProfileNameStyle | null>(null);
     const [sellOpen, setSellOpen] = useState(false);
-    const [tagColor, setTagColor] = useState<string | null>(null);
     const [applying, setApplying] = useState<string | null>(null);
 
     return (
       <AppearanceDialog
         open
         onOpenChange={() => {}}
-        profileName="Marina Rocha"
-        nameStyle={{
-          theme: nameStyle?.theme ?? null,
-          font: nameStyle?.font ?? null,
-          color: nameStyle?.color ?? null,
-        }}
-        onNameStyleChange={setNameStyle}
         mode={mode}
         onModeChange={setMode}
         settings={settings}
@@ -71,8 +61,6 @@ export const Dialog: StoryObj = {
         fileStatus={null}
         onSell={() => setSellOpen(true)}
         onReset={() => setSettings(DEFAULT_THEME_SETTINGS)}
-        contributorTagColor={tagColor}
-        onContributorTagColorChange={setTagColor}
         sellDialog={
           <ThemeSellDialog
             open={sellOpen}
@@ -82,11 +70,6 @@ export const Dialog: StoryObj = {
             formatPrice={(value) => String(value / 1000)}
             onSubmit={() => setSellOpen(false)}
           />
-        }
-        itemsSlot={
-          <p className="text-sm text-text-subtle">
-            Molduras, emblemas e banners que a pessoa já tem, para equipar aqui.
-          </p>
         }
       />
     );

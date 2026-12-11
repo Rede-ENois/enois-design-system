@@ -1,9 +1,12 @@
-import { useEffect, useRef, useState } from "react";
+import { type ReactNode, useEffect, useRef, useState } from "react";
 
 import { RotateCcw } from "lucide-react";
 
+import { cn } from "../../lib/utils.js";
 import { useMessages } from "../../messages/messages-context.js";
 import type { LookKey } from "../../types/domain/appearance/look-key.js";
+import type { LookTab } from "../../types/domain/appearance/look-tab.js";
+import type { ProfileLookDialogMessages } from "../../types/domain/appearance/profile-look-dialog-messages.js";
 import type { ProfileLookDialogProps } from "../../types/domain/appearance/profile-look-dialog-props.js";
 import type { ProfileLookPair } from "../../types/lib/theme/profile-look-pair.js";
 import { EMPTY_PROFILE_LOOK } from "../../types/lib/theme/profile-look.js";
@@ -28,6 +31,27 @@ const SELECT_CLASS =
 
 const LOOK_KEYS: readonly LookKey[] = ["social", "professional"];
 
+/** O que o seletor mostra antes de escolher uma cor; sem escolha, o destaque é o do tema. */
+const DEFAULT_ACCENT = "#7c3aed";
+
+const TAB_LABELS: Record<LookTab, (messages: ProfileLookDialogMessages) => string> = {
+  social: (messages) => messages.tabSocial,
+  professional: (messages) => messages.tabProfessional,
+  identity: (messages) => messages.tabIdentity,
+  items: (messages) => messages.tabItems,
+};
+
+/**
+ * Separadores na ordem em que aparecem. Identidade e Itens só existem quando quem chama manda o
+ * conteúdo: sem isso o diálogo é só a vitrine, como antes.
+ */
+function lookTabs(identitySlot: ReactNode, itemsSlot: ReactNode): LookTab[] {
+  const tabs: LookTab[] = [...LOOK_KEYS];
+  if (identitySlot) tabs.push("identity");
+  if (itemsSlot) tabs.push("items");
+  return tabs;
+}
+
 /**
  * Aparência da vitrine: um tema e alguns ajustes finos para o perfil social e outros para o
  * profissional.
@@ -43,10 +67,13 @@ export function ProfileLookDialog({
   onSave,
   onDraftChange,
   saving,
+  identitySlot,
+  itemsSlot,
+  messages: labels,
 }: ProfileLookDialogProps) {
   const messages = useMessages().profileLookDialog;
   const [draft, setDraft] = useState<ProfileLookPair>(value);
-  const [tab, setTab] = useState<LookKey>("social");
+  const [tab, setTab] = useState<LookTab>("social");
   const wasOpen = useRef(false);
 
   // Só reabastece o rascunho na ABERTURA: salvar/refazer a consulta não pode apagar o que a
@@ -59,7 +86,7 @@ export function ProfileLookDialog({
     wasOpen.current = open;
   }, [open, value]);
 
-  const look = draft[tab];
+  const tabs = lookTabs(identitySlot, itemsSlot);
 
   /**
    * Toda mudança passa por aqui: atualiza o rascunho e avisa quem estiver pré-visualizando.
@@ -91,11 +118,18 @@ export function ProfileLookDialog({
           <DialogDescription>{messages.description}</DialogDescription>
         </DialogHeader>
 
-        <Tabs value={tab} onValueChange={(next) => setTab(next as LookKey)}>
-          <TabsList className="grid w-full grid-cols-2">
-            <TabsTrigger value="social">{messages.tabSocial}</TabsTrigger>
-
-            <TabsTrigger value="professional">{messages.tabProfessional}</TabsTrigger>
+        <Tabs value={tab} onValueChange={(next) => setTab(next as LookTab)}>
+          <TabsList
+            className={cn(
+              "grid w-full",
+              tabs.length === 2 ? "grid-cols-2" : tabs.length === 3 ? "grid-cols-3" : "grid-cols-4",
+            )}
+          >
+            {tabs.map((key) => (
+              <TabsTrigger key={key} value={key}>
+                {TAB_LABELS[key](labels ?? messages)}
+              </TabsTrigger>
+            ))}
           </TabsList>
 
           {LOOK_KEYS.map((key) => (
@@ -122,7 +156,7 @@ export function ProfileLookDialog({
                     <select
                       id={`profile-look-font-${key}`}
                       className={SELECT_CLASS}
-                      value={look.font ?? ""}
+                      value={draft[key].font ?? ""}
                       onChange={(event) =>
                         patchLook(key, {
                           font: (event.target.value || null) as ProfileLook["font"],
@@ -149,7 +183,7 @@ export function ProfileLookDialog({
                     <select
                       id={`profile-look-header-${key}`}
                       className={SELECT_CLASS}
-                      value={look.header ?? ""}
+                      value={draft[key].header ?? ""}
                       onChange={(event) =>
                         patchLook(key, {
                           header: (event.target.value || null) as ProfileLook["header"],
@@ -172,7 +206,7 @@ export function ProfileLookDialog({
                     <select
                       id={`profile-look-borders-${key}`}
                       className={SELECT_CLASS}
-                      value={look.borders ?? ""}
+                      value={draft[key].borders ?? ""}
                       onChange={(event) =>
                         patchLook(key, {
                           borders: (event.target.value || null) as ProfileLook["borders"],
@@ -195,7 +229,7 @@ export function ProfileLookDialog({
                     <select
                       id={`profile-look-decoration-${key}`}
                       className={SELECT_CLASS}
-                      value={look.decoration === null ? "" : String(look.decoration)}
+                      value={draft[key].decoration === null ? "" : String(draft[key].decoration)}
                       onChange={(event) =>
                         patchLook(key, {
                           decoration:
@@ -224,7 +258,7 @@ export function ProfileLookDialog({
                       id={`profile-look-accent-${key}`}
                       type="color"
                       aria-label={messages.accentLabel}
-                      value={look.accent ?? "#7c3aed"}
+                      value={draft[key].accent ?? DEFAULT_ACCENT}
                       onChange={(event) => patchLook(key, { accent: event.target.value })}
                       className="h-9 w-14 cursor-pointer rounded-md border border-input bg-transparent"
                     />
@@ -249,7 +283,7 @@ export function ProfileLookDialog({
 
                   <Switch
                     id={`profile-look-textures-${key}`}
-                    checked={look.textures !== false}
+                    checked={draft[key].textures !== false}
                     onCheckedChange={(checked) =>
                       patchLook(key, { textures: checked ? null : false })
                     }
@@ -270,6 +304,14 @@ export function ProfileLookDialog({
               </section>
             </TabsContent>
           ))}
+
+          {identitySlot && (
+            <TabsContent value="identity" className="space-y-5">
+              {identitySlot}
+            </TabsContent>
+          )}
+
+          {itemsSlot && <TabsContent value="items">{itemsSlot}</TabsContent>}
         </Tabs>
 
         <DialogFooter className="gap-2">

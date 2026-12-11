@@ -4,6 +4,7 @@ export { CollectionGrid } from "./collection-grid.js";
 export { CollectionPreview } from "./collection-preview.js";
 export { ContrastNotice } from "./contrast-notice.js";
 export { PresetRow } from "./preset-row.js";
+export { ProfileIdentitySection } from "./profile-identity-section.js";
 export { ProfileLookDialog } from "./profile-look-dialog.js";
 export { ProfileThemeScope } from "./profile-theme-scope.js";
 export { PurchasedThemes } from "./purchased-themes.js";
@@ -84,6 +85,9 @@ export type { CollectionPreviewProps } from "../../types/domain/appearance/colle
 export type { ContrastNoticeProps } from "../../types/domain/appearance/contrast-notice-props.js";
 export type { ProfileThemeScopeProps } from "../../types/domain/appearance/profile-theme-scope-props.js";
 export type { LookKey } from "../../types/domain/appearance/look-key.js";
+export type { LookTab } from "../../types/domain/appearance/look-tab.js";
+export type { ProfileIdentitySectionProps } from "../../types/domain/appearance/profile-identity-section-props.js";
+export type { ProfileLookDialogMessages } from "../../types/domain/appearance/profile-look-dialog-messages.js";
 export type { ProfileLookDialogProps } from "../../types/domain/appearance/profile-look-dialog-props.js";
 export type { ThemeCardLabels } from "../../types/domain/appearance/theme-card-labels.js";
 export type { ThemeCardProps } from "../../types/domain/appearance/theme-card-props.js";

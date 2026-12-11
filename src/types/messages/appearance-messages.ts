@@ -135,6 +135,8 @@ export type AppearanceMessages = {
     description: string;
     tabSocial: string;
     tabProfessional: string;
+    tabIdentity: string;
+    tabItems: string;
     presetsTitle: string;
     presetsHint: string;
     advancedTitle: string;
