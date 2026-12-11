@@ -376,14 +376,17 @@
         return { html: remover(html, scripts), scripts };
       }
 
-      function finalizar(html, abertura, fimConteudo) {
-        const linhaDe = (posicao) => (html.slice(0, posicao).match(/\n/g) || []).length + 1;
-        return {
-          codigo: html.slice(abertura.inicioConteudo, fimConteudo),
-          linha: linhaDe(abertura.inicioTag),
-          inicioTag: abertura.inicioTag,
-          fimTag: Math.min(fimConteudo + "<\/script>".length, html.length),
-        };
+      /**
+       * O codigo vai ao interpretador EXATAMENTE como o autor escreveu: o oficial do Playground le
+       * `//`, `/* *\`, varias linhas e as anotacoes de tipo. O que a leitura acrescenta e so a linha
+       * mais baixa de cada trecho (`linha` de `finalizar`), para o erro do Kof (na linha do script)
+       * virar a linha do HTML.
+       */
+      function linhaDoHtmlDoErro(texto, linhaDoScript) {
+        return texto.replace(
+          /\(linha ([0-9]+)\)/g,
+          (_, linha) => `(linha ${Number(linha) + linhaDoScript - 1})`,
+        );
       }
 
       /** O HTML sem os scripts (a pagina desenhada). */
@@ -443,16 +446,16 @@
        * (`linha`) e no texto do erro.
        */
       async function executarScript(script) {
-        const fonte = script.codigo.replace(/\r\n/g, " ").replace(/[\r\n]/g, " ");
         let resultado;
         try {
-          resultado = await estado.executar(fonte, { maxPassos: estado.teto });
+          resultado = await estado.executar(script.codigo, { maxPassos: estado.teto });
         } catch (erro) {
           resultado = { output: "", error: String(erro && erro.message ? erro.message : erro) };
         }
+        const erro = resultado.error ? linhaDoHtmlDoErro(resultado.error, script.linha) : null;
         return {
           output: resultado.output || "",
-          error: resultado.error ? `${resultado.error} (linha ${script.linha} do HTML)` : null,
+          error: erro,
           linha: script.linha,
         };
       }
