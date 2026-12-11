@@ -37,15 +37,28 @@ describe("quadro do KofScript", () => {
   const fonte = ler("sandbox/kof-sandbox.html");
   const runtime = ler("src/patterns/html-frame/kof/kof-runtime.mjs");
 
-  it("os hashes do CSP são os SHA-256 do texto que o navegador entrega", () => {
+  it("os hashes do CSP são os SHA-256 do texto que o navegador entrega", async () => {
     const entregue = scriptDoDocumento(fonte);
     expect(entregue).toHaveLength(2);
-    const pronto = quadroPronto(fonte);
-    for (const texto of entregue) expect(pronto).toContain(`'sha256-${sha256Base64(texto)}'`);
+    const pronto = await quadroPronto(fonte);
+    for (const texto of entregue) {
+      expect(pronto).toContain(`'sha256-${await sha256Base64(texto)}'`);
+    }
     expect(pronto).not.toContain("__KOF_SHA256_");
     // e os dois textos rodam de verdade: a ponte anuncia, o módulo fala o protocolo.
     expect(anunciosDaPonte(entregue[0])).toContain("KOF_QUADRO_PRONTO");
     expect(entregue[1]).toContain("KOF_INICIAR");
+  });
+
+  // O front monta este componente no navegador; um import de `node:*` chega lá como módulo vazio
+  // (o bundler externaliza) e a conta do hash some — foi assim que a qa mostrou "estático dentro
+  // de comentário ou string" com o documento buscado e nenhum `srcdoc`.
+  it("o quadro não depende de `node:*`: a conta do hash é a do navegador", () => {
+    const quadros = [
+      "src/patterns/html-frame/kof/quadro.ts",
+      "src/patterns/html-frame/kof/kof-html-frame.tsx",
+    ];
+    for (const arquivo of quadros) expect(ler(arquivo)).not.toMatch(/from ["']node:/);
   });
 
   it("nenhum dos dois inlines começa num comentário de HTML", () => {
@@ -85,8 +98,8 @@ describe("quadro do KofScript", () => {
     expect(hash).toBe(pacote.arquivo.sha256);
   });
 
-  it("o <base> do pai entra no <head>, logo depois do CSP", () => {
-    const doc = documentoDoQuadro(fonte);
+  it("o <base> do pai entra no <head>, logo depois do CSP", async () => {
+    const doc = await documentoDoQuadro(fonte);
     expect(doc.split('<base target="_blank" />')).toHaveLength(2);
     expect(doc.indexOf('<base target="_blank" />')).toBeLessThan(doc.indexOf("</head>"));
     expect(doc.indexOf('<base target="_blank" />')).toBeGreaterThan(

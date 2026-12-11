@@ -87,7 +87,7 @@ export function KofHtmlFrame({
     void (async () => {
       try {
         const fonte = await propsRef.current.buscar(urlDoDocumento(propsRef.current.origem.origem));
-        const novo = documentoDoQuadro(fonte);
+        const novo = await documentoDoQuadro(fonte);
         if (!vivo) return;
         // Uma busca anterior pode ter falhado: o sucesso desfaz o aviso dele, senão a falha fica
         // na tela mesmo com o quadro carregado.
