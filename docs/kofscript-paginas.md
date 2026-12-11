@@ -27,18 +27,26 @@ qualquer lugar que renderize o HTML do autor.
 
 ```
 app (enois.ia.br)
-┌───────────────────────────────┐   srcdoc   ┌────────────────────────────────────────┐
-│ KofHtmlFrame                  │ ─────────▶ │ iframe sandbox="allow-scripts" (sem    │
-│  busca runtime + pacote em    │            │ allow-same-origin → origem opaca)       │
-│  /kof/* da PRÓPRIA origem     │            │  documento: kof-sandbox.html (CSP com   │
-│  confere o SHA-256            │ ◀────────  │  os hashes dos dois scripts inline)     │
-│  posta KOF_RUNTIME, KOF_INICIAR│postMessage│  └ HTML do autor + interpretador        │
-└───────────────────────────────┘            └────────────────────────────────────────┘
+┌───────────────────────────────┐ src /kof/kof-sandbox.html  ┌────────────────────────────┐
+│ KofHtmlFrame                  │ ─────────────────────────▶ │ iframe sandbox=            │
+│  busca runtime + pacote em    │                            │ "allow-scripts" (sem       │
+│  /kof/* da PRÓPRIA origem     │                            │ allow-same-origin → origem │
+│  confere o SHA-256            │ ◀───────────────────────── │ opaca); CSP dos 4 hashes   │
+│  posta KOF_RUNTIME, KOF_INICIAR│       postMessage          │ no <meta> do documento     │
+└───────────────────────────────┘                            └────────────────────────────┘
 ```
 
-- O documento do quadro vem do **pacote** (o mesmo para todas as superfícies: post, bio, capa…),
-  versionado em `sandbox/kof-sandbox.html` e montado com os hashes do CSP em `quadro.ts`. O HTML do
-  autor é o corpo da mensagem `KOF_INICIAR`, não um `src` remoto.
+- O documento do quadro é **servido como arquivo**, em `/kof/kof-sandbox.html`, e o iframe o carrega
+  por `src` — **não** por `srcdoc`. Com `srcdoc`, o documento herdava o cabeçalho
+  `Content-Security-Policy` da página do app (o cabeçalho vence o `<meta>` do quadro) e o
+  `script-src` dela recusava os scripts inline do quadro: a página não desenhava nada e o quadro
+  ficava em branco.
+- O arquivo sai do build (`scripts/montar-kof-dist.mjs` → `dist/kof/kof-sandbox.html`) com o CSP
+  **já escrito** (`quadro.ts` calcula os hashes): o app o serve **como está**. O app não pode
+  responder `/kof/*` com `Content-Security-Policy`, `X-Frame-Options` ou `Cross-Origin-Opener-Policy`
+  de cabeçalho (o cabeçalho vence o `<meta>`) nem reescrever o HTML (o hash deixaria de bater com o
+  texto que o navegador entrega).
+- O HTML do autor continua no corpo da mensagem `KOF_INICIAR`, não no documento.
 - Sem `<script type="text/kof">` no HTML, nada muda: o quadro comum de antes.
 - Este documento descreve o quadro. O que cada superfície faz (sanitização no backend, onde o
   componente entra no front) fica nos PRs de cada superfície.
@@ -66,12 +74,19 @@ Regras:
   muda: um quadro roda uma conversa só. O `KOF_PONTE` é só "você está aí?": a ponte responde com o
   mesmo anúncio (sem token, mesma chave), sem abrir nada. O pai pede o anúncio em cada `load` do
   iframe, porque a ponte pode ter anunciado antes do pai ouvir.
-- **CSP com dois hashes inline**: o script clássico da ponte e o `<script type="module">` do
-  quadro. O hash do módulo só sai depois de o hash da ponte entrar no CSP (o `<meta>` faz parte do
-  texto hasheado), por isso `quadro.ts` calcula os dois, e
-  [`scripts/montar-kof-dist.mjs`](../scripts/montar-kof-dist.mjs) gera o `dist/kof/` (runtime +
-  pacote; o documento não é servido — entra por `srcdoc`). O teste `kof-sandbox.test.ts` é o
-  cadeado: os hashes do quadro e do `pacote.json` saem do mesmo texto, byte a byte.
+- **CSP com quatro hashes inline**: a ponte (clássico), o `<script type="module">` do quadro, o
+  controlador (clássico) e o chamador minúsculo dele. O hash do módulo só sai depois de o hash da
+  ponte entrar no CSP (o `<meta>` faz parte do texto hasheado), por isso `quadro.ts` calcula os
+  quatro, e [`scripts/montar-kof-dist.mjs`](../scripts/montar-kof-dist.mjs) gera o `dist/kof/`
+  (runtime, pacote e o documento com a CSP escrita). O teste `kof-sandbox.test.ts` é o cadeado: os
+  hashes do quadro e do `pacote.json` saem do mesmo texto, byte a byte.
+- **Corrida do módulo**: o `<script type="module">` só roda depois do `load` do documento, e as
+  mensagens do pai chegam antes. Quem as recebe, guarda e entrega é o **controlador**
+  (`quadroIniciar`, script clássico depois do módulo): ele repassa o runtime ao `import()` do
+  módulo, chama `iniciar` + `pronto`, e o desenho da página espera o `load`. Para a tesoura da ponte
+  (que apaga todo clássico cuja fonte cita a marca `KOF_QUADRO_PRONTO`) não cortar o controlador no
+  meio, o corpo dele fica dentro de uma `function` (uma declaração sobrevive a `<script>` removido)
+  e um chamador minúsculo, na última linha do documento, o executa só quando a marca já saiu.
 - Payloads fora do contrato são descartados (tipos, token, índices, alturas negativas etc.). O
   HTML do autor vira nós por `DOMParser` + `importNode` (documento inerte próprio), sem sink de
   `innerHTML`.
@@ -81,17 +96,17 @@ Regras:
 
 ## Segurança
 
-- **`srcdoc` + sandbox sem `allow-same-origin`**: o documento herda a origem do pai ao carregar, mas
-  o iframe roda numa **origem opaca** — sem cookie, sem `localStorage`/`sessionStorage`, sem DOM do
-  app, sem sessão. O corte do HTML do autor é o `sandbox`, não um subdomínio.
-- **CSP do quadro**: `default-src 'none'; script-src 'sha256-<ponte>' blob: 'sha256-<módulo>';
-  connect-src 'none'; worker-src 'none'; form-action 'none'; base-uri 'none'; frame-ancestors
-  'self'`.
+- **`src` + sandbox sem `allow-same-origin`**: o iframe roda numa **origem opaca** — sem cookie,
+  sem `localStorage`/`sessionStorage`, sem DOM do app, sem sessão. O corte do HTML do autor é o
+  `sandbox`, não um subdomínio.
+- **CSP do quadro**: `default-src 'none'; script-src 'sha256-<ponte>' blob: 'sha256-<módulo>'
+  'sha256-<controlador>' 'sha256-<chamador>'; connect-src 'none'; worker-src 'none'; form-action
+  'none'; base-uri 'none'; frame-ancestors 'self'`.
   Nada de `eval`/`Function` do código do autor: o runtime é o oficial, e o código passa pelo
   interpretador — o quadro não executa JS do autor. `frame-src` libera os provedores de mídia.
-- **`base-uri 'none'`**: o pai injeta `<base target="_blank" />` logo depois do CSP, e o autor não
-  troca o `<base>` (link relativo abre em aba nova; `frame-ancestors 'self'` porque `srcdoc` só é
-  embutido pelo app).
+- **`base-uri 'none'`**: com `src`, o documento tem a origem dele (a do app) e um link relativo
+  apontaria para o app — `base-uri 'none'` impede o autor de pôr um `<base>` próprio
+  (`frame-ancestors 'self'` só é embutido pelo app).
 - **O app serve `/kof/*`**: o runtime e o pacote são estáticos e públicos (dados do interpretador);
   não há segredo ali.
 - **Bridging**: não há. O código Kof não alcança nenhuma API do app; não existe ponte JS genérica
@@ -122,12 +137,16 @@ Regras:
 
 ## Distribuição e deploy
 
-- **Design-system**: `npm run kof:dist` monta `dist/kof/` (`kof-runtime.mjs`, `pacote.json`) a
-  partir de `src/patterns/html-frame/kof/`. O pacote publicado leva essa pasta.
-- **Front**: copia `node_modules/@rede-enois/design-system/dist/kof` para o `dist/kof` do build (e
-  para `public/kof` no dev), então `/kof/kof-runtime.mjs` e `/kof/pacote.json` ficam na própria
-  origem do app. O `KofHtmlFrame` usa `ORIGEM_KOF_PADRAO` (caminhos relativos) quando não recebe
-  `origem`.
+- **Design-system**: `npm run build` (ou `npm run kof:dist`) monta `dist/kof/` (`kof-runtime.mjs`,
+  `pacote.json` e `kof-sandbox.html` com a CSP escrita) a partir de `src/patterns/html-frame/kof/` e
+  `sandbox/kof-sandbox.html`. O pacote publicado leva essa pasta; `test:dist` confere que ela está
+  em dia com a fonte.
+- **Front**: copia `node_modules/@rede-enois/design-system/dist/kof` para `public/kof` no build (e
+  no dev), então `/kof/kof-runtime.mjs`, `/kof/pacote.json` e `/kof/kof-sandbox.html` ficam na
+  própria origem do app. O `KofHtmlFrame` usa `ORIGEM_KOF_PADRAO` (caminhos relativos) quando não
+  recebe `origem`, e monta o iframe com `src={urlDoDocumento(...)}`. **O servidor estático não pode
+  pôr `Content-Security-Policy`/`X-Frame-Options`/`Cross-Origin-Opener-Policy` em `/kof/*` nem
+  reescrever o HTML** (o documento traz a própria política no `<meta>`).
 - **Backend**: o sanitizador preserva `<script type="text/kof">` em todas as superfícies HTML (e
   descarta qualquer outro script). Não há mais controller de `/kof/*` — os arquivos são do app.
 
@@ -137,8 +156,8 @@ Regras:
   `src/domain/post/media/post-page.test.tsx` (escolha do quadro).
 - Backend: `SafeHtmlTests` (o sanitizador preserva `<script type="text/kof">` em todas as
   superfícies e descarta o resto).
-- Navegador real (Chrome, app servindo `/kof/*`, iframe com `srcdoc` e sandbox sem
-  `allow-same-origin`): os quatro exemplos oficiais rodam com o runtime 0.8.1, o erro aponta a linha
+- Navegador real (Chrome, app servindo `/kof/*` com cabeçalho de página, iframe com `src` e sandbox
+  sem `allow-same-origin`): os quatro exemplos oficiais rodam com o runtime 0.8.1, o erro aponta a linha
   do HTML, o laço para em `RUN001`, mensagens forjadas (token errado, sem protocolo, de outra
   janela) não viram resultado, e o quadro tem origem `null`, sem cookie/storage e sem alcançar o pai.
 

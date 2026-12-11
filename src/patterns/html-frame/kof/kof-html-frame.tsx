@@ -13,14 +13,13 @@ import {
   mensagemDoQuadro,
   prepararRuntime,
 } from "./protocolo.js";
-import { documentoDoQuadro, urlDoDocumento } from "./quadro.js";
+import { urlDoDocumento } from "./quadro.js";
 
 const ALTURA_POST = 320;
 const ALTURA_CAMPO = 80;
 
 /** Por que nada rodou — falha fechada, e o motivo aparece embaixo do quadro. */
 const AVISOS = {
-  frameUnavailable: "Não foi possível carregar o quadro do KofScript.",
   runtimeUnavailable: "Não foi possível carregar o interpretador do KofScript.",
   htmlTooLarge: "O conteúdo passa do tamanho máximo para o KofScript.",
   scriptTooLarge: "Um dos scripts do KofScript passa do tamanho máximo.",
@@ -35,17 +34,22 @@ const AVISOS = {
  * e deixa o documento legível daqui (para medir). O código do autor precisa do OPOSTO — rodar, e
  * não alcançar nada do app.
  *
- * Isolamento (versão 0.50): o documento é o do build do pacote (`dist/kof/kof-sandbox.html`,
- * servido pela própria app), entra por **`srcdoc`** — a mesma origem do app,
- * mas o iframe é `sandbox="allow-scripts"` SEM `allow-same-origin`: o documento roda numa origem
- * OPACA, sem cookie, storage ou DOM. O canal é um único `postMessage` tipado (`./protocolo`).
- * O token da conversa é do PAI (vai no `KOF_INICIAR`); a ponte do documento (script fixado pelo hash
- * do CSP) é quem o guarda. O interpretador é buscado da própria origem, conferido pelo SHA-256 do
- * `pacote.json` e só então entregue — hash errado, nada roda. O documento chega pelo mesmo caminho
- * (busca `buscar`), com os hashes trocados aqui dentro (`quadro.ts`).
+ * Isolamento: o documento é um arquivo do pacote servido pela própria app (`src`), e o iframe é
+ * `sandbox="allow-scripts"` SEM `allow-same-origin`: roda numa origem OPACA, sem cookie, storage ou
+ * DOM. O canal é um único `postMessage` tipado (`./protocolo`). O token da conversa é do PAI (vai no
+ * `KOF_INICIAR`); a ponte do documento (texto fixado pelo hash do CSP) é quem o guarda. O
+ * interpretador é buscado da própria origem, conferido pelo SHA-256 do `pacote.json` e só então
+ * entregue — hash errado, nada roda.
  *
- * `html` novo remonta o quadro (a key): o documento do quadro guarda a primeira carga, e um reenvio
- * de `KOF_INICIAR` seria ignorado por ele — recarregar é o único jeito honesto.
+ * `src` e não `srcdoc`: num `srcdoc` o documento herda a CSP e o `X-Frame-Options` da página (a do
+ * app barra script inline fora do nonce, e `DENY` barra o quadro inteiro), e o quadro fica em
+ * branco sob a app servida por server. Aqui o quadro não busca nem monta o documento: a app serve
+ * `/kof/kof-sandbox.html` como está (sem `X-Frame-Options`, sem `Content-Security-Policy`, sem
+ * `Cross-Origin-Opener-Policy` no cabeçalho, e sem reescrever o HTML), e a CSP do próprio documento
+ * manda. Ela só vale em https (o sandbox sem `allow-same-origin` exige janela de confiança).
+ *
+ * `html` novo remonta o quadro (a key): o documento guarda a primeira carga, e um reenvio de
+ * `KOF_INICIAR` seria ignorado por ele — recarregar é o único jeito honesto.
  */
 export function KofHtmlFrame({
   html,
@@ -61,19 +65,19 @@ export function KofHtmlFrame({
   const quadro = useRef<HTMLIFrameElement>(null);
   const [alturaDaPagina, setAlturaDaPagina] = useState<number | null>(null);
   const [aviso, setAviso] = useState<string | null>(null);
-  // O documento do quadro vem da própria origem (o build copia a fonte para `public/kof/`); até
-  // chegar, não há o que embutir — e um `srcdoc` vazio seria um quadro em branco sem aviso.
-  const [documento, setDocumento] = useState<string | null>(null);
   const aoResultadoRef = useRef(aoResultado);
   aoResultadoRef.current = aoResultado;
+  // A conversa publica aqui o primeiro gesto do `load` (ver `aoCarregar` no render).
+  const pedirPonte = useRef<(() => void) | null>(null);
+  const pediLoad = useRef<(() => void) | null>(null);
   // Os valores da conversa vivem num ref estável: o efeito depende das CHAVES (html/origem), e um
   // objeto-props novo a cada render não reinicia a conversa.
   const propsRef = useRef({ html, origem, buscar });
   propsRef.current = { html, origem, buscar };
 
   const scripts = extrairScriptsKof(html);
-  // Não depende de origem de conteúdo: o documento é o do pacote (srcdoc) e o interpretador vem da
-  // própria app (`origem` vazio = mesmo endereço do documento). Basta ter script Kof.
+  // Não depende de origem de conteúdo: o documento é o do pacote e o interpretador vem da própria
+  // app (`origem` vazio = mesmo endereço do documento). Basta ter script Kof.
   const pronto = scripts.length > 0;
   // Valor (não identidade) numa string: um `origem` com o mesmo conteúdo a cada render não reinicia
   // a conversa — e um prop novo a cada render não desfaz o efeito em andamento.
@@ -83,35 +87,8 @@ export function KofHtmlFrame({
 
   useEffect(() => {
     if (!pronto) return;
-    let vivo = true;
-    void (async () => {
-      try {
-        const fonte = await propsRef.current.buscar(urlDoDocumento(propsRef.current.origem.origem));
-        const novo = await documentoDoQuadro(fonte);
-        if (!vivo) return;
-        // Uma busca anterior pode ter falhado: o sucesso desfaz o aviso dele, senão a falha fica
-        // na tela mesmo com o quadro carregado.
-        setAviso(null);
-        setDocumento(novo);
-      } catch {
-        if (vivo) setAviso(AVISOS.frameUnavailable);
-      }
-    })();
-    return () => {
-      vivo = false;
-    };
-    // `chaveHtml` junto: HTML novo tem documento novo (o iframe remonta pela key, e o `load` dele
-    // pede o anúncio de novo), e sem refazer a busca a falha de um HTML antigo ficaria no do novo.
-  }, [pronto, chaveOrigem, chaveHtml]);
-
-  // A conversa começa com o documento (o efeito depende dele): a `key` do iframe muda junto com o
-  // `srcdoc`, e o efeito enxerga o elemento novo antes do `load`.
-  useEffect(() => {
-    if (!pronto) return;
     const elemento = quadro.current;
-    // Sem o documento ainda não há quadro para conversar: o efeito sai e volta quando ele chega
-    // (e o `load` do `srcdoc` pede o anúncio).
-    if (!elemento || documento === null) return;
+    if (!elemento) return;
 
     const { html, origem, buscar } = propsRef.current;
     let token: string | null = null;
@@ -139,9 +116,9 @@ export function KofHtmlFrame({
     const abrirConversa = () => {
       if (comecou) return;
       comecou = true;
-      // O token é do PAI, não do quadro: o primeiro anúncio (da ponte do documento) vem sem token,
-      // e o quadro só aceita `KOF_INICIAR`/`KOF_RUNTIME` com este. Um script de autor que consiga se
-      // passar pelo módulo não tem com o que abrir a conversa.
+      // O token é do PAI, não do quadro: o anúncio da ponte vem sem token, e o quadro só aceita
+      // `KOF_INICIAR`/`KOF_RUNTIME` com este. Um script de autor que consiga se passar pelo módulo
+      // não tem com o que abrir a conversa.
       token = `kof-${crypto.randomUUID()}`;
       const daConversa = token;
       // Os dois envios saem juntos: o quadro aceita `KOF_RUNTIME` e `KOF_INICIAR` em qualquer ordem
@@ -213,24 +190,39 @@ export function KofHtmlFrame({
     };
 
     window.addEventListener("message", tratar);
-    // O anúncio da ponte pode ter chegado ANTES deste efeito (quadro já carregado): cada `load` pede
-    // o anúncio de novo, e o quadro responde enquanto não recebeu o `KOF_INICIAR`. O primeiro pedido
-    // sai quando o iframe está no documento (em `onLoad` do React, que cobre o `load` já ocorrido).
+    // O anúncio da ponte pode ter chegado ANTES deste efeito (o iframe tem `src`: o documento
+    // carrega pelo servidor e pode anunciar antes do `load` ser processado): cada `load` pede o
+    // anúncio de novo, e o quadro responde enquanto não recebeu o `KOF_INICIAR`. O `load` é um só
+    // para os dois caminhos (`onLoad` do React e o listener daqui), e um que chegou antes do
+    // listener fica anotado em `pediLoad`.
     const pedirPronto = () => {
-      if (!comecou) postar({ protocolo: PROTOCOLO_KOF, tipo: "KOF_PONTE" });
+      if (vivo && !comecou) postar({ protocolo: PROTOCOLO_KOF, tipo: "KOF_PONTE" });
     };
-    elemento.addEventListener("load", pedirPronto);
-    // Nada de pedido imediato: o `load` de um `srcdoc` chega logo depois do parse do documento, e um
-    // pedido cedo demais correria com o anúncio da própria ponte (que também abre a conversa, com o
-    // mesmo resultado). Um pedido por `load`, sempre antes de a conversa abrir, basta.
+    const carregou = () => {
+      pediLoad.current = null;
+      pedirPronto();
+    };
+    pedirPonte.current = pedirPronto;
+    pediLoad.current = carregou;
+    elemento.addEventListener("load", carregou);
     return () => {
       vivo = false;
+      pedirPonte.current = null;
+      pediLoad.current = null;
       window.removeEventListener("message", tratar);
-      elemento.removeEventListener("load", pedirPronto);
+      elemento.removeEventListener("load", carregou);
     };
-  }, [pronto, chaveOrigem, chaveHtml, tetoDePassos, documento]);
+  }, [pronto, chaveOrigem, chaveHtml, tetoDePassos]);
 
   if (!pronto) return null;
+
+  // O `load` do iframe (no `onLoad` e no listener do efeito): o primeiro pede o anúncio à ponte. Um
+  // `load` que chega antes do efeito pendurar o listener fica nomeado aqui, e o efeito o chama.
+  const aoCarregar = () => {
+    const carregou = pediLoad.current;
+    if (carregou) carregou();
+    else pedirPonte.current?.();
+  };
 
   const alturaFinal =
     alturaDaPagina === null ? altura : Math.max(40, Math.min(alturaDaPagina, 20_000));
@@ -240,13 +232,14 @@ export function KofHtmlFrame({
         key={chaveHtml}
         ref={quadro}
         title={title}
-        srcDoc={documento ?? undefined}
+        src={urlDoDocumento(origem.origem)}
         // A origem opaca é o ponto: sem `allow-same-origin`, o documento não vê cookie, storage nem
         // o DOM do app; com `allow-scripts`, roda o interpretador oficial. Os pop-ups seguem as
         // regras do quadro de página (o embed de provedor precisa deles).
         sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox"
         referrerPolicy="no-referrer"
         loading="lazy"
+        onLoad={aoCarregar}
         // O iframe nunca rola por dentro: a altura dele é a do conteúdo, e quem rola é o contêiner —
         // o post embutido, a janela do diálogo ou o campo do app (com `h-full`, dentro de um campo).
         className="h-[var(--altura-quadro)] w-full border-0 bg-transparent"
