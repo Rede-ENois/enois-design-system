@@ -36,6 +36,9 @@ export function NotificationPreferences({
   communityProjects,
   onCommunityProjectsChange,
   communityProjectsPending = false,
+  favoriteCommunityPosts,
+  onFavoriteCommunityPostsChange,
+  favoriteCommunityPostsPending = false,
   pending = {},
   saveStatus = "idle",
   pushEnabled,
@@ -45,6 +48,9 @@ export function NotificationPreferences({
   const messages = useMessages().notificationPreferences;
   const projectCopy =
     messages.communityProjects ?? notificationsMessages.notificationPreferences.communityProjects;
+  const favoriteCopy =
+    messages.favoriteCommunityPosts ??
+    notificationsMessages.notificationPreferences.favoriteCommunityPosts;
 
   if (loading && !values) {
     return (
@@ -158,6 +164,24 @@ export function NotificationPreferences({
             checked={communityProjects}
             pending={communityProjectsPending}
             onCheckedChange={onCommunityProjectsChange}
+          />
+        </section>
+      )}
+
+      {typeof favoriteCommunityPosts === "boolean" && onFavoriteCommunityPostsChange && (
+        <section className="surface-card p-4">
+          <h2 className="text-base font-medium text-text-strong">
+            {messages.communitiesTitle ??
+              notificationsMessages.notificationPreferences.communitiesTitle}
+          </h2>
+
+          <PreferenceRow
+            label={favoriteCopy.label}
+            hint={favoriteCopy.hint}
+            savingLabel={messages.saving}
+            checked={favoriteCommunityPosts}
+            pending={favoriteCommunityPostsPending}
+            onCheckedChange={onFavoriteCommunityPostsChange}
           />
         </section>
       )}
