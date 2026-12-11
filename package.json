@@ -45,6 +45,7 @@
   "scripts": {
     "build": "npm run build:ts && cp src/styles.css dist/styles.css && if [ -d src/assets ]; then cp -R src/assets dist/assets; fi && node scripts/montar-kof-dist.mjs",
     "build:ts": "tsc -p tsconfig.build.json",
+    "kof:dist:verificar": "node scripts/montar-kof-dist.mjs --verificar",
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
