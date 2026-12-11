@@ -112,6 +112,46 @@ describe("NotificationPreferences", () => {
     expect(onCommunityProjectsChange).toHaveBeenCalledExactlyOnceWith(false);
   });
 
+  it("offers favorite community subscriptions only when the consumer supports them (#1282)", () => {
+    render();
+    expect(container.textContent).not.toContain("Publicações em comunidades favoritas");
+
+    const onFavoriteCommunityPostsChange = vi.fn();
+    render({ favoriteCommunityPosts: false, onFavoriteCommunityPostsChange });
+    const favorite = switchFor("Publicações em comunidades favoritas");
+    expect(favorite).not.toBeNull();
+    expect(container.textContent).toContain("Comunidades");
+    expect(favorite.getAttribute("aria-checked")).toBe("false");
+    act(() => favorite.click());
+    expect(onFavoriteCommunityPostsChange).toHaveBeenCalledExactlyOnceWith(true);
+  });
+
+  it("locks a pending favorite community save independently of projects", () => {
+    const onFavoriteCommunityPostsChange = vi.fn();
+    const onCommunityProjectsChange = vi.fn();
+    render({
+      communityProjects: false,
+      onCommunityProjectsChange,
+      favoriteCommunityPosts: true,
+      onFavoriteCommunityPostsChange,
+      favoriteCommunityPostsPending: true,
+    });
+    const favorite = switchFor("Publicações em comunidades favoritas");
+    expect(favorite.getAttribute("aria-checked")).toBe("true");
+    expect(favorite.disabled).toBe(true);
+    expect(switchFor("Novos projetos da comunidade").disabled).toBe(false);
+
+    render({
+      communityProjects: false,
+      onCommunityProjectsChange,
+      favoriteCommunityPosts: true,
+      onFavoriteCommunityPostsChange,
+    });
+    act(() => switchFor("Publicações em comunidades favoritas").click());
+    expect(onFavoriteCommunityPostsChange).toHaveBeenCalledExactlyOnceWith(false);
+    expect(onCommunityProjectsChange).not.toHaveBeenCalled();
+  });
+
   it("calls onChange with the key and the flipped value", () => {
     const onChange = vi.fn();
     render({ onChange });
