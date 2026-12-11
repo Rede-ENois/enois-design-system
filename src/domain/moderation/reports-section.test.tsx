@@ -99,6 +99,28 @@ describe("ReportsSection", () => {
     expect(host.querySelector("a")?.getAttribute("href")).toBe("#revisao-ficticia-1");
   });
 
+  it("repassa a punição imediata ao cartão e a esconde sem callback", async () => {
+    render();
+    expect(host.textContent).not.toContain("Ação administrativa imediata");
+    const onPenalize = vi.fn(() => Promise.resolve(true));
+    render({ onPenalize });
+    click(button("Punir agora", host));
+    const entrada = document.body.querySelector<HTMLInputElement>("[role='dialog'] input");
+    if (!entrada) throw new Error("Campo de motivo ausente");
+    const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")?.set;
+    act(() => {
+      setter?.call(entrada, "Conteúdo promocional repetido");
+      entrada.dispatchEvent(new Event("input", { bubbles: true }));
+    });
+    const confirmar = [...document.body.querySelectorAll("[role='dialog'] button")].find(
+      (element) => element.textContent === "Punir agora",
+    );
+    if (!(confirmar instanceof HTMLButtonElement)) throw new Error("Confirmação ausente");
+    click(confirmar);
+    await settle();
+    expect(onPenalize).toHaveBeenCalledWith("denuncia-ficticia-1", "Conteúdo promocional repetido");
+  });
+
   it("não transforma carregamento em fila vazia", () => {
     render({ reports: [], loading: true });
     expect(host.querySelector('[role="status"]')?.getAttribute("aria-label")).toBe(

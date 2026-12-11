@@ -22,6 +22,7 @@ export function ReportsSection({
   pending,
   onRetry,
   onVote,
+  onPenalize,
 }: ReportsSectionProps) {
   const messages = useMessages().reportsSection;
   const cardMessages = useMessages().reportCard;
@@ -167,6 +168,7 @@ export function ReportsSection({
                     watchRemoval(reportId);
                     onVote(reportId, vote);
                   }}
+                  onPenalize={onPenalize}
                 />
               ))}
             </ul>
