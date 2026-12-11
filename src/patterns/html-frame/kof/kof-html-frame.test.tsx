@@ -5,7 +5,6 @@ import { webcrypto } from "node:crypto";
 import { createRoot } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import fonteQuadro from "../../../../sandbox/kof-sandbox.html?raw";
 import type { OrigemKof } from "../../../types/patterns/kof-origem.js";
 
 import { KofHtmlFrame } from "./kof-html-frame.js";
@@ -33,13 +32,9 @@ const root = createRoot(container);
 afterEach(() => act(() => root.render(null)));
 
 const TEXTO_RUNTIME = "export const VERSAO = '0.8.1'; // runtime de mentirinha";
-// O documento do quadro vem da própria origem (o build copia a fonte para `public/kof/`): o teste
-// serve a fonte de verdade, que sai com os hashes do CSP trocados no pai.
-// `import.meta.url` no jsdom não é `file:`: a fonte entra pelo `?raw` (o bundler do vitest resolve).
-const FONTE_QUADRO = fonteQuadro;
+// O quadro é um iframe com `src`: o jsdom não carrega o documento, e o pai só busca o interpretador
+// (o documento é da app, não do componente).
 const buscarFake = async (url: string) => {
-  if (url.endsWith("kof-sandbox.html")) return FONTE_QUADRO;
-  if (url === "kof-sandbox.html") return FONTE_QUADRO;
   if (url.endsWith("pacote.json")) {
     return JSON.stringify({ versao: "0.8.1", sha256Runtime: await sha256Hex(TEXTO_RUNTIME) });
   }
@@ -65,12 +60,6 @@ async function montar(props: Partial<Parameters<typeof KofHtmlFrame>[0]> = {}) {
       />,
     ),
   );
-  // O documento chega por busca: espera o `srcdoc` montar de verdade (o iframe existe antes dele).
-  // O render seguinte tem de começar com o quadro da busca anterior já no documento (o iframe
-  // existe antes do `srcdoc`; a asserção é que espera). Sem script Kof não há quadro a esperar.
-  if (extrairScriptsKof(props.html ?? HTML).length > 0) {
-    await expect.poll(() => container.querySelector("iframe")?.hasAttribute("srcdoc")).toBe(true);
-  }
   // Leva o que a busca disparou para dentro do `act`: um render seguinte não pode cair no meio.
   await act(async () => new Promise((r) => setTimeout(r, 0)));
   const iframe = container.querySelector("iframe");
@@ -172,17 +161,17 @@ describe("KofHtmlFrame", () => {
   it("sem origem configurada o quadro monta com os caminhos da própria app", async () => {
     const { iframe } = await montar({ origem: { ...ORIGEM, origem: "" } });
     expect(iframe.getAttribute("sandbox")).not.toContain("allow-same-origin");
+    expect(iframe.getAttribute("src")).toBe("/kof/kof-sandbox.html");
   });
 
-  it("o quadro é isolado: documento por srcdoc, sandbox SEM allow-same-origin, no-referrer", async () => {
+  it("o quadro é isolado: documento por src do pacote, sandbox SEM allow-same-origin, no-referrer", async () => {
     const { iframe } = await montar();
-    // O documento vem do pacote (srcdoc), não de uma origem de conteúdo: nada de `src`.
-    expect(iframe.hasAttribute("src")).toBe(false);
-    const doc = iframe.getAttribute("srcdoc") ?? "";
-    expect(doc).toContain("KofScript");
-    expect(doc).toContain("frame-ancestors 'self'");
-    expect(doc).not.toContain("__KOF_SHA256_");
-    expect(doc).toContain('<base target="_blank" />');
+    // `src` e não `srcdoc`: num `srcdoc` o documento herda a CSP da página (sem o nonce do app,
+    // nenhum script inline roda) e o `X-Frame-Options` dela — o quadro fica em branco.
+    expect(iframe.hasAttribute("srcdoc")).toBe(false);
+    expect(iframe.getAttribute("src")).toBe("https://app.test/kof/kof-sandbox.html");
+    expect(iframe.hasAttribute("onload")).toBe(false);
+    expect(iframe.getAttribute("loading")).toBe("lazy");
     expect(iframe.getAttribute("sandbox")).toBe(
       "allow-scripts allow-popups allow-popups-to-escape-sandbox",
     );
@@ -315,48 +304,36 @@ describe("KofHtmlFrame", () => {
     expect(aoResultado).toHaveBeenCalledWith({ indice: 0, output: "a", error: null, linha: 2 });
   });
 
-  it("busca do documento que falha vira aviso, e o quadro fica sem srcdoc", async () => {
-    const buscarQuebrado = async (url: string) => {
-      if (url.endsWith("kof-sandbox.html")) throw new TypeError("Failed to fetch");
+  it("o documento é da app: o pai só busca o interpretador e o pacote", async () => {
+    const buscados: string[] = [];
+    const buscarContando = async (url: string) => {
+      buscados.push(url);
       return buscarFake(url);
     };
-    // Sem o `montar`: ele espera o `srcdoc`, que aqui não vem.
-    await act(async () =>
-      root.render(
-        <KofHtmlFrame html={HTML} origem={ORIGEM} title="Pagina" buscar={buscarQuebrado} />,
-      ),
-    );
-    await vi.waitFor(() => expect(container.textContent).toContain("carregar o quadro"));
-    expect(container.querySelector("iframe")?.hasAttribute("srcdoc")).toBe(false);
+    const { receber } = await montar({ buscar: buscarContando });
+    // A busca só começa quando a conversa abre (é o anúncio que dispara o `KOF_RUNTIME`).
+    await abrirConversa(receber);
+    await vi.waitFor(() => expect(buscados.some((url) => url.endsWith("pacote.json"))).toBe(true));
+    expect(buscados.some((url) => url.endsWith("kof-sandbox.html"))).toBe(false);
+    // Nenhum aviso de "não foi possível carregar o quadro": o documento não passa pelo pai.
+    expect(container.textContent).not.toContain("carregar o quadro");
   });
 
-  it("outro HTML refaz a busca do documento, e o aviso da falha anterior some", async () => {
-    const buscarQuebrado = async (url: string) => {
-      if (url.endsWith("kof-sandbox.html")) throw new TypeError("Failed to fetch");
-      return buscarFake(url);
-    };
-    await act(async () =>
-      root.render(
-        <KofHtmlFrame html={HTML} origem={ORIGEM} title="Pagina" buscar={buscarQuebrado} />,
-      ),
-    );
-    await vi.waitFor(() => expect(container.textContent).toContain("carregar o quadro"));
-    // A troca de HTML muda a chave e refaz a busca com o `buscar` novo; a falha da chave velha não
-    // pode ficar no quadro do HTML novo.
-    await act(async () =>
-      root.render(
-        <KofHtmlFrame
-          html={`${HTML}<p>e depois</p>`}
-          origem={ORIGEM}
-          title="Pagina"
-          buscar={buscarFake}
-        />,
-      ),
-    );
-    await vi.waitFor(() =>
-      expect(container.querySelector("iframe")?.hasAttribute("srcdoc")).toBe(true),
-    );
-    expect(container.textContent).not.toContain("carregar o quadro");
+  it("outro HTML remonta o quadro pelo `src` e pede o anúncio de novo", async () => {
+    await montar();
+    const antes = container.querySelector("iframe");
+    const depois = await montar({ html: `${HTML}<p>e depois</p>` });
+    expect(depois.iframe).not.toBe(antes);
+    expect(depois.iframe.getAttribute("src")).toBe("https://app.test/kof/kof-sandbox.html");
+    const iframe = depois.iframe;
+    // O `load` do quadro novo pede o anúncio (a ponte pode ter anunciado antes do efeito escutar).
+    const { posts } = montagens.atual!;
+    posts.length = 0;
+    await act(async () => {
+      iframe.dispatchEvent(new Event("load"));
+      await new Promise((r) => setTimeout(r, 0));
+    });
+    expect(posts.map((p) => p.tipo)).toContain("KOF_PONTE");
   });
 
   it("KOF_ERRO vira aviso visível, e para o canal", async () => {
@@ -376,11 +353,9 @@ describe("KofHtmlFrame", () => {
 
   it("interpretador fora do hash registrado: nada é entregue ao quadro, e o aviso aparece", async () => {
     const buscarQuebrado = async (url: string) =>
-      url.endsWith("kof-sandbox.html")
-        ? FONTE_QUADRO
-        : url.endsWith("pacote.json")
-          ? JSON.stringify({ versao: "0.8.1", sha256Runtime: "f".repeat(64) })
-          : TEXTO_RUNTIME;
+      url.endsWith("pacote.json")
+        ? JSON.stringify({ versao: "0.8.1", sha256Runtime: "f".repeat(64) })
+        : TEXTO_RUNTIME;
     const { posts, receber } = await montar({ buscar: buscarQuebrado });
     await receber(anuncio());
     await vi.waitFor(() => expect(container.textContent).toContain("interpretador"));

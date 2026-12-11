@@ -3,24 +3,26 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <!-- Politica do QUADRO (o cabecalho que serve este arquivo espelha a mesma coisa). Sem
-     nada que comece um comentario de comentario (abertura ou duplo hifen) nem citacoes de tag:
+    <!-- Politica do QUADRO: entra em efeito pelo `<meta>` abaixo, e o app serve este arquivo SEM
+     `Content-Security-Policy` nem `X-Frame-Options` de cabecalho (o cabecalho venceria o meta).
+     Sem nada que comece um comentario de comentario (abertura ou duplo hifen) nem citacoes de tag:
      escritos, o parser fecharia este comentario cedo e o texto ate a ponte sairia da pagina.
-     - `script-src` so os dois inlines deste arquivo (hashes gerados no build: a ponte classica e o
-       modulo) e o blob: do interpretador — o texto conferido pelo SHA-256 antes de importar; nada
-       de origem externa.
+     - `script-src` so os inlines deste arquivo (hashes gerados no build: a ponte, o modulo, o
+       controlador e o chamador) e o blob: do interpretador — o texto conferido pelo SHA-256 antes de
+       importar; nada de origem externa.
      - `connect-src 'none'`: o quadro nao faz rede. Quem baixa o interpretador e o pai.
      - `frame-src`: os mesmos players de provedor que o documento de pagina libera, para o embed
        do autor funcionar aqui tambem.
-     - `frame-ancestors 'self'`: so a propria app embute este documento. O quadro roda com a
-       PROPRIA ORIGEM da app (este documento entra por `srcdoc`, e `srcdoc` herda a origem de quem
-       embute — de outro site o navegador recusa a janela). Quem corta o HTML do autor da origem da
-       app e o `sandbox` do iframe (sem `allow-same-origin`), nao o `src`.
-     - `base-uri 'none'`: link relativo nao escapa do quadro. O pai manda o proprio `<base>` (com
-       `target=_blank`), que esta CSP nao deixa o autor trocar. -->
+     - `frame-ancestors 'self'`: a `<meta>` ignora esta diretiva (o navegador so a le no cabecalho,
+       e o app nao manda o cabecalho), e `self` seria a origem ORIGINAL — no sandbox sem
+       `allow-same-origin` a origem e OPACA, e a trava diria `none`. Quem segura o quadro e o
+       `sandbox` (sem `allow-same-origin`, o documento nao ve cookie, storage nem o DOM do app) e o
+       `connect-src 'none'` (nao ha rede para exfiltrar).
+     - `base-uri 'none'`: link relativo nao escapa do quadro. O documento tem a origem dele (o app,
+       mesmo com a origem OPACA do sandbox), e `base-uri 'none'` impede o autor de por um no dele. -->
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'none'; script-src 'sha256-__KOF_SHA256_PONTE__' blob: 'sha256-__KOF_SHA256_SCRIPT__'; connect-src 'none'; img-src https: data:; media-src https: data:; font-src data:; style-src 'unsafe-inline'; frame-src https://www.youtube-nocookie.com https://www.youtube.com https://player.vimeo.com https://www.dailymotion.com https://player.twitch.tv https://open.spotify.com https://w.soundcloud.com; worker-src 'none'; form-action 'none'; base-uri 'none'; frame-ancestors 'self'"
+      content="default-src 'none'; script-src 'sha256-__KOF_SHA256_PONTE__' 'sha256-__KOF_SHA256_SCRIPT__' blob: 'sha256-__KOF_SHA256_CONTROLADOR__' 'sha256-__KOF_SHA256_CHAMADOR__'; connect-src 'none'; img-src https: data:; media-src https: data:; font-src data:; style-src 'unsafe-inline'; frame-src https://www.youtube-nocookie.com https://www.youtube.com https://player.vimeo.com https://www.dailymotion.com https://player.twitch.tv https://open.spotify.com https://w.soundcloud.com; worker-src 'none'; form-action 'none'; base-uri 'none'; frame-ancestors 'self'"
     />
     <title>KofScript · É Nóis</title>
     <style>
@@ -137,9 +139,8 @@
 
         // O pai escolhe o token no PRIMEIRO `KOF_INICIAR` e ele nunca mais muda: um quadro roda uma
         // conversa so. O modulo aceita o inicio pelo proprio envelope (protocolo + tipo + token) e le
-        // o token daqui — a ponte, que o CSP fixa pelo hash, e quem o guarda e quem responde por ele.
+        // o token daqui — a ponte, que o CSP fixa pelo hash, e quem o guarda, e o modulo nunca copia.
         const estado = { token: null };
-        window.__enoisKofPonte = { estado };
 
         function anunciar() {
           window.parent.postMessage(
@@ -181,7 +182,18 @@
             limparMarkupDeScript();
           }
         });
-        document.addEventListener("DOMContentLoaded", limparMarkupDeScript);
+        // O modulo e de ES module: ele roda DEPOIS do parse, e todo evento da pagina espera ele — as
+        // mensagens do pai chegam antes e quem as guarda e o controlador (script classico abaixo).
+        // Se o modulo nao chegar ate aqui, o script do autor tambem nao tem quem o leia.
+        window.addEventListener("load", limparMarkupDeScript);
+        // `moduloChegou`/`moduloSumiu` sao do controlador (ele roda no parse, antes do modulo, que
+        // so vem no fim da leitura): vazios ate ele os trocar. Se o controlador nao rodar, o modulo
+        // nao quebra aqui — e o chamador (ultima linha do documento) avisa o quadro em branco.
+        window.__enoisKofPonte = { estado, anunciar, limpo, moduloChegou, moduloSumiu };
+
+        // O controlador (script classico abaixo, ainda durante a leitura) troca por estes adiante.
+        function moduloChegou() {}
+        function moduloSumiu() {}
         anunciar();
       })();
     </script>
@@ -190,8 +202,8 @@
       /*
        * O quadro do KofScript.
        *
-       * Isolamento: o documento roda na propria origem da app (chega por `srcdoc`, que herda a
-       * origem) embutido com `sandbox="allow-scripts"` SEM `allow-same-origin` — origem opaca: sem
+       * Isolamento: o documento e servido pela propria app (chega por `src`, `/kof/kof-sandbox.html`)
+       * e embutido com `sandbox="allow-scripts"` SEM `allow-same-origin` — origem opaca: sem
        * cookie, sem storage, sem DOM do app. O unico canal com o pai e `postMessage` tipado (mesmo
        * `protocolo` + `tipo` + `token` nos dois sentidos). Nao existe ponte generica: o codigo do
        * autor so roda pelo interpretador oficial, e o unico efeito que um script tem sobre a pagina
@@ -200,14 +212,16 @@
        * Fluxo:
        *  1. a ponte anuncia `KOF_QUADRO_PRONTO` (sem token, com a chave) ja no parse, e repete o
        *     anuncio a cada `KOF_PONTE` do pai enquanto a conversa nao abriu (o `load` pode chegar
-       *     antes de o pai escutar, ou tarde demais num `srcdoc`);
+       *     antes de o pai escutar);
        *  2. o pai responde `KOF_RUNTIME` (o texto do interpretador + SHA-256 + versao) e logo
-       *     `KOF_INICIAR` (o token da conversa + HTML + teto de passos) — os dois podem chegar em
-       *     qualquer ordem nos dois eventos deste modulo;
+       *     `KOF_INICIAR` (o token da conversa + HTML + teto de passos) — os dois costumam chegar
+       *     ANTES deste modulo terminar (ES modules rodam depois do parse); o controlador, script
+       *     classico, os guarda e os entrega por `mensagem` assim que o modulo declara `pronto`
+       *     (o import do interpretador mora aqui e so no classico);
        *  3. aqui: HTML → `#pagina` como nos inertes; os scripts do autor marcados com `text/kof` saem
-       *     do HTML e viram texto; o interpretador e conferido pelo SHA-256 e importado; os
-       *     scripts rodam, na ordem, e cada resultado vai para `#saida` e para o pai
-       *     (`KOF_RESULTADO`), ate `KOF_FIM`.
+       *     do HTML e viram texto; o interpretador e conferido pelo SHA-256 e importado (no
+       *     classico, por `carregarRuntime`); os scripts rodam, na ordem, e cada resultado vai para
+       *     `#saida` e para o pai (`KOF_RESULTADO`), ate `KOF_FIM`.
        *
        * Este comentario nao cita tag de script (nem a de abertura): escrita, ela viraria o
        * comeco de outro script no parser do HTML, e o hash do CSP deixaria de bater com a
@@ -218,21 +232,22 @@
       const HTML_MAXIMO = 200_000;
       const SCRIPT_MAXIMO = 200_000;
 
-      const pagina = document.getElementById("pagina");
-      const saida = document.getElementById("saida");
-
       const estado = {
-        origemPai: null,
-        token: null,
         iniciado: false,
         scripts: [],
         teto: TETO_DE_PASSOS_PADRAO,
         executando: false,
         runtime: null,
         executar: null,
-        // O `KOF_RUNTIME` pode chegar antes do `KOF_INICIAR`: o texto espera aqui ate o inicio.
-        runtimePendente: null,
         carregando: false,
+        // O que o pai mandou antes de a pagina existir: desenhado em `pronto()`.
+        htmlDaPagina: null,
+        pagina: null,
+        saida: null,
+        desenhou: false,
+        respondido: false,
+        erroDeTamanho: false,
+        erroDoRuntime: null,
       };
 
       /** So aceita mensagens que vem da janela que embutiu este quadro. */
@@ -240,10 +255,8 @@
         return event.source !== null && event.source === window.parent;
       }
 
-      const jaIniciando = () => ponteDoQuadro()?.estado.token != null;
-
       /**
-       * A ponte do documento: o token da conversa e guardado nela (e copiado para `estado.token`).
+       * A ponte do documento: o token da conversa e guardado SO nela (ver `tokenAtual`).
        * O texto do modulo pode ser adulterado por um script de autor (ver a ponte), e quem entra no
        * `KOF_INICIAR` e o token conferido por ela contra o hash do CSP.
        */
@@ -252,9 +265,13 @@
         return ponte && ponte.estado ? ponte : null;
       }
 
-      /** O token desta conversa — de `estado` quando ele ja veio do pai, senao da ponte. */
+      /**
+       * O token desta conversa vem SO da ponte: o texto deste modulo pode ser substituido por um
+       * script de autor (o outro script inline do documento), e o token guardado aqui tornaria a
+       * conferencia circular — o substituidor so precisaria copiar o proprio token. E o token que o
+       * pai escolheu no primeiro `KOF_INICIAR`, e a ponte (fixa pelo hash do CSP) e quem o guarda.
+       */
       function tokenAtual() {
-        if (typeof estado.token === "string") return estado.token;
         const daPonte = ponteDoQuadro()?.estado.token;
         return typeof daPonte === "string" ? daPonte : null;
       }
@@ -324,18 +341,19 @@
        * fica visivel na pagina, junto do credito da licenca.
        */
       function escreverSaida(texto, falhou) {
-        if (!saida.firstChild) {
+        if (!estado.saida) return;
+        if (!estado.saida.firstChild) {
           const marca = document.createElement("span");
           marca.className = "kof-marca";
           marca.textContent = estado.runtime
             ? `Kof ${estado.runtime.versao} · saída`
             : "KofScript · saída";
-          saida.appendChild(marca);
+          estado.saida.appendChild(marca);
         }
         const bloco = document.createElement("pre");
         bloco.textContent = texto;
         if (falhou) bloco.setAttribute("data-falha", "");
-        saida.appendChild(bloco);
+        estado.saida.appendChild(bloco);
         avisarAltura();
       }
 
@@ -376,10 +394,20 @@
         return { html: remover(html, scripts), scripts };
       }
 
+      function finalizar(html, abertura, fimConteudo) {
+        const linhaDe = (posicao) => (html.slice(0, posicao).match(/\n/g) || []).length + 1;
+        return {
+          codigo: html.slice(abertura.inicioConteudo, fimConteudo),
+          linha: linhaDe(abertura.inicioTag),
+          inicioTag: abertura.inicioTag,
+          fimTag: Math.min(fimConteudo + "<\/script>".length, html.length),
+        };
+      }
+
       /**
        * O codigo vai ao interpretador EXATAMENTE como o autor escreveu: o oficial do Playground le
        * `//`, `/* *\`, varias linhas e as anotacoes de tipo. O que a leitura acrescenta e so a linha
-       * mais baixa de cada trecho (`linha` de `finalizar`), para o erro do Kof (na linha do script)
+       * mais baixa de cada trecho (`linha`), para o erro do Kof (na linha do script)
        * virar a linha do HTML.
        */
       function linhaDoHtmlDoErro(texto, linhaDoScript) {
@@ -410,19 +438,33 @@
         return hex === hexEsperado;
       }
 
+      /** A importacao em andamento do interpretador (nunca duas: `carregando` segura a segunda). */
+      let importacao = null;
+
       /**
        * Importa o interpretador oficial — o `kof-runtime.mjs` gerado pelo build (versao e SHA-256 em
-       * `pacote.json`), um ES module que exporta `executarKof`. O oficial nao conhece DOM, e este quadro
-       * nao lhe abre um: sem `eval`, sem `Function`, e o codigo do autor nao alcanca `window` nenhum —
-       * `executarKof` so roda o codigo e devolve `{output, error}` com o teto de passos do pai.
+       * `pacote.json`). O oficial nao conhece DOM, e este quadro nao lhe abre um: sem `eval`, sem
+       * `Function`, e o codigo do autor nao alcanca `window` nenhum — `executarKof` so roda o codigo e
+       * devolve `{output, error}` com o teto de passos do pai.
        *
-       * Blob → import dinamico (a mesma porta que o Playground usa para o codigo do usuario). Antes: o
-       * SHA-256 bate com o registrado? Se nao bate, o quadro nao roda nada (falha fechada, pai avisado).
+       * Blob → import dinamico (a mesma porta que o Playground usa para o codigo do usuario). O
+       * `import()` so pode morar num modulo, e este modulo roda DEPOIS dos eventos da pagina — o pai
+       * pode ja ter mandado `KOF_RUNTIME`/`KOF_INICIAR` quando ele termina. Quem espera as mensagens e
+       * chama este `carregarRuntime` e o controlador (script classico abaixo), que expoe a importacao
+       * ao proprio modulo. Antes de importar: o SHA-256 bate com o registrado? Se nao bate, o quadro
+       * nao roda nada (falha fechada, pai avisado).
        */
-      async function carregarRuntime(runtime) {
+      function carregarRuntime(runtime) {
         if (!runtime || typeof runtime.texto !== "string" || typeof runtime.sha256 !== "string") {
-          throw new Error("o interpretador não chegou completo");
+          return Promise.reject(new Error("o interpretador não chegou completo"));
         }
+        if (importacao === null) {
+          importacao = carregarInterpretador(runtime);
+        }
+        return importacao;
+      }
+
+      async function carregarInterpretador(runtime) {
         if (!(await conferirSha(runtime.texto, runtime.sha256))) {
           throw new Error("o interpretador não bate com o SHA-256 registrado; não vou rodá-lo");
         }
@@ -436,8 +478,7 @@
         if (typeof modulo.executarKof !== "function") {
           throw new Error("o interpretador entregue não expõe `executarKof`");
         }
-        estado.executar = modulo.executarKof;
-        estado.runtime = { versao: modulo.VERSAO || runtime.versao || "?" };
+        return { executar: modulo.executarKof, versao: modulo.VERSAO || runtime.versao || "?" };
       }
 
       /**
@@ -500,16 +541,52 @@
           return;
         }
         const lido = lerHtml(html);
-        // O HTML do autor entra como NOS num `<template>` (inerte: nada carrega, nada executa) e so entao
-        // e mudado para a pagina. E por aqui, e so aqui, que markup do autor vira documento.
-        for (const filho of paraNodes(lido.html)) pagina.appendChild(filho);
         if (lido.scripts.some((script) => script.codigo.length > SCRIPT_MAXIMO)) {
-          escreverSaida("um dos scripts passa do tamanho máximo do quadro", true);
           responder("KOF_ERRO", { codigo: "SCRIPT_GRANDE" });
-          return;
+          estado.erroDeTamanho = true;
         }
         estado.scripts = lido.scripts;
+        estado.htmlDaPagina = lido.html;
+        // O inicio pode chegar ANTES da pagina existir (o controlador roda no parse): a pagina e
+        // desenhada em `pronto()`, que espera o `load`.
+        desenharSePossivel();
+        if (document.readyState !== "loading") pronto();
+      }
+
+      /** Desenha a pagina e a saida, que precisam dos elementos do documento. Idempotente. */
+      function desenharSePossivel() {
+        if (estado.desenhou || estado.htmlDaPagina === null) return;
+        if (document.readyState === "loading") return;
+        estado.desenhou = true;
+        // O HTML do autor entra como NOS num `<template>` (inerte: nada carrega, nada executa) e so entao
+        // e mudado para a pagina. E por aqui, e so aqui, que markup do autor vira documento.
+        const pagina = document.getElementById("pagina");
+        for (const filho of paraNodes(estado.htmlDaPagina)) pagina.appendChild(filho);
+        estado.pagina = pagina;
+        if (estado.erroDeTamanho) {
+          escreverSaida("um dos scripts passa do tamanho máximo do quadro", true);
+        }
+        if (estado.erroDoRuntime !== null) {
+          escreverSaida(estado.erroDoRuntime, true);
+        }
+        estado.saida = document.getElementById("saida");
+      }
+
+      /**
+       * O controlador entregou o que chegou antes: desenha o que o pai mandou e roda os scripts. Pode
+       * ser chamado antes de o documento terminar de ser lido (o modulo roda depois do parse, mas o
+       * `load` — e a tesoura da ponte — ainda vem): ai a pagina e o aviso esperam o `load`.
+       */
+      function pronto() {
+        if (document.readyState === "loading") {
+          window.addEventListener("load", pronto, { once: true });
+          return;
+        }
+        desenharSePossivel();
         avisarAltura();
+        if (estado.respondido) return;
+        estado.respondido = true;
+        if (estado.erroDeTamanho) return;
         if (estado.scripts.length === 0) {
           responder("KOF_FIM", { scripts: 0 });
           return;
@@ -536,75 +613,145 @@
        * Recebe o interpretador: antes do inicio ele espera; depois, e importado e o laco comeca. So
        * uma vez — um segundo `KOF_RUNTIME` e ignorado.
        */
-      function entregarRuntime(runtime) {
-        if (!estado.iniciado) {
-          if (estado.runtimePendente === null) estado.runtimePendente = runtime;
-          return;
-        }
-        if (estado.runtime || estado.carregando) return;
-        estado.carregando = true;
-        void carregarRuntime(runtime)
-          .then(() => processar())
-          .catch((erro) => {
-            escreverSaida(String(erro && erro.message ? erro.message : erro), true);
-            responder("KOF_ERRO", { codigo: "RUNTIME_INVALIDO" });
-          })
-          .finally(() => {
-            estado.carregando = false;
-          });
+      /**
+       * O interpretador chegou (o controlador ja o importou do texto conferido): guarda e roda.
+       */
+      function receberRuntime({ executar, versao }) {
+        estado.executar = executar;
+        estado.runtime = { versao };
+        processar();
+      }
+
+      function falharRuntime(erro) {
+        estado.erroDoRuntime = String(erro && erro.message ? erro.message : erro);
+        escreverSaida(estado.erroDoRuntime, true);
+        responder("KOF_ERRO", { codigo: "RUNTIME_INVALIDO" });
       }
 
       /**
-       * A primeira mensagem valida (do runtime ou do inicio) fixa a origem do pai; as demais sao
-       * conferidas contra ela. Com a origem do quadro opaca ela vem como "null" (o pai do sandbox),
-       * e `"*"` e o valor certo para responder — o gate continua sendo `doPai` + token.
+       * Uma mensagem do pai (menos `KOF_RUNTIME`/`KOF_INICIAR`/`KOF_PONTE`, que o controlador trata),
+       * entregue por ele na ordem em que chegou. Hoje o protocolo nao tem outra: nada a fazer.
        */
-      function aceitarOrigem(event) {
-        if (estado.origemPai === null) {
-          estado.origemPai = event.origin;
-          return true;
-        }
-        return event.origin === estado.origemPai;
-      }
-
-      window.addEventListener("message", (event) => {
-        if (!doPai(event)) return;
-        const dados = event.data;
-        // O pedido de re-anuncio nao exige token (o pai ainda nao tem nenhum): e so um "voce esta ai?".
-        // A ponte (script classico, antes deste modulo) responde a ele.
-        if (
-          dados !== null &&
-          typeof dados === "object" &&
-          dados.protocolo === PROTOCOLO &&
-          dados.tipo === "KOF_PONTE"
-        ) {
-          return;
-        }
-        if (!estado.iniciado && envelopeValido(dados, "KOF_RUNTIME")) {
-          if (!aceitarOrigem(event)) return;
-          if (ponteDoQuadro() === null) return;
-          entregarRuntime(dados.runtime);
-          return;
-        }
-        if (envelopeValido(dados, "KOF_INICIAR")) {
-          if (!aceitarOrigem(event)) return;
-          // Se o texto deste modulo foi adulterado por um script de autor, ele nao bate com a
-          // ponte (o outro script que o hash do CSP deixa rodar) — e nada roda.
-          if (ponteDoQuadro() === null) return;
-          estado.token = dados.token;
-          iniciar(dados);
-          const pendente = estado.runtimePendente;
-          if (pendente !== null && estado.iniciado) {
-            estado.runtimePendente = null;
-            entregarRuntime(pendente);
-          }
-        }
-      });
+      function mensagem() {}
 
       // O quadro se anuncia (a ponte ja anunciou no parse; este repeteco cobre o pai que so passou
       // a escutar depois disso). O pai responde com `KOF_RUNTIME` + `KOF_INICIAR`, ou pede outro
-      // anuncio com `KOF_PONTE`.
-      anunciar(null);
+      // anuncio com `KOF_PONTE`. Depois desta entrega o nome `KOF_QUADRO_PRONTO` sai dos scripts
+      // do documento (no `load`, ver `limparMarkupDeScript`): um `limparMarkupDeScript` que ficasse
+      // aqui apagaria ESTE script — e com ele a entrega e o anuncio.
+      ponteDoQuadro().anunciar(null);
+
+      // Daqui para frente quem recebe e o controlador (script classico abaixo): ele guarda o que
+      // chegou antes e repassa, em ordem, o resto. O import do interpretador mora aqui (so um modulo
+      // pode `import()`), e o controlador o chama por `carregarRuntime`. Se este modulo nao for o de verdade (o texto trocado), o controlador para de
+      // guardar o que nao tem quem leia.
+      window.__enoisKofPonte.moduloChegou({
+        carregarRuntime,
+        receberRuntime,
+        falharRuntime,
+        iniciar,
+        pronto,
+        mensagem,
+      });
+      window.__enoisKofPonte.moduloSumiu();
+    </script>
+
+    <!--
+      O CONTROLADOR do quadro, em script classico DEPOIS do modulo: ele recebe as mensagens do pai
+      desde o parse e guarda ate o modulo (ou o modulo ja terminou, quando elas chegam) — o modulo
+      e um ES module, e todo evento da pagina espera ele, que roda depois do parse. O import do
+      interpretador (`import()`) so pode morar num modulo, entao o modulo entrega `carregarRuntime`
+      aqui, e este classico importa.
+    -->
+    <script>
+      // O programa do quadro, inteiro, num escopo so (`function`): a ponte apaga todo script cujo
+      // texto cita a marca do script do autor, e um script como este seria apagado ENQUANTO roda se
+      // a tesoura o pegasse no meio. Aqui o corpo do `function` e uma string para a tesoura — nunca
+      // uma tag —, e quem o encontra e o script minusculo logo abaixo (a ultima linha do documento).
+      // Ele so age quando a marca ja saiu do documento (a ponte a tira no `load`).
+      function quadroIniciar() {
+        const PROTOCOLO = 1;
+        const fila = [];
+        let chegou = false;
+        let modulo = null;
+        let entregou = false;
+        let runtime = null;
+        let iniciou = false;
+        let comecou = false;
+
+        function doPai(event) {
+          return event.source !== null && event.source === window.parent;
+        }
+
+        /**
+         * O modulo chegou (`entregou`/`iniciou`) e/ou o pai ja mandou o runtime, o inicio e mais
+         * mensagens: chama no modulo o que estiver pronto, e so marca quando a chamada foi feita.
+         */
+        function aplicar() {
+          const o = window.__enoisKofIniciar;
+          if (!o || !chegou) return;
+          if (!entregou && runtime !== null) {
+            entregou = true;
+            o.carregarRuntime(runtime).then(
+              (interpretador) => o.receberRuntime(interpretador),
+              (erro) => o.falharRuntime(erro),
+            );
+          }
+          if (!iniciou && modulo !== null) {
+            iniciou = true;
+            o.iniciar(modulo.dados);
+            o.pronto();
+          }
+          if (!comecou) return;
+          while (fila.length > 0) o.mensagem(fila.shift());
+        }
+
+        /** O modulo declarou `pronto`: tenta o que ja chegou e passa a repassar na hora. */
+        function comecar() {
+          comecou = true;
+          aplicar();
+        }
+
+        window.addEventListener("message", (event) => {
+          if (!doPai(event)) return;
+          const dados = event.data;
+          if (dados === null || typeof dados !== "object" || dados.protocolo !== PROTOCOLO) return;
+          if (dados.tipo === "KOF_RUNTIME") {
+            if (runtime === null) runtime = dados.runtime;
+          } else if (dados.tipo === "KOF_INICIAR") {
+            if (modulo !== null) {
+              const o = window.__enoisKofIniciar;
+              if (o) o.mensagem(event);
+              return;
+            }
+            modulo = { dados, origem: event.origin };
+            window.__dbg = (window.__dbg || []).concat("iniciar " + dados.html.length);
+          } else if (dados.tipo === "KOF_PONTE") {
+            // A ponte de cima responde enquanto a conversa nao abriu; depois disso ela nao responde.
+            const ponte = window.__enoisKofPonte;
+            if (ponte.estado.token === null && ponte.limpo()) ponte.anunciar();
+            return;
+          } else if (!comecou) {
+            fila.push(event);
+            return;
+          }
+          aplicar();
+        });
+
+        window.__enoisKofPonte.moduloChegou = (api) => {
+          chegou = true;
+          window.__enoisKofIniciar = api;
+          comecar();
+        };
+        window.__enoisKofPonte.moduloSumiu = () => {
+          window.__enoisKofPonte.moduloChegou = () => {};
+        };
+      }
+    </script>
+
+    <script>
+      if (!document.documentElement.innerHTML.includes(["KOF", "QUADRO", "_PRONTO"].join("")))
+        quadroIniciar();
     </script>
   </body>
 </html>

@@ -19,8 +19,8 @@ import { Dialog, DialogContent, DialogTitle } from "../../../ui/dialog.js";
  * Página com KofScript tem um quadro próprio: quando o HTML (`pageHtml`) traz
  * `<script type="text/kof">`, entra o `KofHtmlFrame` — sandbox de origem opaca (sem
  * `allow-same-origin`) que roda os scripts com o interpretador oficial servido pela própria app em
- * `/kof/*`. Não depende de origem de conteúdo: o quadro é montado localmente (`srcdoc`) e o HTML do
- * autor nunca alcança a sessão de quem lê. Nos outros caminhos (iframe da origem de conteúdo ou o
+ * `/kof/*`. Não depende de origem de conteúdo: o documento do quadro é o do pacote (servido em
+ * `/kof/kof-sandbox.html`) e o HTML do autor nunca alcança a sessão de quem lê. Nos outros caminhos (iframe da origem de conteúdo ou o
  * quadro de reserva) o script do autor não roda, como antes.
  */
 export function PostPage({ pageUrl, embedHeight, frame, pageHtml = null }: PostPageProps) {
