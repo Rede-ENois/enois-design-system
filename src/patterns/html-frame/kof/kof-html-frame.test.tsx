@@ -315,6 +315,50 @@ describe("KofHtmlFrame", () => {
     expect(aoResultado).toHaveBeenCalledWith({ indice: 0, output: "a", error: null, linha: 2 });
   });
 
+  it("busca do documento que falha vira aviso, e o quadro fica sem srcdoc", async () => {
+    const buscarQuebrado = async (url: string) => {
+      if (url.endsWith("kof-sandbox.html")) throw new TypeError("Failed to fetch");
+      return buscarFake(url);
+    };
+    // Sem o `montar`: ele espera o `srcdoc`, que aqui não vem.
+    await act(async () =>
+      root.render(
+        <KofHtmlFrame html={HTML} origem={ORIGEM} title="Pagina" buscar={buscarQuebrado} />,
+      ),
+    );
+    await vi.waitFor(() => expect(container.textContent).toContain("carregar o quadro"));
+    expect(container.querySelector("iframe")?.hasAttribute("srcdoc")).toBe(false);
+  });
+
+  it("outro HTML refaz a busca do documento, e o aviso da falha anterior some", async () => {
+    const buscarQuebrado = async (url: string) => {
+      if (url.endsWith("kof-sandbox.html")) throw new TypeError("Failed to fetch");
+      return buscarFake(url);
+    };
+    await act(async () =>
+      root.render(
+        <KofHtmlFrame html={HTML} origem={ORIGEM} title="Pagina" buscar={buscarQuebrado} />,
+      ),
+    );
+    await vi.waitFor(() => expect(container.textContent).toContain("carregar o quadro"));
+    // A troca de HTML muda a chave e refaz a busca com o `buscar` novo; a falha da chave velha não
+    // pode ficar no quadro do HTML novo.
+    await act(async () =>
+      root.render(
+        <KofHtmlFrame
+          html={`${HTML}<p>e depois</p>`}
+          origem={ORIGEM}
+          title="Pagina"
+          buscar={buscarFake}
+        />,
+      ),
+    );
+    await vi.waitFor(() =>
+      expect(container.querySelector("iframe")?.hasAttribute("srcdoc")).toBe(true),
+    );
+    expect(container.textContent).not.toContain("carregar o quadro");
+  });
+
   it("KOF_ERRO vira aviso visível, e para o canal", async () => {
     const { posts, receber } = await montar();
     const token = await abrirConversa(receber);

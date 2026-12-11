@@ -87,7 +87,12 @@ export function KofHtmlFrame({
     void (async () => {
       try {
         const fonte = await propsRef.current.buscar(urlDoDocumento(propsRef.current.origem.origem));
-        if (vivo) setDocumento(documentoDoQuadro(fonte));
+        const novo = documentoDoQuadro(fonte);
+        if (!vivo) return;
+        // Uma busca anterior pode ter falhado: o sucesso desfaz o aviso dele, senão a falha fica
+        // na tela mesmo com o quadro carregado.
+        setAviso(null);
+        setDocumento(novo);
       } catch {
         if (vivo) setAviso(AVISOS.frameUnavailable);
       }
@@ -95,7 +100,9 @@ export function KofHtmlFrame({
     return () => {
       vivo = false;
     };
-  }, [pronto, chaveOrigem]);
+    // `chaveHtml` junto: HTML novo tem documento novo (o iframe remonta pela key, e o `load` dele
+    // pede o anúncio de novo), e sem refazer a busca a falha de um HTML antigo ficaria no do novo.
+  }, [pronto, chaveOrigem, chaveHtml]);
 
   // A conversa começa com o documento (o efeito depende dele): a `key` do iframe muda junto com o
   // `srcdoc`, e o efeito enxerga o elemento novo antes do `load`.
