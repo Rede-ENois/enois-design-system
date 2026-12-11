@@ -1,12 +1,4 @@
 {
-  "src/domain/appearance/appearance-dialog.tsx": {
-    "local/style-only-css-vars": {
-      "count": 9
-    },
-    "no-restricted-syntax": {
-      "count": 2
-    }
-  },
   "src/domain/appearance/collection-grid.tsx": {
     "local/no-jsx-literal-text": {
       "count": 1
@@ -32,6 +24,14 @@
   "src/domain/appearance/preset-row.tsx": {
     "local/style-only-css-vars": {
       "count": 2
+    }
+  },
+  "src/domain/appearance/profile-identity-section.tsx": {
+    "local/style-only-css-vars": {
+      "count": 9
+    },
+    "no-restricted-syntax": {
+      "count": 1
     }
   },
   "src/domain/appearance/profile-look-dialog.tsx": {
