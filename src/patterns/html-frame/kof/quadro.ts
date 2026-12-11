@@ -10,7 +10,6 @@
  * O cadeado: os hashes daqui e os do `pacote.json` saem do mesmo texto (comparação byte a byte no
  * teste `kof-sandbox.test.ts`) — nunca um quadro sem hash.
  */
-import { createHash } from "node:crypto";
 
 /** O caminho do documento na própria origem, ao lado do runtime e do pacote. */
 export const CAMINHO_DOCUMENTO = "/kof/kof-sandbox.html";
@@ -55,9 +54,19 @@ export function scriptsDoQuadro(html: string): { ponte: string; modulo: string }
   return { ponte, modulo };
 }
 
-/** CSP pede SHA-256 em base64 (`pacote.json` usa hex — cada um no seu formato). */
-export function sha256Base64(texto: string): string {
-  return createHash("sha256").update(texto, "utf8").digest("base64");
+/**
+ * CSP pede SHA-256 em base64 (`pacote.json` usa hex — cada um no seu formato).
+ *
+ * `crypto.subtle` e não `node:crypto`: o componente roda no navegador do front, e lá o bundler
+ * externaliza `node:crypto` num módulo VAZIO (o padrão de aviso mudou de `createHash` em comentário
+ * para a discussão do hash no CSS; os dois foram só no Node e passavam no CI).
+ */
+export async function sha256Base64(texto: string): Promise<string> {
+  const bytes = new TextEncoder().encode(texto);
+  const hash = await crypto.subtle.digest("SHA-256", bytes);
+  let binario = "";
+  for (const byte of new Uint8Array(hash)) binario += String.fromCharCode(byte);
+  return btoa(binario);
 }
 
 /**
@@ -65,7 +74,7 @@ export function sha256Base64(texto: string): string {
  * dos dois inlines começar em comentário: o `textoInline` de antes do conserto (comentários fora,
  * corte no HTML cru) devolvia exatamente isso, e o CSP bloqueava a ponte e o módulo calado.
  */
-export function quadroPronto(html: string): string {
+export async function quadroPronto(html: string): Promise<string> {
   const { ponte, modulo } = scriptsDoQuadro(html);
   for (const [nome, corpo] of [
     ["ponte", ponte],
@@ -75,8 +84,8 @@ export function quadroPronto(html: string): string {
       throw new Error(`o texto do ${nome} cai num comentário de HTML`);
     }
   }
-  const hashModulo = sha256Base64(modulo);
-  const hashPonte = sha256Base64(ponte);
+  const hashModulo = await sha256Base64(modulo);
+  const hashPonte = await sha256Base64(ponte);
   const pronto = html
     .replace("__KOF_SHA256_PONTE__", hashPonte)
     .replace("__KOF_SHA256_SCRIPT__", hashModulo);
@@ -95,8 +104,8 @@ export function quadroPronto(html: string): string {
  * O corte é pelo fim da `<meta>` do CSP, não por `</head>`: o documento cita `</head>` num
  * comentário do `<head>`, e um `replace` simples cairia lá.
  */
-export function documentoDoQuadro(fonte: string): string {
-  const pronto = quadroPronto(fonte);
+export async function documentoDoQuadro(fonte: string): Promise<string> {
+  const pronto = await quadroPronto(fonte);
   const fechoDoCsp = pronto.indexOf("/>\n", pronto.indexOf("Content-Security-Policy"));
   if (fechoDoCsp < 0) throw new Error("kof-sandbox.html sem a meta do CSP");
   const corte = fechoDoCsp + 2;
