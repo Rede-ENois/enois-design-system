@@ -25,7 +25,14 @@ export type PostMessages = {
     };
   };
   spoilerText: { show: string; hide: string };
-  imageLightbox: { title: string; close: string };
+  imageLightbox: {
+    title: string;
+    close: string;
+    previous: string;
+    next: string;
+    /** "2 de 5", dito pelo leitor de tela ao trocar de imagem. */
+    position: (index: number, total: number) => string;
+  };
   mediaStage: { title: string; mute: string; unmute: string; close: string };
   liteVideo: { open: string };
   embedPlayer: {

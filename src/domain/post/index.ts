@@ -76,6 +76,7 @@ export type { EmbedPlayerProps } from "../../types/domain/post/embed-player-prop
 export type { GifData } from "../../types/domain/post/gif-data.js";
 export type { GifPickerDialogProps } from "../../types/domain/post/gif-picker-dialog-props.js";
 export type { GifSearchData } from "../../types/domain/post/gif-search-data.js";
+export type { ImageLightboxItem } from "../../types/domain/post/image-lightbox-item.js";
 export type { ImageLightboxProps } from "../../types/domain/post/image-lightbox-props.js";
 export type { InlineMediaProps } from "../../types/domain/post/inline-media-props.js";
 export type { LinkPreviewsProps } from "../../types/domain/post/link-previews-props.js";
