@@ -162,6 +162,8 @@ export function spawn(game: ReturnType<typeof createLocalGame>) {
   game.rotation = 0;
   game.x = 3;
   game.y = 0;
+  // Sem fila oficial o bag local precisa estar cheio: takeNext não completa um bag vazio.
+  if (!game.piecesSync && game.bag.length === 0) game.bag = freshBag();
   game.next = takeNext(game);
   if (game.piecesSync && game.queue.length < REFILL_THRESHOLD) game.requestRefill?.();
   if (!fits(game, game.x, game.y, game.rotation)) game.status = "LOST";
