@@ -1,5 +1,6 @@
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
+import { createRequire } from "node:module";
 import { describe, expect, it, vi } from "vitest";
 
 import { documentoMontado, scriptDoDocumento, scriptsDoQuadro, sha256Base64 } from "./quadro.js";
@@ -31,6 +32,54 @@ function anunciosDaPonte(texto: string): string[] {
   const deCarga = escutas.get("load");
   if (deCarga) deCarga();
   return anuncios;
+}
+
+/**
+ * Um documento novo por teste. O jsdom é do ambiente de teste e o Vite o externaliza; o construtor
+ * do Node (que traz o pacote de verdade) é o mesmo, e o tipo dos nós é o `Document` do TypeScript.
+ * Sem `runScripts`: o HTML do autor entra por nós, como no quadro.
+ */
+const novoJsdom = () =>
+  new (createRequire(import.meta.url)("jsdom").JSDOM as new (
+    html: string,
+  ) => { window: Document["defaultView"] & { DOMParser: typeof DOMParser } })(
+    "<!doctype html><html><head><style>do quadro</style></head><body><div id='pagina'></div></body></html>",
+  );
+
+/**
+ * Roda o `desenharSePossivel` e o `paraNodes` do módulo do quadro, como estão na fonte, num
+ * documento de verdade (jsdom) com o HTML do autor: devolve o que ficou na cabeça e na página.
+ * As duas funções não dependem de nada do módulo além de `estado` e do documento.
+ */
+function desenhar(fonte: string, html: string) {
+  const trecho = (nome: string) => {
+    // Da abertura da função até a chave que a FECHA (as de dentro já foram contadas).
+    const inicio = fonte.indexOf(`function ${nome}(`);
+    let fundo = 0;
+    for (let i = fonte.indexOf("{", inicio); i < fonte.length; i++) {
+      if (fonte[i] === "{") fundo++;
+      else if (fonte[i] === "}" && --fundo === 0) return fonte.slice(inicio, i + 1);
+    }
+    throw new Error(`não achei o fim de ${nome}`);
+  };
+  const win = novoJsdom().window;
+  const estado = { htmlDaPagina: html, desenhou: false, erroDeTamanho: false, erroDoRuntime: null };
+  // O jsdom só sai de `loading` no segundo passo; o `load` que o quadro espera não existe aqui.
+  const desenho = trecho("desenharSePossivel").replaceAll('readyState === "loading"', "false");
+  const desenhar = new Function(
+    "document",
+    "DOMParser",
+    "estado",
+    "escreverSaida",
+    `${trecho("paraNodes")}\n${desenho}\nreturn desenharSePossivel;`,
+  )(win.document, win.DOMParser, estado, () => undefined);
+  desenhar();
+  const nomes = (lista: NodeListOf<ChildNode>) => Array.from(lista, (n) => n.nodeName);
+  return {
+    cabeca: nomes(win.document.head.childNodes),
+    pagina: nomes(win.document.getElementById("pagina")!.childNodes),
+    html,
+  };
 }
 
 describe("quadro do KofScript", () => {
@@ -116,6 +165,28 @@ describe("quadro do KofScript", () => {
     expect(pronto).toContain(`'sha256-${await sha256Base64(chamador)}'`);
     // O CSP escrito no arquivo não muda de tamanho nem de lugar com os hashes: é o mesmo texto.
     expect(scriptDoDocumento(pronto)).toEqual(scriptDoDocumento(fonte));
+  });
+
+  it("o CSS que abre o HTML do autor chega ao documento", () => {
+    // O post da qa abria com `<style>` e só depois o markup: o `parseFromString` deixa o `<style>`
+    // na CABEÇA, e copiar só o `body` jogava fora todo o CSS — o card saía com fundo transparente.
+    const resultado = desenhar(fonte, "<style>.card{--bg:#100b19}</style><div class='card'>oi</div>");
+    expect(resultado.cabeca).toEqual(["STYLE", "STYLE"]);
+    expect(resultado.pagina).toEqual(["DIV"]);
+  });
+
+  it("uma página sem `style` na frente não muda: o corpo é o que sempre foi", () => {
+    const resultado = desenhar(fonte, "<p>texto</p><div class='card'>oi</div>");
+    expect(resultado.cabeca).toEqual(["STYLE"]);
+    expect(resultado.pagina).toEqual(["P", "DIV"]);
+  });
+
+  it("o CSS no meio do corpo continua onde está", () => {
+    // Quem põe o `<style>` depois de um elemento escreveu isso de propósito (o parse o deixa no
+    // corpo, e ele vale depois daquele markup); o conserto não move esse CSS para a cabeça.
+    const resultado = desenhar(fonte, "<p>a</p><style>.x{color:red}</style><p>b</p>");
+    expect(resultado.cabeca).toEqual(["STYLE"]);
+    expect(resultado.pagina).toEqual(["P", "STYLE", "P"]);
   });
 
   it("a fonte do quadro tem as travas do isolamento", () => {
