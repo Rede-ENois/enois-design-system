@@ -561,7 +561,11 @@
         // O HTML do autor entra como NOS num `<template>` (inerte: nada carrega, nada executa) e so entao
         // e mudado para a pagina. E por aqui, e so aqui, que markup do autor vira documento.
         const pagina = document.getElementById("pagina");
-        for (const filho of paraNodes(estado.htmlDaPagina)) pagina.appendChild(filho);
+        const { cabeca, corpo } = paraNodes(estado.htmlDaPagina);
+        // O que o parser jogou na cabeca (o CSS que abre o HTML do autor) vem antes, como no
+        // documento de origem: `<style>` no meio do corpo valeria depois do markup, e aqui nao.
+        for (const filho of cabeca) document.head.appendChild(filho);
+        for (const filho of corpo) pagina.appendChild(filho);
         estado.pagina = pagina;
         if (estado.erroDeTamanho) {
           escreverSaida("um dos scripts passa do tamanho máximo do quadro", true);
@@ -602,11 +606,11 @@
        */
       function paraNodes(html) {
         const lido = new DOMParser().parseFromString(html, "text/html");
-        const fragmento = document.createDocumentFragment();
-        for (const filho of Array.from(lido.body.childNodes)) {
-          fragmento.appendChild(document.importNode(filho, true));
-        }
-        return Array.from(fragmento.childNodes);
+        const copiar = (origem) =>
+          Array.from(origem.childNodes).map((filho) => document.importNode(filho, true));
+        // `parseFromString` deixa na cabeca tudo o que vem antes do primeiro elemento do corpo
+        // (tipicamente o `<style>` que abre o HTML do autor): so o BODY fazia o quadro perder o CSS.
+        return { cabeca: copiar(lido.head), corpo: copiar(lido.body) };
       }
 
       /**
