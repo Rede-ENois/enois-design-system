@@ -33,8 +33,10 @@ export function PostPage({ pageUrl, embedHeight, frame, pageHtml = null }: PostP
 
   const quadro = (lazy: boolean, alturaKof?: number) =>
     paginaKof !== null ? (
-      // O quadro cresce ate a altura da pagina e o excedente rola AQUI (dentro da janela do post) —
-      // por isso `overflow-auto` em vez do `overflow-hidden` do iframe de pagina comum.
+      // O quadro ocupa a janela inteira e o excedente rola NELE — por isso `overflow-auto` em vez do
+      // `overflow-hidden` do iframe de pagina comum. No post embutido a janela é a altura fixa
+      // (`embedHeight`); no diálogo ele vai sem `altura` e herda a tela cheia. Com a `altura` nos
+      // dois, o quadro parava no teto e deixava o resto da janela vazio (e o diálogo sem rolar).
       <KofHtmlFrame
         html={paginaKof}
         title={messages.frameTitle}
