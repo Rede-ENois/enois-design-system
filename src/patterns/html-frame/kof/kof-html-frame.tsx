@@ -57,7 +57,7 @@ export function KofHtmlFrame({
   title,
   className,
   variante = "post",
-  altura = variante === "campo" ? ALTURA_CAMPO : ALTURA_POST,
+  altura,
   tetoDePassos = LIMITES_KOF.passosPorScript,
   buscar = buscarSemCredencial,
   aoResultado,
@@ -224,10 +224,15 @@ export function KofHtmlFrame({
     else pedirPonte.current?.();
   };
 
+  // Sem `altura` (post embutido e diálogo), o contêiner manda: o quadro ocupa ele inteiro e quem
+  // rola é o quadro — nada de documento cortado no fundo nem espaço sobrando embaixo. Com ela, o
+  // quadro cresce com o documento até o teto.
+  const naAlturaDoContêiner = altura === undefined;
+  const alturaDaCaixa = altura ?? (variante === "campo" ? ALTURA_CAMPO : ALTURA_POST);
   const alturaFinal =
-    alturaDaPagina === null ? altura : Math.max(40, Math.min(alturaDaPagina, 20_000));
+    alturaDaPagina === null ? alturaDaCaixa : Math.max(40, Math.min(alturaDaPagina, 20_000));
   return (
-    <div className={cn("w-full", className)}>
+    <div className={cn("w-full", naAlturaDoContêiner && "h-full", className)}>
       <iframe
         key={chaveHtml}
         ref={quadro}

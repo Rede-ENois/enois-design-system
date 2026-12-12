@@ -39,7 +39,10 @@
         background: transparent;
         color: light-dark(#1a1a1a, #e8e6ff);
         color-scheme: light dark;
-        padding: 14px 16px;
+        /* Sem folga: a pagina do autor encosta nas bordas do quadro (o mesmo `innerPadding={false}`
+     do quadro de reserva). A folga virava uma faixa clara em volta de uma pagina de fundo
+     proprio — parecia bordinha branca. Quem quer margem poe no CSS da pagina. */
+        padding: 0;
         overflow-wrap: break-word;
         font:
           400 14px/1.55 -apple-system,
@@ -310,21 +313,29 @@
 
       // Respostas vao a `"*"` como os anuncios: o quadro e de ORIGEM OPACA, e o `origin` da mensagem
       // do pai e `"null"` — usar `"null"` como alvo do postMessage derruba a mensagem (so `"*"`
-      // entrega). O gate e `doPai` (so a janela-mae) + token; nada aqui depende da origem no envio.
+      // entrega). O gate e o token da conversa: so a ponte o guarda, e so o pai do `KOF_INICIAR` o
+      // entrega — antes disso nao ha conversa para responder.
       function responder(tipo, corpo) {
         const token = tokenAtual();
-        if (!estado.origemPai || token === null) return;
+        if (token === null) return;
         window.parent.postMessage({ protocolo: PROTOCOLO, tipo, token, ...corpo }, "*");
       }
 
-      /** Altura do conteudo: o quadro a avisa ao pai, que ajusta o quadro (a origem e opaca: o pai nao le nada). */
+      /**
+       * Altura do conteudo, e nao a do documento: num quadro do tamanho da janela (post embutido,
+       * dialogo) o `scrollHeight` do documento nunca mede menos que a janela — a pagina encurtava e o
+       * quadro ficava com o vazio de baixo. Aqui conta o fim da ultima caixa de `body`, com a margem
+       * dela; o pai ajusta o quadro por este numero (a origem e opaca: o pai nao le nada).
+       */
       let ultimaAltura = -1;
       function avisarAltura() {
-        const altura = Math.max(
-          document.documentElement.scrollHeight,
-          document.body.scrollHeight,
-          document.body.offsetHeight,
-        );
+        let fim = 0;
+        for (const filho of document.body.children) {
+          const caixa = filho.getBoundingClientRect();
+          const estilo = getComputedStyle(filho);
+          fim = Math.max(fim, caixa.bottom + (parseFloat(estilo.marginBottom) || 0));
+        }
+        const altura = Math.ceil(fim);
         if (altura === ultimaAltura) return;
         ultimaAltura = altura;
         responder("KOF_ALTURA", { altura });
