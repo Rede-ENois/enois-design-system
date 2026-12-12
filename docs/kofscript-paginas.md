@@ -132,8 +132,16 @@ Regras:
   HTML (`(linha N do HTML)`).
 - Erro de sintaxe/semântica: `SEM011` etc.; erro em tempo de execução: `RUN001` (limite de passos)
   e afins. Nenhum deles derruba a página nem os outros scripts.
-- O quadro reporta a altura ao pai (`KOF_ALTURA`) e o pai ajusta o iframe (`variante="post"`
-  embutido com rolagem; `variante="campo"` dentro de um campo do app).
+- O quadro reporta a altura ao pai (`KOF_ALTURA`, a do conteúdo — o fim da última caixa do `body`
+  mais a margem dela), e o pai ajusta o iframe. Sem `altura`, a caixa do quadro herda a altura do
+  contêiner (o post embutido de 360 px, o diálogo de tela cheia), o quadro cresce até o conteúdo
+  dentro dela e o excedente rola no contêiner. Com `altura` (`variante="campo"` dentro de um campo
+  do app), o quadro cresce sozinho até o teto dela. A conta é a do conteúdo, não a do documento:
+  num quadro do tamanho da janela o `scrollHeight` do documento nunca desce até o fim da página, e o
+  quadro ficava com o vazio de baixo mesmo com a página curta.
+- A página do autor encosta nas bordas do quadro: o `body` do documento não tem `padding` (quem
+  quer margem põe no CSS da página). A folga de 14/16 px aparecia como uma faixa clara em volta de
+  uma página de fundo próprio.
 
 ## Distribuição e deploy
 

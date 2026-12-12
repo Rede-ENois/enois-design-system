@@ -288,6 +288,27 @@ describe("KofHtmlFrame", () => {
     expect(iframe.getAttribute("style")).toContain("--altura-quadro: 20000px");
   });
 
+  it("sem `altura` o quadro ocupa o contêiner: a caixa herda a altura dele e o quadro rola nela", async () => {
+    // Post embutido e diálogo: a janela manda. Antes o quadro parava no teto e sobrava caixa vazia.
+    const { iframe } = await montar({ altura: undefined });
+    expect(iframe.parentElement!.className.split(" ")).toEqual(
+      expect.arrayContaining(["w-full", "h-full"]),
+    );
+    // Antes de o documento medir, a altura inicial de página; depois, a do documento.
+    expect(iframe.getAttribute("style")).toContain("--altura-quadro: 320px");
+  });
+
+  it("com `altura` o quadro fica no teto dela (campo e outras superfícies)", async () => {
+    const { iframe } = await montar({ altura: 400 });
+    expect(iframe.parentElement!.className).not.toContain("h-full");
+    expect(iframe.getAttribute("style")).toContain("--altura-quadro: 400px");
+  });
+
+  it("`variante=\"campo\"` sem `altura` começa na altura da primeira linha, não na de página", async () => {
+    const { iframe } = await montar({ variante: "campo" });
+    expect(iframe.getAttribute("style")).toContain("--altura-quadro: 80px");
+  });
+
   it("KOF_RESULTADO chega ao callback do chamador", async () => {
     const aoResultado = vi.fn();
     const { receber } = await montar({ aoResultado });

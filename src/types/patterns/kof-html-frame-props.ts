@@ -21,7 +21,14 @@ export interface KofHtmlFrameProps {
    * primeira linha).
    */
   variante?: "post" | "campo";
-  /** Altura antes de o quadro informar a altura do conteúdo. */
+  /**
+   * Altura do quadro: a inicial (antes de o quadro medir o documento) e, depois, o teto — o quadro
+   * cresce até ela e para.
+   *
+   * Deixar de fora é o caso do post embutido e do diálogo de tela cheia: o quadrado herda a altura
+   * do contêiner e o quadro ocupa ele inteiro (quem rola é o quadro). Com ela, o quadro cai sozinho
+   * para a altura do documento, até o teto.
+   */
   altura?: number;
   /** Teto de passos por script (o padrão do produto). */
   tetoDePassos?: number;
