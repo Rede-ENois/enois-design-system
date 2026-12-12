@@ -26,7 +26,9 @@ describe("kof-runtime.mjs — o oficial, conferido", () => {
 
   it("roda o exemplo oficial com a saída oficial", async () => {
     const r = await executarKof('main() { println("Olá, Kof!") println("2 + 2 = " + (2 + 2)) }');
-    expect(r).toEqual({ output: "Olá, Kof!\n2 + 2 = 4" });
+    expect(r.output).toBe("Olá, Kof!\n2 + 2 = 4");
+    expect(r.error).toBeUndefined();
+    expect(r.instancia).not.toBeNull();
   });
 
   it("erros vêm formatados como no Playground (✕ msg (linha N) [CÓDIO])", async () => {

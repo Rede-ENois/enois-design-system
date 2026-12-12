@@ -35,7 +35,7 @@ const AVISOS = {
  * não alcançar nada do app.
  *
  * Isolamento: o documento é um arquivo do pacote servido pela própria app (`src`), e o iframe é
- * `sandbox="allow-scripts"` SEM `allow-same-origin`: roda numa origem OPACA, sem cookie, storage ou
+ * `sandbox="allow-scripts allow-forms"` SEM `allow-same-origin`: roda numa origem OPACA, sem cookie, storage ou
  * DOM. O canal é um único `postMessage` tipado (`./protocolo`). O token da conversa é do PAI (vai no
  * `KOF_INICIAR`); a ponte do documento (texto fixado pelo hash do CSP) é quem o guarda. O
  * interpretador é buscado da própria origem, conferido pelo SHA-256 do `pacote.json` e só então
@@ -239,9 +239,11 @@ export function KofHtmlFrame({
         title={title}
         src={urlDoDocumento(origem.origem)}
         // A origem opaca é o ponto: sem `allow-same-origin`, o documento não vê cookie, storage nem
-        // o DOM do app; com `allow-scripts`, roda o interpretador oficial. Os pop-ups seguem as
-        // regras do quadro de página (o embed de provedor precisa deles).
-        sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox"
+        // o DOM do app; com `allow-scripts`, roda o interpretador oficial. `allow-forms` só permite
+        // que o Navegador dispare o `submit` do formulário do autor — sem ele o evento nem acontece;
+        // navegar continua impossível, porque a CSP do quadro tem `form-action 'none'`. Os pop-ups
+        // seguem as regras do quadro de página (o embed de provedor precisa deles).
+        sandbox="allow-scripts allow-forms allow-popups allow-popups-to-escape-sandbox"
         referrerPolicy="no-referrer"
         loading="lazy"
         onLoad={aoCarregar}

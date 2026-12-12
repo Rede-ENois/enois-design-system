@@ -173,7 +173,7 @@ describe("KofHtmlFrame", () => {
     expect(iframe.hasAttribute("onload")).toBe(false);
     expect(iframe.getAttribute("loading")).toBe("lazy");
     expect(iframe.getAttribute("sandbox")).toBe(
-      "allow-scripts allow-popups allow-popups-to-escape-sandbox",
+      "allow-scripts allow-forms allow-popups allow-popups-to-escape-sandbox",
     );
     expect(iframe.getAttribute("sandbox")).not.toContain("allow-same-origin");
     expect(iframe.getAttribute("referrerpolicy")).toBe("no-referrer");
