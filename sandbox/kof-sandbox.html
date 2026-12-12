@@ -225,6 +225,14 @@
        *     classico, por `carregarRuntime`); os scripts rodam, na ordem, e cada resultado vai para
        *     `#saida` e para o pai (`KOF_RESULTADO`), ate `KOF_FIM`.
        *
+       * Por que o quadro nao espera o `load` para desenhar: o pai entrega o inicio assim que o
+       * primeiro anuncio chega, entao o inicio existe quase sempre durante a leitura. Esperar o
+       * `load` deixava a janela ate ele EM BRANCO (o quadro so ficava pintado depois que o
+       * `KOF_PONTE` do pai chegava, e um pai que nao insiste mostrava o vazio). A pagina e o inicio
+       * das saidas saem no `DOMContentLoaded`, e a leitura do HTML (inline, sem rede) ja aconteceu;
+       * o interpretador continua sendo importado depois — so a execucao e que o espera, e ela volta
+       * sozinha em `receberRuntime`, sem o pai ter que insistir.
+       *
        * Este comentario nao cita tag de script (nem a de abertura): escrita, ela viraria o
        * comeco de outro script no parser do HTML, e o hash do CSP deixaria de bater com a
        * ponte. A tag do autor e falada aqui como `text/kof`.
@@ -242,7 +250,7 @@
         runtime: null,
         executar: null,
         carregando: false,
-        // O que o pai mandou antes de a pagina existir: desenhado em `pronto()`.
+        // O que o pai mandou antes de a pagina existir: desenhado no `DOMContentLoaded` e em `pronto()`.
         htmlDaPagina: null,
         pagina: null,
         saida: null,
@@ -332,15 +340,10 @@
         responder("KOF_ALTURA", { altura });
       }
 
-      // O DOM inteiro chegou: desenha o que o pai mandou (se mandou durante a leitura) e responde.
-      window.addEventListener(
-        "DOMContentLoaded",
-        () => {
-          desenharSePossivel();
-          if (estado.iniciado) pronto();
-        },
-        { once: true },
-      );
+      // O DOM inteiro chegou: desenha o que o pai mandou (se mandou durante a leitura), responde e
+      // comeca as saidas. Nada aqui espera o pai nem o `load`: o pai entrega o inicio logo depois do
+      // primeiro anuncio, e o `load` pode vir tarde (ou nunca, numa aba em segundo plano).
+      window.addEventListener("DOMContentLoaded", aoChegarODom, { once: true });
 
       if (typeof ResizeObserver === "function") {
         new ResizeObserver(() => avisarAltura()).observe(document.body);
@@ -541,6 +544,10 @@
         }
       }
 
+      /**
+       * O inicio do pai. So le o HTML: desenho, resposta e execucao saem em `depoisDoInicio`, que o
+       * `DOMContentLoaded` chama (na leitura) ou roda aqui mesmo (depois dele).
+       */
       function iniciar(mensagem) {
         if (estado.iniciado) return;
         estado.iniciado = true;
@@ -559,44 +566,32 @@
         }
         estado.scripts = lido.scripts;
         estado.htmlDaPagina = lido.html;
-        // O inicio pode chegar ANTES da pagina existir (o controlador roda no parse): a pagina e
-        // desenhada em `pronto()`, que pode ser chamado mais de uma vez.
+        // O inicio pode chegar ANTES da pagina existir (o controlador e o modulo rodam no parse):
+        // o desenho e a resposta esperam o `DOMContentLoaded`, que nao depende do pai.
+        if (document.readyState !== "loading") depoisDoInicio();
+      }
+
+      /** Com o inicio na mao: a pagina entra, o pai sabe que ha scripts e o interpretador roda. */
+      function depoisDoInicio() {
         desenharSePossivel();
-        if (document.readyState !== "loading") pronto();
+        pronto();
+        // Antes do interpretador, o laco sai em `pronto` e volta em `receberRuntime`.
+        processar();
+      }
+
+      function aoChegarODom() {
+        if (estado.iniciado) depoisDoInicio();
+        avisarAltura();
       }
 
       /**
-       * Desenha a pagina e a saida, que precisam dos elementos do documento (e do `load` que tira o
-       * markup antes, como a pagina de hoje). O inicio pode chegar durante a LEITURA (o controlador e
-       * o modulo rodam no parse, e o pai entrega assim que o anuncio chega): ai `#pagina` ainda nao
-       * existe, o desenho espera, e o `DOMContentLoaded` chama esta de novo (o desenho e a resposta,
-       * na mesma volta).
-       */
-      function desenharSePossivel() {
-        if (estado.desenhou || estado.htmlDaPagina === null) return;
-        if (document.readyState === "loading") return;
-        estado.desenhou = true;
-        // O HTML do autor entra como NOS num `<template>` (inerte: nada carrega, nada executa) e so entao
-        // e mudado para a pagina. E por aqui, e so aqui, que markup do autor vira documento.
-        const pagina = document.getElementById("pagina");
-        for (const filho of paraNodes(estado.htmlDaPagina)) pagina.appendChild(filho);
-        estado.pagina = pagina;
-        if (estado.erroDeTamanho) {
-          escreverSaida("um dos scripts passa do tamanho máximo do quadro", true);
-        }
-        if (estado.erroDoRuntime !== null) {
-          escreverSaida(estado.erroDoRuntime, true);
-        }
-        estado.saida = document.getElementById("saida");
-      }
-
-      /**
-       * O controlador entregou o que chegou antes: desenha o que o pai mandou e roda os scripts. O
-       * pai pede o `KOF_PONTE` a cada `load`, e o `DOMContentLoaded` vem antes: responder antes do
-       * `load` e o que tira o "quadro em branco" do caminho. O `load` chama de novo (idempotente) so
-       * para ajustar a altura e limpar o markup.
+       * O controlador entregou o que chegou antes: desenha o que o pai mandou e roda os scripts. Pode
+       * ser chamado antes de o documento terminar de ser lido (o modulo roda depois do parse, mas o
+       * `DOMContentLoaded` ainda vem): ai a resposta espera o `DOMContentLoaded`, isto e, a leitura
+       * do HTML — nunca o `load` do quadro nem o pai.
        */
       function pronto() {
+        if (document.readyState === "loading") return;
         desenharSePossivel();
         avisarAltura();
         if (estado.respondido) return;
@@ -608,6 +603,30 @@
         }
         responder("KOF_SCRIPTS", { scripts: estado.scripts.length });
         processar();
+      }
+
+      /**
+       * Desenha a pagina e a saida, que precisam dos elementos do documento. Idempotente: o inicio pode
+       * chegar durante a LEITURA (o controlador e o modulo rodam no parse, e o pai entrega assim que o
+       * anuncio chega) e aquele `desenharSePossivel` sai sem fazer nada — o `DOMContentLoaded` chama
+       * esta de novo e desenha o que o pai mandou.
+       */
+      function desenharSePossivel() {
+        if (estado.desenhou || estado.htmlDaPagina === null) return;
+        if (document.readyState === "loading") return;
+        estado.desenhou = true;
+        // O HTML do autor entra como NOS num `<template>` (inerte: nada carrega, nada executa) e so entao
+        // e mudado para a pagina. E por aqui, e so aqui, que markup do autor vira documento.
+        const pagina = document.getElementById("pagina");
+        for (const filho of paraNodes(estado.htmlDaPagina)) pagina.appendChild(filho);
+        estado.pagina = pagina;
+        // A saida existe ja no desenho: o erro de tamanho e o do runtime nao esperam o interpretador.
+        estado.saida = document.getElementById("saida");
+        // O erro de tamanho e do INICIO, e os scripts nao rodam: ele pode sair ja. O do runtime sai
+        // no `falharRuntime`, quando a importacao falha — imprimir aqui de novo duplicaria o bloco.
+        if (estado.erroDeTamanho) {
+          escreverSaida("um dos scripts passa do tamanho máximo do quadro", true);
+        }
       }
 
       /**

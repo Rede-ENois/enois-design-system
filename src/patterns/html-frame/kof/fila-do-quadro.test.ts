@@ -137,4 +137,18 @@ describe("o quadro servido com o pai conversando", () => {
     expect(controlador).not.toContain("comecou");
     expect(controlador).not.toContain("estado.origemPai");
   });
+
+  it("o quadro desenha no DOMContentLoaded, e nem o pronto nem o inicio esperam o load", () => {
+    const [, modulo] = scriptDoDocumento(ler("sandbox/kof-sandbox.html"));
+    const pronto = modulo.slice(modulo.indexOf("function pronto()"));
+    // Um `pronto` chamado na leitura volta: quem responde e o `DOMContentLoaded`.
+    expect(pronto.slice(0, pronto.indexOf("\n      }"))).toContain("if (document.readyState === \"loading\") return;");
+    expect(modulo).toContain('window.addEventListener("DOMContentLoaded", aoChegarODom, { once: true })');
+    // nada do modulo registra nada no `load` (a ponte registra a tesoura; o modulo so no DOM).
+    const registrosNoLoad = modulo.split('"load"').length - 1;
+    expect(registrosNoLoad).toBe(0);
+    // e o inicio so le o HTML: com o documento pronto, quem desenha e roda e o `depoisDoInicio`.
+    const iniciar = modulo.slice(modulo.indexOf("function iniciar("), modulo.indexOf("function depoisDoInicio()"));
+    expect(iniciar).toContain("if (document.readyState !== \"loading\") depoisDoInicio();");
+  });
 });
