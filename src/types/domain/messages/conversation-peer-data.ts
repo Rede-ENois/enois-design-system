@@ -6,6 +6,8 @@ export type ConversationPeerData = {
   /** Personalização do nome (tema/fonte/cor). */
   nameStyle?: AuthorNameStyle | null;
   avatar?: string | null;
+  /** Moldura equipada (cosmético): o desenho do avatar precisa do `frame` para mostrá-la. */
+  avatarFrame?: string | null;
   headline?: string | null;
   badge?: string | null;
   badges?: (string | null)[] | null;
