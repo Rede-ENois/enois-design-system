@@ -339,15 +339,19 @@ continua vivo: os outros ouvintes e o formulário seguem funcionando.
 | UI014  | chegou clique com o retorno anterior ainda rodando                 |
 | UI099  | falha de dentro do retorno, envolvida com a linha                  |
 
-### Limites (configuráveis no código, `LIMITES_UI`)
+### Limites (fixos, `LIMITES_UI`)
 
-| Limite               | Padrão     |
-| -------------------- | ---------- |
-| Ouvintes por script  | 50         |
-| Elementos por grupo  | 500        |
-| Operações por segundo | 500       |
-| Eventos por segundo  | 50         |
-| Passos por operação  | 10         |
+| Limite                | Valor | O que conta                                          |
+| --------------------- | ----- | ---------------------------------------------------- |
+| Passos por script     | 400000 | `main` + todos os retornos, o mesmo teto do quadro  |
+| Ouvintes por script   | 50    | cada `ui.on…` registrado (UI011 além disso)          |
+| Elementos por grupo   | 500   | alvos de `ui.group`/`ui.onlyOpen`/`ui.atual`         |
+| Operações por segundo | 500   | chamadas `ui.*` no último segundo (excesso é ignorado) |
+| Eventos por segundo   | 50    | eventos entregues ao script no último segundo        |
+| Passos por operação   | 10    | custo de cada `ui.*` no teto do script               |
+
+Os números são a política do produto e vivem num lugar só (`LIMITES_UI`, no runtime e no quadro);
+trocar exige publicar a versão nova do pacote — o app não os ajusta por postagem.
 
 Toda operação `ui.*` custa `passosPorOperacao` do teto do script e confere o prazo: o `main` e os
 retornos dividem o mesmo teto (`passosPorScript`, do `KOF_INICIAR`), e um retorno não foge dele por
