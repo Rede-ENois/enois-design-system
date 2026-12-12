@@ -39,7 +39,10 @@
         background: transparent;
         color: light-dark(#1a1a1a, #e8e6ff);
         color-scheme: light dark;
-        padding: 14px 16px;
+        /* Sem folga: a pagina do autor encosta nas bordas do quadro (o mesmo `innerPadding={false}`
+     do quadro de reserva). A folga virava uma faixa clara em volta de uma pagina de fundo
+     proprio — parecia bordinha branca. Quem quer margem poe no CSS da pagina. */
+        padding: 0;
         overflow-wrap: break-word;
         font:
           400 14px/1.55 -apple-system,
@@ -203,11 +206,14 @@
        * O quadro do KofScript.
        *
        * Isolamento: o documento e servido pela propria app (chega por `src`, `/kof/kof-sandbox.html`)
-       * e embutido com `sandbox="allow-scripts"` SEM `allow-same-origin` — origem opaca: sem
-       * cookie, sem storage, sem DOM do app. O unico canal com o pai e `postMessage` tipado (mesmo
-       * `protocolo` + `tipo` + `token` nos dois sentidos). Nao existe ponte generica: o codigo do
-       * autor so roda pelo interpretador oficial, e o unico efeito que um script tem sobre a pagina
-       * e o que ele imprime (o oficial nao conhece DOM).
+       * e embutido com `sandbox="allow-scripts allow-forms"` SEM `allow-same-origin` — origem
+       * opaca: sem cookie, sem storage, sem DOM do app. `allow-forms` so deixa o navegador
+       * DISPARAR o `submit` do formulario do autor (sem ele o evento nem acontece); quem navegaria
+       * barra e a CSP do documento, com `form-action 'none'`. O unico canal com o pai e
+       * `postMessage` tipado (mesmo `protocolo` + `tipo` + `token` nos dois sentidos). Nao existe
+       * ponte generica: o codigo do autor so roda pelo interpretador oficial, e os unicos efeitos
+       * que um script tem sobre a pagina sao os que o `ui` faz no proprio DOM (`data-kof-id`) e o
+       * que ele imprime.
        *
        * Fluxo:
        *  1. a ponte anuncia `KOF_QUADRO_PRONTO` (sem token, com a chave) ja no parse, e repete o
@@ -248,6 +254,11 @@
         respondido: false,
         erroDeTamanho: false,
         erroDoRuntime: null,
+        // O interpretador inteiro (o modulo oficial): `executarKof` e os apoios do adaptador.
+        oficials: null,
+        // Os adaptadores dos scripts: cada um vive enquanto o script viver (o `main` E os retornos
+        // dos ouvintes) e só morre quando o quadro sai (`pagehide`/`beforeunload`).
+        vivos: [],
       };
 
       /** So aceita mensagens que vem da janela que embutiu este quadro. */
@@ -310,21 +321,29 @@
 
       // Respostas vao a `"*"` como os anuncios: o quadro e de ORIGEM OPACA, e o `origin` da mensagem
       // do pai e `"null"` — usar `"null"` como alvo do postMessage derruba a mensagem (so `"*"`
-      // entrega). O gate e `doPai` (so a janela-mae) + token; nada aqui depende da origem no envio.
+      // entrega). O gate e o token da conversa: so a ponte o guarda, e so o pai do `KOF_INICIAR` o
+      // entrega — antes disso nao ha conversa para responder.
       function responder(tipo, corpo) {
         const token = tokenAtual();
-        if (!estado.origemPai || token === null) return;
+        if (token === null) return;
         window.parent.postMessage({ protocolo: PROTOCOLO, tipo, token, ...corpo }, "*");
       }
 
-      /** Altura do conteudo: o quadro a avisa ao pai, que ajusta o quadro (a origem e opaca: o pai nao le nada). */
+      /**
+       * Altura do conteudo, e nao a do documento: num quadro do tamanho da janela (post embutido,
+       * dialogo) o `scrollHeight` do documento nunca mede menos que a janela — a pagina encurtava e o
+       * quadro ficava com o vazio de baixo. Aqui conta o fim da ultima caixa de `body`, com a margem
+       * dela; o pai ajusta o quadro por este numero (a origem e opaca: o pai nao le nada).
+       */
       let ultimaAltura = -1;
       function avisarAltura() {
-        const altura = Math.max(
-          document.documentElement.scrollHeight,
-          document.body.scrollHeight,
-          document.body.offsetHeight,
-        );
+        let fim = 0;
+        for (const filho of document.body.children) {
+          const caixa = filho.getBoundingClientRect();
+          const estilo = getComputedStyle(filho);
+          fim = Math.max(fim, caixa.bottom + (parseFloat(estilo.marginBottom) || 0));
+        }
+        const altura = Math.ceil(fim);
         if (altura === ultimaAltura) return;
         ultimaAltura = altura;
         responder("KOF_ALTURA", { altura });
@@ -478,6 +497,54 @@
         if (typeof modulo.executarKof !== "function") {
           throw new Error("o interpretador entregue não expõe `executarKof`");
         }
+        // Os apoios do adaptador `ui`, do modulo do interpretador (a mesma miolo oficial): o teto
+        // de passos do script, o `I`/formato do erro do oficial, o selo dos valores hospedeiros.
+        for (const nome of [
+          "LIMITES_UI",
+          "tetoDoScript",
+          "seloHospedeiro",
+          "ehHospedeiro",
+          "invocarKof",
+          "eventoAtual",
+        ]) {
+          if (modulo[nome] === undefined) {
+            throw new Error(`o interpretador entregue não expõe \`${nome}\` (o adaptador ui)`);
+          }
+        }
+        estado.oficials = {
+          LIMITES_UI: modulo.LIMITES_UI,
+          tetoDoScript: modulo.tetoDoScript,
+          invocarKof: modulo.invocarKof,
+          eventoAtual: modulo.eventoAtual,
+          // Um retorno vem como closure de lambda (`params: []` + `body`) ou de função nomeada
+          // (`fnName`, sem `params`). Nenhuma closure de método/`toString`/classe serve.
+          chamavel: (valor) =>
+            (typeof valor === "string" && valor.includes("closure")) ||
+            (typeof valor === "object" &&
+            valor !== null &&
+            valor.__kof === true &&
+              valor.kind === "closure" &&
+              (Array.isArray(valor.params) ||
+                typeof valor.fnName === "string" ||
+                valor.method === undefined)),
+          selar: (api) => {
+            const objeto = { __kof: true, kind: "object" };
+            objeto.hospedeiro = (campo) => {
+              if (!(campo in api))
+                throw erroUi(
+                  `ui.${String(campo)} não existe (ui tem: ${Object.keys(api).join(", ")})`,
+                  "UI001",
+                );
+              const funcao = { __kof: true, kind: "closure", params: [] };
+              funcao.invocar = (argumentos) => api[campo](...argumentos);
+              return modulo.seloHospedeiro(funcao);
+            };
+            return modulo.seloHospedeiro(objeto);
+          },
+          nada: () => "",
+          formatar: (valor) => modulo.formatarKof(valor),
+          formatarErro: (erro) => modulo.formatarErroKof(erro),
+        };
         return { executar: modulo.executarKof, versao: modulo.VERSAO || runtime.versao || "?" };
       }
 
@@ -488,16 +555,451 @@
        */
       async function executarScript(script) {
         let resultado;
+        const pagina = estado.pagina;
+        let caixa = null;
         try {
-          resultado = await estado.executar(script.codigo, { maxPassos: estado.teto });
+          resultado = await estado.executar(script.codigo, {
+            maxPassos: estado.teto,
+            ui:
+              pagina && estado.oficials
+                ? (instancia) => {
+                    caixa = criarUi(pagina, instancia, { linha: script.linha });
+                    estado.vivos.push(caixa);
+                    return caixa.api;
+                  }
+                : undefined,
+          });
         } catch (erro) {
           resultado = { output: "", error: String(erro && erro.message ? erro.message : erro) };
         }
+        // O adaptador NÃO morre aqui: os ouvintes dele vivem enquanto este script viver (o `main`
+        // já terminou; o clique chega depois). Quem o desliga é `descartarTodos`, no `pagehide`.
         const erro = resultado.error ? linhaDoHtmlDoErro(resultado.error, script.linha) : null;
         return {
           output: resultado.output || "",
           error: erro,
           linha: script.linha,
+        };
+      }
+
+      /**
+       * O adaptador do DOM da PROPRIA pagina do post: o `ui` do script do autor.
+       *
+       * O script so enxerga elementos com `data-kof-id` dentro de `#pagina` — nunca o quadro, o pai,
+       * outro quadro ou a pagina de outro script. Nao existe aqui `fetch`, `window`, `document`,
+       * `eval` nem `Function`: o que os argumentos carregam e texto (o `I` do oficial), e o que os
+       * retornos recebem e um registro selado com id, valor, chave e `enter`.
+       *
+       * Contagem e disposicao: cada script tem o SEU adaptador, e ele vive enquanto o script viver —
+       * o `main` o usa, e os retornos dos ouvintes o usam depois dele. Ele so morre com o quadro
+       * (`pagehide`/`beforeunload`); a partir dali, a operacao recusa com `UI002` — e um retorno que
+       * ja esteja no caminho termina no mesmo interpretador, mas sem tocar o DOM que foi junto.
+       *
+       * Os limites sao os de `LIMITES_UI` (o modulo do interpretador): ouvintes, elementos, passos,
+       * operacoes e eventos por segundo. Cada operacao acrescenta `passosPorOperacao` ao passo do
+       * script e confere o prazo: um retorno nao escapa do teto so por vir de um evento.
+       */
+      // O `keydown` não é um ouvinte do `ui`: ele só alimenta o `chave`/`enter` de `ui.atual()` —
+      // o `input` de uma digitação chega ANTES do `keydown` que a produziu no teclado real, e sem
+      // esta memória o `chave` estaria sempre vazio.
+      const EVENTOS = ["click", "input", "change", "submit"];
+      let ultimaTecla = "";
+
+      /**
+       * Os atributos que `ui.setAttribute` escreve: estado de controle, ARIA e texto. Nunca `on*`,
+       * nunca `style` (o estilo vem de classe), nunca `srcdoc`/`formaction`/`href`/`src` e nunca
+       * `id`/`data-kof-id` (o seletor do script é o de quem escreveu a página). O valor é sempre
+       * TEXTO — o oficial o formata com o `I`, e nada aqui é interpretado como código.
+       */
+      const ATRIBUTOS = [
+        "aria-label", "aria-hidden", "aria-pressed", "aria-expanded", "aria-checked",
+        "aria-disabled", "aria-selected", "aria-current", "aria-live", "aria-valuenow",
+        "aria-valuemin", "aria-valuemax", "aria-busy", "role", "title", "name", "disabled",
+        "checked", "selected", "hidden", "open", "readonly", "required", "multiple", "value",
+        "placeholder", "type", "min", "max", "step", "maxlength", "minlength", "tabindex", "for",
+        "cols", "rows", "autocomplete", "inputmode", "pattern", "accept",
+      ];
+
+      /**
+       * Os valores de `type` que valem: nenhum deles navega nem roda script, e nenhum pode trocar o
+       * elemento por outro sugerindo um destino (`url` num campo é só a dica de teclado, nada é
+       * enviado — o quadro não tem rede).
+       */
+      const TIPOS = [
+        "button", "submit", "reset", "checkbox", "radio", "text", "number", "range", "color",
+        "date", "time", "month", "week", "search", "email", "url", "tel", "password", "hidden",
+      ];
+
+      /** Um identificador CSS: classList e o `class` do autor nunca quebram por um nome estranho. */
+      const CLASSE = /^-?[A-Za-z_][A-Za-z0-9_-]*$/;
+
+      function erroUi(mensagem, codigo) {
+        const erro = new Error(mensagem);
+        erro.code = codigo;
+        erro.ui = true;
+        return erro;
+      }
+
+      /**
+       * Um adaptador do DOM para UM script: `container` e o `#pagina` do quadro, `instancia` o
+       * interpretador oficial que roda o script (o mesmo que chama `main` e os retornos). Devolve o
+       * objeto `ui` (selado) e o `descartar`, que desliga os ouvintes do script.
+       */
+      document.addEventListener(
+        "keydown",
+        (ev) => {
+          ultimaTecla = typeof ev.key === "string" ? ev.key : "";
+        },
+        true,
+      );
+
+      function criarUi(container, instancia, opcoes) {
+        const oficials = estado.oficials;
+        const ouvintes = [];
+        const operacoes = [];
+        const elementos = new Map();
+        let descartado = false;
+        // Um retorno por vez: um clique com o retorno ainda rodando nao dispara outro (UI014).
+        let rodando = false;
+
+        /** Quantas entradas da lista sao do ultimo segundo (e as velhas saem da janela). */
+        function janela(lista) {
+          const agora = Date.now();
+          while (lista.length > 0 && agora - lista[0] > 1000) lista.shift();
+          return lista.length;
+        }
+
+        /** Toda operacao `ui.*` custa `passosPorOperacao`, como qualquer instrucao do Kof. */
+        function cobrar() {
+          if (descartado)
+            throw erroUi("o quadro terminou; um retorno para ele não roda", "UI002");
+          if (janela(operacoes) >= oficials.LIMITES_UI.operacoesPorSegundo)
+            throw erroUi("ui: operações demais num segundo", "UI006");
+          operacoes.push(Date.now());
+          instancia.step += oficials.LIMITES_UI.passosPorOperacao;
+          if (instancia.step > instancia.constructor.MAX_STEPS)
+            throw erroUi("ui: limite de passos do script atingido", "UI007");
+          if (Date.now() > instancia.deadline)
+            throw erroUi("ui: tempo limite do script excedido", "UI008");
+        }
+
+        /** O elemento do id — o PRIMEIRO com `data-kof-id` igual, na ordem do documento. */
+        function elemento(id, nome) {
+          if (typeof id !== "string" || id.length === 0 || id.length > 200)
+            throw erroUi(`ui.${nome}: o id do elemento precisa ser um texto`, "UI003");
+          for (const no of container.querySelectorAll("[data-kof-id]")) {
+            if (no.getAttribute("data-kof-id") === id) return no;
+          }
+          throw erroUi(`ui.${nome}: não há elemento com data-kof-id "${id}" nesta página`, "UI004");
+        }
+
+        /** O documento mudou: o quadro remede a altura e a miolo conta o passo da operacao. */
+        function mexer(aplica) {
+          aplica();
+          instancia.tick();
+          avisarAltura();
+        }
+
+        function nomeDeClasse(nome) {
+          if (typeof nome !== "string" || !CLASSE.test(nome))
+            throw erroUi("ui: o nome da classe precisa ser um identificador CSS", "UI005");
+          return nome;
+        }
+
+        function valorDe(no) {
+          if ("value" in no && typeof no.value === "string") return no.value;
+          return no.textContent ?? "";
+        }
+
+        function esconder(no) {
+          no.style.setProperty("display", "none");
+        }
+
+        /**
+         * `show` tira o `hidden`, o `display:none` inline e — se o CSS DO AUTOR ainda esconder o
+         * elemento (um `#painel { display: none }`) — põe o `display` de volta como `block`, que é o
+         * que "mostrar" promete. Quem precisa de outro `display` (flex, grid) usa `ui.toggleClass`
+         * com a classe do autor.
+         */
+        function mostrar(no) {
+          no.style.removeProperty("display");
+          no.removeAttribute("hidden");
+          if (getComputedStyle(no).display === "none") no.style.setProperty("display", "block");
+        }
+
+        function visivel(no) {
+          return !no.hasAttribute("hidden") && getComputedStyle(no).display !== "none";
+        }
+
+        /**
+         * O registro que o retorno recebe: um objeto selado, so com dados do evento. O `id` e o do
+         * elemento que tem o OUVINTE (o formulario, no `submit`, e nao o botao que o enviou); os
+         * campos de valor vao do alvo, quando ele e um campo.
+         */
+        function registroDoEvento(ev, dono) {
+          const alvo = ev && ev.target && typeof ev.target === "object" ? ev.target : null;
+          return {
+            __kof: true,
+            kind: "uiEvento",
+            id: dono.getAttribute("data-kof-id") ?? "",
+            valor: alvo && "value" in alvo && typeof alvo.value === "string" ? alvo.value : "",
+            chave: typeof ev.key === "string" && ev.key !== "" ? ev.key : ultimaTecla,
+            enter: (typeof ev.key === "string" && ev.key !== "" ? ev.key : ultimaTecla) === "Enter",
+          };
+        }
+
+        /** A mensagem de um retorno que falhou, com a linha do HTML. */
+        function relatarFalha(erro) {
+          const texto = oficials.formatarErro(erro);
+          escreverSaida(linhaDoHtmlDoErro(String(texto), opcoes.linha ?? 1), true);
+        }
+
+        /**
+         * O ouvinte de um tipo: um por elemento e tipo. O retorno roda no MESMO interpretador do
+         * `main` (`invocarKof`), sem argumentos — o evento chega por `ui.atual()`. Um erro dele sai
+         * como o erro do script (com a linha e o código), na saída do quadro.
+         */
+        function ouvinte(tipo) {
+          return (id, retorno) => {
+            cobrar();
+            if (!oficials.chamavel(retorno))
+              throw erroUi(`ui.${tipo}: o retorno precisa ser uma função`, "UI009");
+            if (Array.isArray(retorno.params) && retorno.params.length !== 0)
+              throw erroUi(`ui.${tipo}: o retorno não recebe argumentos (use ui.atual())`, "UI009");
+            if (ouvintes.length >= oficials.LIMITES_UI.ouvintes)
+              throw erroUi("ui: ouvintes demais para um script", "UI011");
+            const no = elemento(id, tipo);
+            if (ouvintes.some((o) => o.no === no && o.tipo === tipo))
+              throw erroUi(`ui.${tipo}: "${id}" já tem um ouvinte de ${tipo}`, "UI012");
+            const entregas = [];
+            const f = (ev) => {
+              if (descartado) return;
+              if (tipo === "submit") {
+                // O formulario nao envia: o retorno E o envio (e a CSP do quadro tambem o barra).
+                ev.preventDefault();
+              }
+              if (janela(entregas) >= oficials.LIMITES_UI.eventosPorSegundo) return;
+              entregas.push(Date.now());
+              if (janela(operacoes) >= oficials.LIMITES_UI.operacoesPorSegundo) return;
+              operacoes.push(Date.now());
+              if (rodando) {
+                escreverSaida(
+                  `ui: clique ignorado — o retorno anterior ainda está rodando [UI014]`,
+                  true,
+                );
+                return;
+              }
+              rodando = true;
+              Promise.resolve(
+                oficials.invocarKof(instancia, retorno, {
+                  linha: opcoes.linha ?? 1,
+                  atual: registroDoEvento(ev, no),
+                }),
+              ).then(
+                (saida) => {
+                  if (typeof saida === "string" && saida.length > 0) escreverSaida(saida, false);
+                },
+                relatarFalha,
+              ).finally(() => {
+                rodando = false;
+              });
+            };
+            no.addEventListener(tipo, f);
+            ouvintes.push({ no, tipo, f });
+            return oficials.nada();
+          };
+        }
+
+        /** Um registro de elemento por no: `group` devolve registros estaveis. */
+        function registroDoElemento(no) {
+          for (const [registro, alvo] of elementos) if (alvo === no) return registro;
+          const registro = { __kof: true, kind: "uiElemento" };
+          elementos.set(registro, no);
+          return registro;
+        }
+
+        const api = {
+          onClick: ouvinte("click"),
+          onInput: ouvinte("input"),
+          onChange: ouvinte("change"),
+          onSubmit: ouvinte("submit"),
+          off(id, tipo) {
+            cobrar();
+            const no = elemento(id, "off");
+            for (let i = ouvintes.length - 1; i >= 0; i--) {
+              const o = ouvintes[i];
+              if (o.no !== no || (tipo !== undefined && o.tipo !== tipo)) continue;
+              no.removeEventListener(o.tipo, o.f);
+              ouvintes.splice(i, 1);
+            }
+            return oficials.nada();
+          },
+          setText(id, novo) {
+            cobrar();
+            const no = elemento(id, "setText");
+            const v = oficials.formatar(novo);
+            mexer(() => {
+              no.textContent = v;
+            });
+            return oficials.nada();
+          },
+          setValor(id, novo) {
+            cobrar();
+            const no = elemento(id, "setValor");
+            const v = oficials.formatar(novo);
+            mexer(() => {
+              if ("value" in no && typeof no.value === "string") no.value = v;
+              else no.textContent = v;
+            });
+            return oficials.nada();
+          },
+          addText(id, texto) {
+            cobrar();
+            const no = elemento(id, "addText");
+            const v = oficials.formatar(texto);
+            mexer(() => {
+              no.textContent = (no.textContent ?? "") + v;
+            });
+            return oficials.nada();
+          },
+          show(id) {
+            cobrar();
+            const no = elemento(id, "show");
+            mexer(() => mostrar(no));
+            return oficials.nada();
+          },
+          hide(id) {
+            cobrar();
+            const no = elemento(id, "hide");
+            mexer(() => esconder(no));
+            return oficials.nada();
+          },
+          toggle(id) {
+            cobrar();
+            const no = elemento(id, "toggle");
+            mexer(() => (visivel(no) ? esconder(no) : mostrar(no)));
+            return oficials.nada();
+          },
+          addClass(id, nome) {
+            cobrar();
+            const no = elemento(id, "addClass");
+            const c = nomeDeClasse(nome);
+            mexer(() => no.classList.add(c));
+            return oficials.nada();
+          },
+          removeClass(id, nome) {
+            cobrar();
+            const no = elemento(id, "removeClass");
+            const c = nomeDeClasse(nome);
+            mexer(() => no.classList.remove(c));
+            return oficials.nada();
+          },
+          toggleClass(id, nome) {
+            cobrar();
+            const no = elemento(id, "toggleClass");
+            const c = nomeDeClasse(nome);
+            mexer(() => no.classList.toggle(c));
+            return oficials.nada();
+          },
+          setAttribute(id, nome, valor) {
+            cobrar();
+            const no = elemento(id, "setAttribute");
+            if (typeof nome !== "string" || !ATRIBUTOS.includes(nome))
+              throw erroUi(`ui.setAttribute: o atributo "${String(nome)}" não é permitido`, "UI013");
+            const v = oficials.formatar(valor);
+            if (nome === "type" && !TIPOS.includes(v.toLowerCase()))
+              throw erroUi(`ui.setAttribute: type "${v}" não é permitido`, "UI013");
+            mexer(() => {
+              if (nome === "value" && "value" in no) no.value = v;
+              else if (nome === "checked" && "checked" in no) no.checked = v === "true";
+              else if (nome === "disabled" && "disabled" in no) no.disabled = v === "true";
+              else if (nome === "selected" && "selected" in no) no.selected = v === "true";
+              else no.setAttribute(nome, v);
+            });
+            return oficials.nada();
+          },
+          getValue(id) {
+            cobrar();
+            return valorDe(elemento(id, "getValue"));
+          },
+          getText(id) {
+            cobrar();
+            return valorDe(elemento(id, "getText"));
+          },
+          hasClass(id, nome) {
+            cobrar();
+            return elemento(id, "hasClass").classList.contains(oficials.formatar(nome));
+          },
+          isVisible(id) {
+            cobrar();
+            return visivel(elemento(id, "isVisible"));
+          },
+          has(id) {
+            cobrar();
+            if (typeof id !== "string" || id.length === 0) return false;
+            for (const no of container.querySelectorAll("[data-kof-id]"))
+              if (no.getAttribute("data-kof-id") === id) return true;
+            return false;
+          },
+          focus(id) {
+            cobrar();
+            const no = elemento(id, "focus");
+            mexer(() => {
+              if (typeof no.focus === "function") no.focus({ preventScroll: true });
+            });
+            return oficials.nada();
+          },
+          /** Os elementos com o mesmo `data-kof-grupo`, em ordem de documento (ate `elementos`). */
+          group(nome) {
+            cobrar();
+            const g = oficials.formatar(nome);
+            const lista = [];
+            for (const no of container.querySelectorAll("[data-kof-grupo]")) {
+              if (no.getAttribute("data-kof-grupo") !== g) continue;
+              if (lista.length >= oficials.LIMITES_UI.elementos) break;
+              lista.push(registroDoElemento(no));
+            }
+            return lista;
+          },
+          /** Fecha (esconde) os elementos do grupo, menos o de id `aberto`. */
+          onlyOpen(grupo, aberto) {
+            cobrar();
+            const g = oficials.formatar(grupo);
+            const noAberto = elemento(aberto, "onlyOpen");
+            container.querySelectorAll("[data-kof-grupo]").forEach((no) => {
+              if (no.getAttribute("data-kof-grupo") !== g || no === noAberto) return;
+              no.style.setProperty("display", "none");
+            });
+            instancia.tick();
+            avisarAltura();
+            return oficials.nada();
+          },
+          /**
+           * O evento que o retorno esta atendendo: id do alvo, valor, chave e `enter`. Fora de um
+           * retorno (no `main`) é `null` — o script não "vê" cliques que ainda não chegaram.
+           */
+          atual() {
+            cobrar();
+            return oficials.eventoAtual(instancia);
+          },
+          /** O texto (ou o valor) de um registro de elemento devolvido por `ui.group`. */
+          textOf(registro) {
+            cobrar();
+            if (!registro || registro.kind !== "uiElemento" || !elementos.has(registro))
+              throw erroUi("ui.textOf: espera um registro de ui.group", "UI003");
+            return valorDe(elementos.get(registro));
+          },
+        };
+
+        return {
+          api: oficials.selar(api),
+          instancia,
+          descartar() {
+            descartado = true;
+            for (const { no, tipo, f } of ouvintes) no.removeEventListener(tipo, f);
+            ouvintes.length = 0;
+            elementos.clear();
+          },
         };
       }
 
@@ -618,13 +1120,34 @@
        * uma vez — um segundo `KOF_RUNTIME` e ignorado.
        */
       /**
-       * O interpretador chegou (o controlador ja o importou do texto conferido): guarda e roda.
+       * O interpretador chegou (o controlador ja o importou do texto conferido): guarda e roda. O
+       * contrato com o modulo e um so: `executar` (o `executarKof` oficial com o adaptador) e os
+       * apoios do `ui` — nao ha segundo interpretador nem outro caminho para o codigo do autor.
        */
       function receberRuntime({ executar, versao }) {
+        if (typeof executar !== "function")
+          return falharRuntime(new Error("o interpretador entregue não expõe `executarKof`"));
+        if (estado.oficials === null)
+          return falharRuntime(new Error("o interpretador entregue não expõe o adaptador `ui`"));
         estado.executar = executar;
         estado.runtime = { versao };
         processar();
       }
+
+      /**
+       * O quadro saiu: os ouvintes dos scripts saem com o documento. Cada instância do
+       * interpretador também é desligada — um retorno que já esteja no caminho termina sem tocar o
+       * DOM que foi junto, em vez de rodar sobre um documento morto.
+       */
+      function descartarTodos() {
+        for (const caixa of estado.vivos.splice(0)) {
+          caixa.descartar();
+          if (caixa.instancia && typeof caixa.instancia.desligar === "function")
+            caixa.instancia.desligar();
+        }
+      }
+      window.addEventListener("pagehide", descartarTodos);
+      window.addEventListener("beforeunload", descartarTodos);
 
       function falharRuntime(erro) {
         estado.erroDoRuntime = String(erro && erro.message ? erro.message : erro);

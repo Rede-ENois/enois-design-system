@@ -35,7 +35,7 @@ const AVISOS = {
  * não alcançar nada do app.
  *
  * Isolamento: o documento é um arquivo do pacote servido pela própria app (`src`), e o iframe é
- * `sandbox="allow-scripts"` SEM `allow-same-origin`: roda numa origem OPACA, sem cookie, storage ou
+ * `sandbox="allow-scripts allow-forms"` SEM `allow-same-origin`: roda numa origem OPACA, sem cookie, storage ou
  * DOM. O canal é um único `postMessage` tipado (`./protocolo`). O token da conversa é do PAI (vai no
  * `KOF_INICIAR`); a ponte do documento (texto fixado pelo hash do CSP) é quem o guarda. O
  * interpretador é buscado da própria origem, conferido pelo SHA-256 do `pacote.json` e só então
@@ -57,7 +57,7 @@ export function KofHtmlFrame({
   title,
   className,
   variante = "post",
-  altura = variante === "campo" ? ALTURA_CAMPO : ALTURA_POST,
+  altura,
   tetoDePassos = LIMITES_KOF.passosPorScript,
   buscar = buscarSemCredencial,
   aoResultado,
@@ -224,19 +224,26 @@ export function KofHtmlFrame({
     else pedirPonte.current?.();
   };
 
+  // Sem `altura` (post embutido e diálogo), o contêiner manda: o quadro ocupa ele inteiro e quem
+  // rola é o quadro — nada de documento cortado no fundo nem espaço sobrando embaixo. Com ela, o
+  // quadro cresce com o documento até o teto.
+  const naAlturaDoContêiner = altura === undefined;
+  const alturaDaCaixa = altura ?? (variante === "campo" ? ALTURA_CAMPO : ALTURA_POST);
   const alturaFinal =
-    alturaDaPagina === null ? altura : Math.max(40, Math.min(alturaDaPagina, 20_000));
+    alturaDaPagina === null ? alturaDaCaixa : Math.max(40, Math.min(alturaDaPagina, 20_000));
   return (
-    <div className={cn("w-full", className)}>
+    <div className={cn("w-full", naAlturaDoContêiner && "h-full", className)}>
       <iframe
         key={chaveHtml}
         ref={quadro}
         title={title}
         src={urlDoDocumento(origem.origem)}
         // A origem opaca é o ponto: sem `allow-same-origin`, o documento não vê cookie, storage nem
-        // o DOM do app; com `allow-scripts`, roda o interpretador oficial. Os pop-ups seguem as
-        // regras do quadro de página (o embed de provedor precisa deles).
-        sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox"
+        // o DOM do app; com `allow-scripts`, roda o interpretador oficial. `allow-forms` só permite
+        // que o Navegador dispare o `submit` do formulário do autor — sem ele o evento nem acontece;
+        // navegar continua impossível, porque a CSP do quadro tem `form-action 'none'`. Os pop-ups
+        // seguem as regras do quadro de página (o embed de provedor precisa deles).
+        sandbox="allow-scripts allow-forms allow-popups allow-popups-to-escape-sandbox"
         referrerPolicy="no-referrer"
         loading="lazy"
         onLoad={aoCarregar}
