@@ -187,11 +187,12 @@
         // Se o modulo nao chegar ate aqui, o script do autor tambem nao tem quem o leia.
         window.addEventListener("load", limparMarkupDeScript);
         // `moduloChegou`/`moduloSumiu` sao do controlador (ele roda no parse, antes do modulo, que
-        // so vem no fim da leitura): vazios ate ele os trocar. Se o controlador nao rodar, o modulo
-        // nao quebra aqui — e o chamador (ultima linha do documento) avisa o quadro em branco.
+        // so vem no fim da leitura): vazios ate ele os trocar. Se a FILA do controlador nunca rodar,
+        // o modulo nao quebra aqui — o chamador (a chamada dele, depois do texto todo) avisa. A ponte
+        // nao responde nestes dois: ela so anuncia e guarda o token.
         window.__enoisKofPonte = { estado, anunciar, limpo, moduloChegou, moduloSumiu };
 
-        // O controlador (script classico abaixo, ainda durante a leitura) troca por estes adiante.
+        // O controlador (a `function` aberta ainda durante a leitura) troca por estes adiante.
         function moduloChegou() {}
         function moduloSumiu() {}
         anunciar();
@@ -216,8 +217,9 @@
        *  2. o pai responde `KOF_RUNTIME` (o texto do interpretador + SHA-256 + versao) e logo
        *     `KOF_INICIAR` (o token da conversa + HTML + teto de passos) — os dois costumam chegar
        *     ANTES deste modulo terminar (ES modules rodam depois do parse); o controlador, script
-       *     classico, os guarda e os entrega por `mensagem` assim que o modulo declara `pronto`
-       *     (o import do interpretador mora aqui e so no classico);
+       *     classico, os guarda e os aplica assim que este modulo entrega a API (`moduloChegou`,
+       *     a entrega VEM ANTES do anuncio daqui de baixo) — o import do interpretador mora aqui e
+       *     so no classico;
        *  3. aqui: HTML → `#pagina` como nos inertes; os scripts do autor marcados com `text/kof` saem
        *     do HTML e viram texto; o interpretador e conferido pelo SHA-256 e importado (no
        *     classico, por `carregarRuntime`); os scripts rodam, na ordem, e cada resultado vai para
@@ -313,7 +315,7 @@
       // entrega). O gate e `doPai` (so a janela-mae) + token; nada aqui depende da origem no envio.
       function responder(tipo, corpo) {
         const token = tokenAtual();
-        if (!estado.origemPai || token === null) return;
+        if (token === null) return;
         window.parent.postMessage({ protocolo: PROTOCOLO, tipo, token, ...corpo }, "*");
       }
 
@@ -329,6 +331,16 @@
         ultimaAltura = altura;
         responder("KOF_ALTURA", { altura });
       }
+
+      // O DOM inteiro chegou: desenha o que o pai mandou (se mandou durante a leitura) e responde.
+      window.addEventListener(
+        "DOMContentLoaded",
+        () => {
+          desenharSePossivel();
+          if (estado.iniciado) pronto();
+        },
+        { once: true },
+      );
 
       if (typeof ResizeObserver === "function") {
         new ResizeObserver(() => avisarAltura()).observe(document.body);
@@ -429,13 +441,13 @@
         return fora + html.slice(cursor);
       }
 
-      /** SHA-256 (hex) do interpretador entregue — o mesmo que o build registra em `pacote.json`. */
+      /** SHA-256 do interpretador entregue — o mesmo que o build registra em `pacote.json`. */
       async function conferirSha(texto, hexEsperado) {
         const resumo = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(texto));
-        const hex = Array.from(new Uint8Array(resumo))
+        const resumoHex = Array.from(new Uint8Array(resumo))
           .map((b) => b.toString(16).padStart(2, "0"))
           .join("");
-        return hex === hexEsperado;
+        return resumoHex === hexEsperado;
       }
 
       /** A importacao em andamento do interpretador (nunca duas: `carregando` segura a segunda). */
@@ -548,12 +560,18 @@
         estado.scripts = lido.scripts;
         estado.htmlDaPagina = lido.html;
         // O inicio pode chegar ANTES da pagina existir (o controlador roda no parse): a pagina e
-        // desenhada em `pronto()`, que espera o `load`.
+        // desenhada em `pronto()`, que pode ser chamado mais de uma vez.
         desenharSePossivel();
         if (document.readyState !== "loading") pronto();
       }
 
-      /** Desenha a pagina e a saida, que precisam dos elementos do documento. Idempotente. */
+      /**
+       * Desenha a pagina e a saida, que precisam dos elementos do documento (e do `load` que tira o
+       * markup antes, como a pagina de hoje). O inicio pode chegar durante a LEITURA (o controlador e
+       * o modulo rodam no parse, e o pai entrega assim que o anuncio chega): ai `#pagina` ainda nao
+       * existe, o desenho espera, e o `DOMContentLoaded` chama esta de novo (o desenho e a resposta,
+       * na mesma volta).
+       */
       function desenharSePossivel() {
         if (estado.desenhou || estado.htmlDaPagina === null) return;
         if (document.readyState === "loading") return;
@@ -573,15 +591,12 @@
       }
 
       /**
-       * O controlador entregou o que chegou antes: desenha o que o pai mandou e roda os scripts. Pode
-       * ser chamado antes de o documento terminar de ser lido (o modulo roda depois do parse, mas o
-       * `load` — e a tesoura da ponte — ainda vem): ai a pagina e o aviso esperam o `load`.
+       * O controlador entregou o que chegou antes: desenha o que o pai mandou e roda os scripts. O
+       * pai pede o `KOF_PONTE` a cada `load`, e o `DOMContentLoaded` vem antes: responder antes do
+       * `load` e o que tira o "quadro em branco" do caminho. O `load` chama de novo (idempotente) so
+       * para ajustar a altura e limpar o markup.
        */
       function pronto() {
-        if (document.readyState === "loading") {
-          window.addEventListener("load", pronto, { once: true });
-          return;
-        }
         desenharSePossivel();
         avisarAltura();
         if (estado.respondido) return;
@@ -634,17 +649,18 @@
        */
       function mensagem() {}
 
-      // O quadro se anuncia (a ponte ja anunciou no parse; este repeteco cobre o pai que so passou
-      // a escutar depois disso). O pai responde com `KOF_RUNTIME` + `KOF_INICIAR`, ou pede outro
-      // anuncio com `KOF_PONTE`. Depois desta entrega o nome `KOF_QUADRO_PRONTO` sai dos scripts
-      // do documento (no `load`, ver `limparMarkupDeScript`): um `limparMarkupDeScript` que ficasse
-      // aqui apagaria ESTE script — e com ele a entrega e o anuncio.
-      ponteDoQuadro().anunciar(null);
-
-      // Daqui para frente quem recebe e o controlador (script classico abaixo): ele guarda o que
-      // chegou antes e repassa, em ordem, o resto. O import do interpretador mora aqui (so um modulo
-      // pode `import()`), e o controlador o chama por `carregarRuntime`. Se este modulo nao for o de verdade (o texto trocado), o controlador para de
-      // guardar o que nao tem quem leia.
+      // O que o pai mandou ate aqui (o runtime, o inicio) ja esta guardado pelo controlador (script
+      // classico logo abaixo do chamador). A entrega vem ANTES do anuncio de propósito: entre os dois
+      // rodam os scripts minusculos de `load` e de `DOMContentLoaded`, e um `KOF_PONTE` do pai nesse
+      // meio faria a ponte apagar os dois (ela tira os scripts que dizem o nome do anuncio) antes de
+      // a entrega chegar — e, se o pai ja entregou tudo, ela tambem anuncia de novo. Com a entrega
+      // feita, nada mais que a ponte apague importa.
+      if (window.__enoisKofPonte === undefined) {
+        // A ponte nao rodou (hasheada fora do documento, CSP sem `script-src`…): ninguem aqui
+        // anuncia nem guarda o token, e o quadro avisa em vez de ficar em branco.
+        document.body.textContent = "O quadro do Kof nao carregou.";
+        throw new Error("ponte do quadro ausente");
+      }
       window.__enoisKofPonte.moduloChegou({
         carregarRuntime,
         receberRuntime,
@@ -653,6 +669,11 @@
         pronto,
         mensagem,
       });
+      // O ultimo anuncio do quadro: a ponte ja anunciou no parse, este repeteco cobre o pai que so
+      // passou a escutar depois disso. Depois dele, quem responde e o controlador. Se este modulo nao
+      // for o de verdade (o texto trocado), o `lancamento` nunca chega e o controlador para de
+      // guardar o que nao tem quem leia.
+      ponteDoQuadro().anunciar(null);
       window.__enoisKofPonte.moduloSumiu();
     </script>
 
@@ -664,11 +685,11 @@
       aqui, e este classico importa.
     -->
     <script>
-      // O programa do quadro, inteiro, num escopo so (`function`): a ponte apaga todo script cujo
-      // texto cita a marca do script do autor, e um script como este seria apagado ENQUANTO roda se
-      // a tesoura o pegasse no meio. Aqui o corpo do `function` e uma string para a tesoura — nunca
-      // uma tag —, e quem o encontra e o script minusculo logo abaixo (a ultima linha do documento).
-      // Ele so age quando a marca ja saiu do documento (a ponte a tira no `load`).
+      // O programa do quadro, inteiro, num escopo so (`function`). A ponte apaga todo script cujo
+      // texto cita a marca do script do autor (a tag `text/kof` ou o nome do anuncio), e este
+      // script NAO pode citar nenhuma das duas: um script apagado no `load` (ou no primeiro
+      // `KOF_INICIAR`) continua rodando, mas quem fica sem e o que ele guarda — a fila das
+      // mensagens do pai. O script minusculo logo abaixo e quem chama a `function`.
       function quadroIniciar() {
         const PROTOCOLO = 1;
         const fila = [];
@@ -677,7 +698,6 @@
         let entregou = false;
         let runtime = null;
         let iniciou = false;
-        let comecou = false;
 
         function doPai(event) {
           return event.source !== null && event.source === window.parent;
@@ -700,15 +720,17 @@
           if (!iniciou && modulo !== null) {
             iniciou = true;
             o.iniciar(modulo.dados);
+            // O `pronto` responde so uma vez e nunca antes do inicio: aqui a entrega ja aconteceu,
+            // mesmo com o pai chegando no `load` (o "quadro em branco" do app era o `load` que
+            // perguntava antes de o pai entregar, e a resposta ficava vazia).
             o.pronto();
           }
-          if (!comecou) return;
+          while (fila.length > 0) o.mensagem(fila.shift());
           while (fila.length > 0) o.mensagem(fila.shift());
         }
 
-        /** O modulo declarou `pronto`: tenta o que ja chegou e passa a repassar na hora. */
+        /** O modulo declarou `pronto`: tenta o que ja chegou; o resto sai na hora, em `aplicar`. */
         function comecar() {
-          comecou = true;
           aplicar();
         }
 
@@ -724,34 +746,38 @@
               if (o) o.mensagem(event);
               return;
             }
-            modulo = { dados, origem: event.origin };
-            window.__dbg = (window.__dbg || []).concat("iniciar " + dados.html.length);
+            modulo = { dados };
           } else if (dados.tipo === "KOF_PONTE") {
-            // A ponte de cima responde enquanto a conversa nao abriu; depois disso ela nao responde.
-            const ponte = window.__enoisKofPonte;
-            if (ponte.estado.token === null && ponte.limpo()) ponte.anunciar();
-            return;
-          } else if (!comecou) {
-            fila.push(event);
+            // A ponte de cima responde enquanto a conversa nao abriu, e so ela: um repeteco daqui
+            // a cada pedido do pai giraria a conversa em circulo. Depois do primeiro `KOF_INICIAR`
+            // ela nao responde mais — este e o sinal de que o pai pode largar o pedido.
             return;
           }
+          fila.push(event);
           aplicar();
         });
 
-        window.__enoisKofPonte.moduloChegou = (api) => {
+        window.__enoisKofPonte.moduloChegou = function (api) {
           chegou = true;
           window.__enoisKofIniciar = api;
           comecar();
         };
-        window.__enoisKofPonte.moduloSumiu = () => {
-          window.__enoisKofPonte.moduloChegou = () => {};
+        window.__enoisKofPonte.moduloSumiu = function () {
+          window.__enoisKofPonte.moduloChegou = function () {};
         };
       }
     </script>
 
     <script>
-      if (!document.documentElement.innerHTML.includes(["KOF", "QUADRO", "_PRONTO"].join("")))
+      // O controlador roda ja, durante a leitura: ele e quem guarda o que o pai mandar. Sem as
+      // mensagens dele aqui, a entrega do modulo nao encontra ninguem e o quadro fica mudo. O
+      // chamador embrulha a chamada numa `function` so para o erro de um controlador quebrado
+      // apontar para ela na pilha (o aviso do quadro em branco do app).
+      function controladorIniciar() {
         quadroIniciar();
+      }
+
+      controladorIniciar();
     </script>
   </body>
 </html>

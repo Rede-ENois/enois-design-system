@@ -68,8 +68,10 @@ export function scriptsDoQuadro(html: string): ScriptsDoQuadro {
       throw new Error(`o texto do ${nome} cai num comentário de HTML`);
     }
   }
-  // A ponte apaga todo script cujo texto cita a marca do script do autor. O controlador fala a
-  // marca: num script de verdade ele seria apagado ENQUANTO roda, no meio de uma tag.
+  // A ponte apaga todo script cujo texto cita a marca do script do autor (o tipo da tag ou o nome do
+  // anuncio). O controlador e o chamador do documento servido NAO podem citar nenhum dos dois: a
+  // ponte os tiraria no `DOMContentLoaded`, e o quadro ficaria mudo. Os comentarios no fonte nao
+  // entram na conta — o parser os entrega como texto de um script que nao e este.
   const marca = ["KOF", "QUADRO", "_PRONTO"].join("");
   if (controlador.includes(marca) || chamador.includes(marca)) {
     throw new Error("o controlador não pode citar a marca do script do autor fora de string");
