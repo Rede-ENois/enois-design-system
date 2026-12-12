@@ -16,6 +16,7 @@ export function PostEditDialog({
   typeOptions,
   editType,
   onTypeChange,
+  topicField,
   draft,
   contentField,
   pageDraft,
@@ -56,6 +57,8 @@ export function PostEditDialog({
             </button>
           ))}
         </div>
+
+        {topicField}
 
         {contentField}
 

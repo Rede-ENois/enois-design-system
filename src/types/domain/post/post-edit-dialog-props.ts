@@ -10,6 +10,11 @@ export type PostEditDialogProps = {
   typeOptions: PostTypeOption[];
   editType: PostType;
   onTypeChange: (type: PostType) => void;
+  /**
+   * Seletor do assunto do post (o app monta; em post de comunidade ele vem travado). Opcional para
+   * que a ausência dele — um app que ainda não passou — não mude o diálogo.
+   */
+  topicField?: ReactNode;
   /** Texto do post (o campo de escrita com menção vem do app). */
   draft: string;
   contentField: ReactNode;
