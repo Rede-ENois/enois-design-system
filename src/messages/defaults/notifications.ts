@@ -28,9 +28,14 @@ export const notificationsMessages = {
   notificationPreferences: {
     emailTitle: "E-mail",
     projectsTitle: "Projetos da comunidade",
+    communitiesTitle: "Comunidades",
     communityProjects: {
       label: "Novos projetos da comunidade",
       hint: "Receba um aviso no app a cada novo projeto publicado. Desativado por padrão.",
+    },
+    favoriteCommunityPosts: {
+      label: "Publicações em comunidades favoritas",
+      hint: "Receba um aviso quando alguém publicar numa comunidade que você favoritou. Desativado por padrão.",
     },
     pushTitle: "Avisos no navegador",
     pushHint: "Escolha o que merece um aviso na hora.",

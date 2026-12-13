@@ -37,7 +37,12 @@ export function ConversationHeader({
           </button>
         )}
         <AppLink href={profileHref}>
-          <UserAvatar src={peer?.avatar} alt={title} className="h-10 w-10 shrink-0" />
+          <UserAvatar
+            src={peer?.avatar}
+            alt={title}
+            frame={peer?.avatarFrame}
+            className="h-10 w-10 shrink-0"
+          />
         </AppLink>
 
         <div className="min-w-0">

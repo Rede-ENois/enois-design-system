@@ -52,4 +52,13 @@ describe("ProfileProjectsSection", () => {
 
     expect(html).not.toContain("<img");
   });
+
+  it("no celular os cards nascem recolhidos, com botão que conta os projetos (#1106)", () => {
+    const html = render([project(), project({ id: "pr2", title: "Outro" })]);
+
+    expect(html).toContain('aria-controls="perfil-projetos"');
+    expect(html).toContain('aria-expanded="false"');
+    expect(html).toContain(">Exibir projetos (2)");
+    expect(html).toMatch(/<div id="perfil-projetos" class="[^"]*sm:block[^"]* hidden"/);
+  });
 });

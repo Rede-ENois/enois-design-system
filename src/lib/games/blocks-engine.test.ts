@@ -39,4 +39,18 @@ describe("blocks engine", () => {
     expect(game.queue).toEqual([5, 6]);
     expect(game.piecesSync).toBe(true);
   });
+
+  it("fallback local sorteia a próxima peça do bag em vez de repetir a última", () => {
+    const game = createLocalGame();
+    game.piecesSync = false;
+    game.queue = [];
+    // A próxima peça já foi sorteada do bag; o bag acabou de ser consumido.
+    game.next = 3;
+    game.bag = [];
+    game.piece = 6;
+    stepGame(game, "HARD_DROP");
+    // Bag completo ao acabar: a próxima peça vem do sorteio (6 restantes), não da peça 0 repetida.
+    expect(game.piece).toBe(3);
+    expect(game.bag).toHaveLength(6);
+  });
 });

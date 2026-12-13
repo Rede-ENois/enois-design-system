@@ -166,6 +166,8 @@ export const profileMessages: ProfileMessages = {
   },
   profileExperiencesSection: {
     title: "Experiências",
+    show: (count: number) => `Exibir experiências (${count})`,
+    hide: "Recolher experiências",
     present: "atual",
     duration: (months) => {
       const years = Math.floor(months / 12);
@@ -284,6 +286,8 @@ export const profileMessages: ProfileMessages = {
   },
   profileProjectsSection: {
     title: "Projetos",
+    show: (count: number) => `Exibir projetos (${count})`,
+    hide: "Recolher projetos",
     manage: "Gerenciar projetos",
     importFromGithub: "Importar do GitHub",
     empty: "Nenhum projeto ainda. Conte o que você está construindo.",

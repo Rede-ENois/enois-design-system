@@ -10,4 +10,10 @@ export type ReportsSectionProps = {
   pending: boolean;
   onRetry: () => void;
   onVote: (reportId: string, vote: ModerationReportVote) => void;
+  /**
+   * Punição imediata pedida pelo cartão "Punir agora"; resolve `true` no sucesso. Opcional: sem
+   * ele o botão não aparece, para uma tela antiga não alcançar um backend que ainda não expõe a
+   * operação. A autorização real continua no servidor.
+   */
+  onPenalize?: (reportId: string, reason: string) => Promise<boolean>;
 };

@@ -6,3 +6,4 @@ eslint-suppressions.json
 
 # Gerado por scripts/kof-runtime.mjs (bundle do Playground, uma linha) — não reformatar.
 src/patterns/html-frame/kof/kof-runtime.mjs
+kof

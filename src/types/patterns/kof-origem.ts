@@ -2,7 +2,7 @@
  * De onde o app tira os três arquivos do KofScript (versão 0.50 do contrato).
  *
  * O quadro roda na PRÓPRIA origem do app: o documento (`/kof/kof-sandbox.html`) e o interpretador
- * vêm daí, e o iframe é `sandbox="allow-scripts"` sem `allow-same-origin` — a origem do documento é
+ * vêm daí, e o iframe é `sandbox="allow-scripts allow-forms"` sem `allow-same-origin` — a origem do documento é
  * opaca, e por isso o quadro não alcança cookie, storage nem DOM. Nenhuma superfície depende de
  * origem de conteúdo.
  */

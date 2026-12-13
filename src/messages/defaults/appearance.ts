@@ -144,6 +144,8 @@ export const appearanceMessages: AppearanceMessages = {
       "O visual da sua vitrine: quem visita o perfil vê esta escolha. Social e profissional são independentes.",
     tabSocial: "Perfil social",
     tabProfessional: "Perfil profissional",
+    tabIdentity: "Identidade",
+    tabItems: "Itens",
     presetsTitle: "Temas",
     presetsHint: "Escolha um tema para a vitrine; os detalhes ficam logo abaixo.",
     advancedTitle: "Ajustes finos",

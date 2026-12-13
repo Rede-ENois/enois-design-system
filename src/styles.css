@@ -450,6 +450,66 @@
   text-shadow: 0 0 10px rgb(125 211 252 / 0.45);
 }
 
+/* Amostras do nome em "Aparência do perfil" (botão de tema, botão de fonte, prévia):
+   o mesmo desenho do StyledName, com fontes e cores da paleta do nome; só a cor da
+   tag de contribuidor vem de variáveis CSS porque muda a cada escolha do aparelho. */
+.profile-name-sample--sample {
+  font-family: var(--profile-name-sample-font);
+}
+
+[data-name-font="SYSTEM"] .profile-name-sample--sample {
+  font-family: ui-sans-serif, system-ui, sans-serif;
+}
+
+[data-name-font="SERIF"] .profile-name-sample--sample {
+  font-family: Georgia, "Times New Roman", serif;
+}
+
+[data-name-font="MONO"] .profile-name-sample--sample {
+  font-family: "Courier New", Courier, monospace;
+}
+
+[data-name-font="ROUNDED"] .profile-name-sample--sample {
+  font-family: "Trebuchet MS", ui-sans-serif, sans-serif;
+}
+
+[data-name-font="DISPLAY"] .profile-name-sample--sample {
+  font-family: Impact, Haettenschweiler, "Arial Narrow Bold", sans-serif;
+}
+
+[data-name-font="PIXEL"] .profile-name-sample--sample {
+  font-family: "Press Start 2P", "Courier New", monospace;
+}
+
+[data-name-font="GOTHIC"] .profile-name-sample--sample {
+  font-family: "UnifrakturCook", "Old English Text MT", Georgia, serif;
+}
+
+[data-name-font="CURSIVE"] .profile-name-sample--sample {
+  font-family: "Brush Script MT", "Segoe Script", "Apple Chancery", cursive;
+}
+
+[data-name-font="CONDENSED"] .profile-name-sample--sample {
+  font-family: "Arial Narrow", "Liberation Sans Narrow", "Helvetica Neue", sans-serif;
+}
+
+[data-name-font="COMIC"] .profile-name-sample--sample {
+  font-family: "Comic Sans MS", "Comic Neue", "Chalkboard SE", cursive;
+}
+
+[data-name-font="SLAB"] .profile-name-sample--sample {
+  font-family: Rockwell, "Roboto Slab", "Courier New", Georgia, serif;
+}
+
+.profile-name-swatch {
+  background-color: var(--profile-name-swatch);
+}
+
+.profile-name-tag {
+  color: var(--profile-name-tag);
+  border-color: var(--profile-name-tag);
+}
+
 @keyframes profile-name-neon {
   0%,
   100% {

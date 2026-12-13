@@ -43,7 +43,12 @@ export function MessageBubble({
       {!isMe && (
         <AppLink href={profileHref}>
           <span className="relative mb-1 inline-block">
-            <UserAvatar src={peer?.avatar} alt={peer?.name} className="h-7 w-7" />
+            <UserAvatar
+              src={peer?.avatar}
+              alt={peer?.name}
+              frame={peer?.avatarFrame}
+              className="h-7 w-7"
+            />
             {/* No avatar, só o primeiro emblema: é enfeite da foto, não a
                 linha do nome — empilhar cinco ali viraria borrão. */}
             <UserBadges

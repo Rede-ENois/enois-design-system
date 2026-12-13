@@ -15,6 +15,10 @@ export type NotificationPreferencesProps = {
   communityProjects?: boolean;
   onCommunityProjectsChange?: (value: boolean) => void;
   communityProjectsPending?: boolean;
+  /** Omit both favorite-community props for consumers without that notification (#1282). */
+  favoriteCommunityPosts?: boolean;
+  onFavoriteCommunityPostsChange?: (value: boolean) => void;
+  favoriteCommunityPostsPending?: boolean;
   /** Keys whose save is in flight: their switch shows a saving indicator and is locked. */
   pending?: Partial<Record<NotificationPreferenceKey, boolean>>;
   saveStatus?: NotificationPreferencesSaveStatus;

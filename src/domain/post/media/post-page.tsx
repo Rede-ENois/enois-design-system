@@ -19,8 +19,8 @@ import { Dialog, DialogContent, DialogTitle } from "../../../ui/dialog.js";
  * Página com KofScript tem um quadro próprio: quando o HTML (`pageHtml`) traz
  * `<script type="text/kof">`, entra o `KofHtmlFrame` — sandbox de origem opaca (sem
  * `allow-same-origin`) que roda os scripts com o interpretador oficial servido pela própria app em
- * `/kof/*`. Não depende de origem de conteúdo: o quadro é montado localmente (`srcdoc`) e o HTML do
- * autor nunca alcança a sessão de quem lê. Nos outros caminhos (iframe da origem de conteúdo ou o
+ * `/kof/*`. Não depende de origem de conteúdo: o documento do quadro é o do pacote (servido em
+ * `/kof/kof-sandbox.html`) e o HTML do autor nunca alcança a sessão de quem lê. Nos outros caminhos (iframe da origem de conteúdo ou o
  * quadro de reserva) o script do autor não roda, como antes.
  */
 export function PostPage({ pageUrl, embedHeight, frame, pageHtml = null }: PostPageProps) {
@@ -33,8 +33,10 @@ export function PostPage({ pageUrl, embedHeight, frame, pageHtml = null }: PostP
 
   const quadro = (lazy: boolean, alturaKof?: number) =>
     paginaKof !== null ? (
-      // O quadro cresce ate a altura da pagina e o excedente rola AQUI (dentro da janela do post) —
-      // por isso `overflow-auto` em vez do `overflow-hidden` do iframe de pagina comum.
+      // O quadro ocupa a janela inteira e o excedente rola NELE — por isso `overflow-auto` em vez do
+      // `overflow-hidden` do iframe de pagina comum. No post embutido a janela é a altura fixa
+      // (`embedHeight`); no diálogo ele vai sem `altura` e herda a tela cheia. Com a `altura` nos
+      // dois, o quadro parava no teto e deixava o resto da janela vazio (e o diálogo sem rolar).
       <KofHtmlFrame
         html={paginaKof}
         title={messages.frameTitle}

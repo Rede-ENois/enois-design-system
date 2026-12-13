@@ -1,11 +1,15 @@
 export { BirthdaySeal } from "./birthday-seal.js";
 export { ContributorTag } from "./contributor-tag.js";
 export { HumanitySeal } from "./humanity-seal.js";
+export { NameSwatch } from "./name-swatch.js";
+export { ProfileNamePreview } from "./profile-name-preview.js";
 export { StyledName } from "./styled-name.js";
 export { SupporterSeal } from "./supporter-seal.js";
 export type { BirthdaySealProps } from "../../types/domain/name/birthday-seal-props.js";
 export type { ContributorTagProps } from "../../types/domain/name/contributor-tag-props.js";
 export type { HumanitySealProps } from "../../types/domain/name/humanity-seal-props.js";
+export type { NameSwatchProps } from "../../types/domain/name/name-swatch-props.js";
+export type { ProfileNamePreviewProps } from "../../types/domain/name/profile-name-preview-props.js";
 export type { StyledNameProps } from "../../types/domain/name/styled-name-props.js";
 export type { SupporterSealProps } from "../../types/domain/name/supporter-seal-props.js";
 export type { AuthorContributorTag } from "../../types/domain/name/author-contributor-tag.js";

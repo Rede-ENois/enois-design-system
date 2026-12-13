@@ -28,7 +28,7 @@ const NO_INNER_HTML = {
 };
 
 export default tseslint.config(
-  { ignores: ["dist", "storybook-static"] },
+  { ignores: ["dist", "kof", "storybook-static"] },
   {
     // `eslint-disable` comments are ignored: a rule that is wrong gets fixed in this file, in a
     // reviewed PR, never silenced at the call site.

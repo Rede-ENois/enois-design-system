@@ -37,7 +37,13 @@ export const postMessages = {
     },
   },
   spoilerText: { show: "Mostrar spoiler", hide: "Esconder spoiler" },
-  imageLightbox: { title: "Imagem ampliada", close: "Fechar" },
+  imageLightbox: {
+    title: "Imagem ampliada",
+    close: "Fechar",
+    previous: "Imagem anterior",
+    next: "Próxima imagem",
+    position: (index, total) => `Imagem ${index} de ${total}`,
+  },
   mediaStage: { title: "Vídeo", mute: "Silenciar", unmute: "Ativar som", close: "Fechar" },
   liteVideo: { open: "Assistir em tela cheia" },
   embedPlayer: {

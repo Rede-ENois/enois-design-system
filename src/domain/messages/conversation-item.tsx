@@ -45,7 +45,12 @@ export function ConversationItem({
           </span>
         )}
         <AppLink href={profileHref}>
-          <UserAvatar src={peer?.avatar} alt={name} className="h-11 w-11 shrink-0" />
+          <UserAvatar
+            src={peer?.avatar}
+            alt={name}
+            frame={peer?.avatarFrame}
+            className="h-11 w-11 shrink-0"
+          />
         </AppLink>
 
         <div className="min-w-0 flex-1">

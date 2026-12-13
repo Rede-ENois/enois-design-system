@@ -24,7 +24,9 @@ export type NotificationsMessages = {
   notificationPreferences: {
     emailTitle: string;
     projectsTitle?: string;
+    communitiesTitle?: string;
     communityProjects?: { label: string; hint: string };
+    favoriteCommunityPosts?: { label: string; hint: string };
     pushTitle: string;
     pushHint: string;
     silenceTitle: string;

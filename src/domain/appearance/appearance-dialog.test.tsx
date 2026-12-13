@@ -21,9 +21,6 @@ function render(props: Partial<AppearanceDialogProps> = {}) {
   const all: AppearanceDialogProps = {
     open: true,
     onOpenChange: () => {},
-    profileName: "Marina Rocha",
-    nameStyle: { theme: null, font: null, color: null },
-    onNameStyleChange: () => {},
     mode: "light",
     onModeChange: () => {},
     settings: DEFAULT_THEME_SETTINGS,
@@ -72,11 +69,13 @@ afterEach(() => {
 });
 
 describe("AppearanceDialog", () => {
-  it("opens on the global tab with themes, mode and file actions, but no name style", () => {
+  it("opens on the global tab with themes, mode and file actions — só as cores deste aparelho", () => {
     render();
 
     expect(text()).toContain(messages.tabGlobal);
-    expect(text()).toContain(messages.tabIdentity);
+    // Identidade e Itens acompanham o perfil: moram em "Aparência do perfil" (#1356).
+    expect(text()).not.toContain(messages.tabIdentity);
+    expect(text()).not.toContain(messages.tabItems);
     expect(text()).toContain(messages.collectionsHint);
     expect(text()).toContain(messages.mode);
     expect(text()).toContain(messages.exportTheme);
@@ -108,20 +107,6 @@ describe("AppearanceDialog", () => {
     expect(onApply).toHaveBeenCalledWith("t1");
   });
 
-  it("moves name style and contributor tag to the identity tab", () => {
-    const onNameStyleChange = vi.fn();
-    render({ onNameStyleChange, onContributorTagColorChange: () => {} });
-
-    openTab(messages.tabIdentity);
-
-    expect(text()).toContain(messages.nameStyleTitle);
-    expect(text()).toContain(messages.contributorTagTitle);
-    expect(text()).not.toContain(messages.mode);
-
-    act(() => button(messages.nameStyleThemes.RETRO)!.click());
-    expect(onNameStyleChange).toHaveBeenCalledWith(expect.objectContaining({ theme: "RETRO" }));
-  });
-
   it("separates experimentar (prévia) de aplicar (grava a escolha)", () => {
     const onCollectionPreview = vi.fn();
     const onCollectionSelect = vi.fn();
@@ -146,29 +131,5 @@ describe("AppearanceDialog", () => {
 
     act(() => applyButtons[1].click());
     expect(onCollectionSelect).toHaveBeenCalled();
-  });
-
-  it("hides the contributor tag without its callback", () => {
-    render();
-    openTab(messages.tabIdentity);
-
-    expect(text()).toContain(messages.nameStyleTitle);
-    expect(text()).not.toContain(messages.contributorTagTitle);
-  });
-});
-
-describe("AppearanceDialog: owned items tab (#566)", () => {
-  it("shows the Itens tab with the app's content when itemsSlot is given", () => {
-    render({ itemsSlot: <p>Moldura Saci equipada</p> });
-
-    openTab(messages.tabItems);
-    expect(text()).toContain("Moldura Saci equipada");
-  });
-
-  it("hides the tab without itemsSlot", () => {
-    render();
-
-    const tabs = [...document.body.querySelectorAll('[role="tab"]')].map((t) => t.textContent);
-    expect(tabs).not.toContain(messages.tabItems);
   });
 });

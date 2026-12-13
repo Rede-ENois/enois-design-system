@@ -1,12 +1,4 @@
 {
-  "src/domain/appearance/appearance-dialog.tsx": {
-    "local/style-only-css-vars": {
-      "count": 9
-    },
-    "no-restricted-syntax": {
-      "count": 2
-    }
-  },
   "src/domain/appearance/collection-grid.tsx": {
     "local/no-jsx-literal-text": {
       "count": 1

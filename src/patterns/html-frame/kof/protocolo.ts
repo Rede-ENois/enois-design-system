@@ -1,7 +1,7 @@
 /**
  * O contrato entre o app (pai, `KofHtmlFrame`) e o quadro do KofScript (`sandbox/kof-sandbox.html`,
- * servido pela própria app e montado por `srcdoc` — a mesma origem do app, mas sandbox sem
- * `allow-same-origin`, ou seja, ORIGEM OPACA depois do sandbox).
+ * servido pela própria app e aberto com `src` — sandbox sem `allow-same-origin`, ou seja, ORIGEM
+ * OPACA depois do sandbox).
  *
  * O canal e `postMessage` so: o pai nao le o documento e o documento nao le o pai — tudo passa por
  * mensagens, cada uma com `protocolo` + `tipo` + `token` conferidos. Um `tipo` que nao esta aqui nao

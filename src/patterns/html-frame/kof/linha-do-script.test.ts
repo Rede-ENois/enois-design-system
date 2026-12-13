@@ -33,31 +33,37 @@ const { linhaDoHtmlDoErro } = new Function(
   `${pegar("linhaDoHtmlDoErro")}\nreturn { linhaDoHtmlDoErro };`,
 )() as { linhaDoHtmlDoErro: (texto: string, linha: number) => string };
 
-/** O modulo do quadro num `window` de jsdom com o `parent` de mentira (como no navegador). */
+/**
+ * O modulo do quadro num `window` de jsdom com o `parent` de mentira. O controlador de verdade e um
+ * script classico que roda no parse; nele o modulo entrega a API — a ponte de mentira so anota o que
+ * chegou.
+ */
 function quadro() {
-  const [ponte, modulo] = scriptDoDocumento(fonte);
-  const dom = new JSDOM("<!doctype html><html><body></body></html>", {
-    runScripts: "outside-only",
-  });
+  const dom = new JSDOM(
+    '<!doctype html><html><body><div id="pagina"></div><div id="saida"></div></body></html>',
+    { runScripts: "outside-only" },
+  );
   const janela = dom.window;
   const posts: Array<Record<string, unknown>> = [];
   Object.defineProperty(janela, "parent", {
     value: { postMessage: (m: Record<string, unknown>) => posts.push(m) },
   });
-  // O jsdom não tem `crypto.subtle`, e o quadro confere o SHA-256 do interpretador.
+  // O jsdom não tem `crypto.subtle`, e a ponte fala `crypto.randomUUID`.
   Object.defineProperty(janela, "crypto", { value: webcrypto, configurable: true });
+  const [ponte, modulo] = scriptDoDocumento(fonte);
   janela.eval(ponte);
+  // O que o módulo entrega ao controlador: ele recebe a API e sabe que o módulo sumiu.
+  const controlador: string[] = [];
+  const ponteDoQuadro = (
+    janela as unknown as {
+      __enoisKofPonte: { moduloChegou: (api: object) => void; moduloSumiu: () => void };
+    }
+  ).__enoisKofPonte;
+  ponteDoQuadro.moduloChegou = (api: object) =>
+    controlador.push(`chegou:${Object.keys(api).join("|")}`);
+  ponteDoQuadro.moduloSumiu = () => controlador.push("sumiu");
   janela.eval(modulo);
-  const iniciar = (html: string) => {
-    const evento = new janela.Event("message");
-    Object.assign(evento, {
-      data: { protocolo: 1, tipo: "KOF_INICIAR", token: "kof-teste", html, tetoDePassos: 4000 },
-    });
-    Object.defineProperty(evento, "source", { value: janela.parent });
-    Object.defineProperty(evento, "origin", { value: "null" });
-    janela.dispatchEvent(evento);
-  };
-  return { posts, iniciar, tipos: () => posts.map((p) => p.tipo) };
+  return { janela, controlador, tipos: () => posts.map((p) => p.tipo) };
 }
 
 describe("a linha do script Kof no quadro", () => {
@@ -96,8 +102,14 @@ describe("a linha do script Kof no quadro", () => {
     expect(linhaDoHtmlDoErro(falha.error ?? "", 4)).toContain("(linha 11)");
   });
 
-  it("o módulo do quadro roda em pé e aceita a conversa do pai", () => {
-    const { tipos } = quadro();
+  it("o módulo do quadro roda em pé e entrega a API ao controlador", () => {
+    const { tipos, controlador } = quadro();
+    // A ponte anunciou no parse e o módulo repetiu; depois da entrega, quem fala com o pai é o
+    // controlador — aqui, só a entrega da API (o desenho da página é o teste do Chrome).
     expect(tipos()).toContain("KOF_QUADRO_PRONTO");
+    expect(controlador).toEqual([
+      "chegou:carregarRuntime|receberRuntime|falharRuntime|iniciar|pronto|mensagem",
+      "sumiu",
+    ]);
   });
 });

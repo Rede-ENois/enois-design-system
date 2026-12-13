@@ -464,6 +464,10 @@ export function ConversationThread({
                   ref={messageInputRef}
                   rows={1}
                   placeholder={messages.inputPlaceholder}
+                  // Sem sublinhado de corretagem nas palavras marcadas (lateral do É Nóis #1225).
+                  spellCheck={false}
+                  autoCorrect="off"
+                  autoCapitalize="sentences"
                   className="max-h-20 min-h-[40px] w-full resize-none rounded-2xl bg-muted px-4 py-2.5 text-base md:text-sm outline-none"
                 />
 

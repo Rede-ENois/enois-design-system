@@ -34,6 +34,7 @@ export function MediaGrid({
   mediaSpoiler = false,
   lite = false,
   registerVideoRef,
+  gallery,
 }: MediaGridProps) {
   const messages = useMessages().mediaGrid;
   const { resolveMediaUrl, resolveMediaOriginalUrl } = useAdapters();
@@ -66,6 +67,7 @@ export function MediaGrid({
               mediaSpoiler={mediaSpoiler}
               lite={lite}
               registerVideoRef={registerVideoRef}
+              gallery={gallery}
             />
           ),
         )}
@@ -91,6 +93,16 @@ export function MediaGrid({
     );
   }
 
+  // A ampliação caminha pela publicação inteira quando quem chama sabe quais são as imagens
+  // (a grade pode mostrar só um pedaço: compacta, com vídeo ou áudio junto) — #1355.
+  const lightboxGallery =
+    gallery && gallery.length > 0
+      ? gallery
+      : items
+          .filter((m) => m.mimeType.startsWith("image/") && m.cdnUrl)
+          .map((m) => ({ id: m.id, src: resolveMediaUrl(m.cdnUrl) ?? "" }))
+          .filter((item) => item.src);
+
   return (
     <>
       <SpoilerMedia active={mediaSpoiler} label={messages.spoilerReveal}>
@@ -101,7 +113,7 @@ export function MediaGrid({
             }`}
           >
             {items.map((m) => (
-              <ImageLightbox key={m.id} src={resolveMediaUrl(m.cdnUrl)}>
+              <ImageLightbox key={m.id} src={resolveMediaUrl(m.cdnUrl)} gallery={lightboxGallery}>
                 <button
                   type="button"
                   aria-label={messages.openImage}

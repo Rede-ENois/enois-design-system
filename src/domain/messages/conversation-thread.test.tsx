@@ -107,6 +107,14 @@ describe("ConversationThread", () => {
     expect(container.querySelector("textarea")!.value).toBe("");
   });
 
+  it("o campo de mensagem não pinta as marcas do corretor (É Nóis #1225)", () => {
+    renderThread(() => Promise.resolve());
+    const textarea = container.querySelector("textarea")!;
+
+    expect(textarea.getAttribute("spellcheck")).toBe("false");
+    expect(textarea.getAttribute("autocorrect")).toBe("off");
+  });
+
   it("mostra o erro da subida no compositor", async () => {
     renderThread(() => Promise.reject(new Error("Arquivo grande demais")));
 
