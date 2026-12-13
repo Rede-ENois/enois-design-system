@@ -23,6 +23,7 @@ import { editorMessages } from "./defaults/editor.js";
 import { emotesMessages } from "./defaults/emotes.js";
 import { enquetesMessages } from "./defaults/enquetes.js";
 import { eventsMessages } from "./defaults/events.js";
+import { forgotPasswordMessages } from "./defaults/forgot-password.js";
 import { gamesMessages } from "./defaults/games.js";
 import { groupAdminMessages } from "./defaults/group-admin.js";
 import { jobsMessages } from "./defaults/jobs.js";
@@ -130,4 +131,5 @@ export const defaultMessages: Messages = {
   ...profilePortfolioLinkMessages,
   ...portfolioExploreMessages,
   ...portfolioMessages,
+  ...forgotPasswordMessages,
 };

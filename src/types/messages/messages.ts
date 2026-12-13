@@ -21,6 +21,7 @@ import type { EditorMessages } from "./editor-messages.js";
 import type { EmotesMessages } from "./emotes-messages.js";
 import type { EnquetesMessages } from "./enquetes-messages.js";
 import type { EventsMessages } from "./events-messages.js";
+import type { ForgotPasswordMessages } from "./forgot-password-messages.js";
 import type { GamesMessages } from "./games-messages.js";
 import type { GroupAdminMessages } from "./group-admin-messages.js";
 import type { JobsMessages } from "./jobs-messages.js";
@@ -76,6 +77,7 @@ export type Messages = SanctionsMessages &
   PatternsMessages &
   ShellMessages &
   AuthMessages &
+  ForgotPasswordMessages &
   LegalMessages &
   AccountMessages &
   NotificationsMessages &

@@ -89,11 +89,12 @@ describe("E2eSetupBanner: recuperar a senha das mensagens", () => {
   }
 
   it("presents the step as recovering the messages and says resetting the login password does not open old ones", () => {
-    openPassword(async () => true);
+    openPasswordForm();
 
     expect(container.textContent).toContain("Digite a senha do seu login");
+    // O aviso de que redefinir não abre as antigas chegou pelo `passwordResetNote` do app.
     expect(container.textContent).toContain(
-      "Redefinir a senha do login não abre as mensagens antigas",
+      "As conversas deste aparelho só abrem com a senha antiga.",
     );
   });
 
@@ -115,5 +116,83 @@ describe("E2eSetupBanner: recuperar a senha das mensagens", () => {
 
     expect(container.textContent).toContain("Senha incorreta. Confira e tente de novo.");
     expect(container.querySelector("input")).not.toBeNull();
+  });
+});
+
+function openPasswordForm(
+  extra: {
+    onRequestPasswordReset?: (email: string) => Promise<boolean>;
+    hasPassword?: boolean;
+  } = {},
+) {
+  act(() =>
+    root.render(
+      <E2eSetupBanner
+        hasPassword={extra.hasPassword ?? true}
+        onSetupWithPassword={async () => true}
+        onDefinePassword={async () => true}
+        passwordResetNote="As conversas deste aparelho só abrem com a senha antiga."
+        onRequestPasswordReset={extra.onRequestPasswordReset}
+      />,
+    ),
+  );
+  act(() => container.querySelector("button")!.click());
+}
+
+function resetLink(): HTMLButtonElement | null {
+  return (
+    [...container.querySelectorAll("button")].find(
+      (button) => button.textContent?.trim() === "Esqueci minha senha",
+    ) ?? null
+  );
+}
+
+function emailInput(): HTMLInputElement | null {
+  return document.querySelector<HTMLInputElement>('[role="dialog"] input[name="email"]');
+}
+
+describe("E2eSetupBanner: esqueci minha senha", () => {
+  it("without the reset callback the password form offers no way out", () => {
+    openPasswordForm();
+
+    expect(container.querySelector("form")).not.toBeNull();
+    expect(resetLink()).toBeNull();
+  });
+
+  it("asks the app for the reset link with the typed e-mail", async () => {
+    const onRequestPasswordReset = vi.fn(async () => true);
+    openPasswordForm({ onRequestPasswordReset });
+
+    expect(container.textContent).toContain(
+      "As conversas deste aparelho só abrem com a senha antiga.",
+    );
+    expect(resetLink()).not.toBeNull();
+    act(() => resetLink()!.click());
+    type(emailInput()!, "alguem@exemplo.com");
+    await act(async () => {
+      document
+        .querySelector('[role="dialog"] form')!
+        .dispatchEvent(new Event("submit", { bubbles: true }));
+    });
+
+    expect(onRequestPasswordReset).toHaveBeenCalledWith("alguem@exemplo.com");
+    expect(document.body.textContent).toContain("Se houver uma conta com esse e-mail");
+  });
+
+  it("keeps the reset form open with an error when the app fails", async () => {
+    const onRequestPasswordReset = vi.fn(async () => false);
+    openPasswordForm({ onRequestPasswordReset });
+
+    act(() => resetLink()!.click());
+    type(emailInput()!, "alguem@exemplo.com");
+    await act(async () => {
+      document
+        .querySelector('[role="dialog"] form')!
+        .dispatchEvent(new Event("submit", { bubbles: true }));
+    });
+
+    expect(onRequestPasswordReset).toHaveBeenCalledTimes(1);
+    expect(document.body.textContent).not.toContain("Se houver uma conta com esse e-mail");
+    expect(document.body.textContent).toContain("Não foi possível enviar o link. Tente de novo.");
   });
 });
