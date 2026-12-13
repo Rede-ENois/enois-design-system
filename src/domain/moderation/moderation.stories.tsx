@@ -45,14 +45,87 @@ export const Queues: StoryObj = {
         disputes={[
           {
             id: "d1",
-            amountLabel: "1.500",
-            reason: "GOLPE",
+            amountLabel: "20 faíscas",
+            reason: "golpe",
             createdAtLabel: "18/10/2026, 10:30",
-            entryRef: "ref-1234567890abcdef",
+            entryRef: "p2p_1234567890abcdef",
+            description: "Paguei por um jogo e nunca recebi nada de volta.",
+            stateLabel: "Aberta",
+            investigation: {
+              sender: {
+                id: "u1",
+                username: "vitima",
+                name: "Vitima",
+                restricted: false,
+                hasWallet: true,
+                balanceLabel: "98.000 fagulhas",
+                balanceLedgerLabel: "98.000 fagulhas",
+                activeSanctions: 0,
+                contestationsOpened: 1,
+                contestationsReceived: 0,
+                contestationsUpheld: 0,
+                contestationsRejected: 0,
+                contestationsPending: 1,
+              },
+              receiver: {
+                id: "u2",
+                username: "golpista",
+                name: "Golpista",
+                restricted: false,
+                hasWallet: true,
+                balanceLabel: "108.000 fagulhas",
+                balanceLedgerLabel: "108.000 fagulhas",
+                activeSanctions: 0,
+                contestationsOpened: 0,
+                contestationsReceived: 1,
+                contestationsUpheld: 0,
+                contestationsRejected: 0,
+                contestationsPending: 1,
+              },
+              transfer: {
+                refId: "p2p_1234567890abcdef",
+                senderAmountLabel: "20 faíscas",
+                receiverAmountLabel: "20 faíscas",
+                message: "compro o jogo",
+                feeLabel: null,
+                feeExempt: true,
+                feeReturned: false,
+                alreadyReversed: false,
+                originalAtLabel: "18/10/2026, 10:27",
+              },
+              report: {
+                id: "rep_1",
+                reason: "SCAM",
+                status: "PENDING",
+                createdAtLabel: "18/10/2026, 10:30",
+              },
+              senderDisputes: [],
+              receiverDisputes: [],
+              reversal: {
+                possible: true,
+                amountLabel: "20 faíscas",
+                frozen: false,
+                receiverBalanceLabel: "108.000 fagulhas",
+                feeToReturnLabel: null,
+              },
+              inconsistencies: [],
+            },
+          },
+          {
+            id: "d2",
+            amountLabel: "5 faíscas",
+            reason: "golpe",
+            createdAtLabel: "17/10/2026, 09:00",
+            entryRef: "p2p_fedcba0987654321",
+            stateLabel: "Em investigação",
+            investigatingByLabel: "admin",
+            investigation: null,
           },
         ]}
         onUphold={noop}
         onReject={noop}
+        onInvestigate={noop}
+        onOpen={noop}
       />
 
       <ContributorsSection loading={false} error={false} empty={false} onRefresh={noop}>
