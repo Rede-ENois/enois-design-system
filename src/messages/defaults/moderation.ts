@@ -103,11 +103,65 @@ export const moderationMessages: ModerationMessages = {
   disputesSection: {
     title: "Contestações de transferência",
     empty: "Nenhuma contestação esperando decisão.",
-    transfer: (amount: string, reason: string) =>
-      `Transferência de ${amount} faíscas · motivo: ${reason}`,
+    // `amount` já vem formatado ("20 faíscas"): não repetir a unidade aqui.
+    transfer: (amount: string, reason: string) => `Transferência de ${amount} · motivo: ${reason}`,
     reference: (date: string, ref: string) => `${date} · ref ${ref}…`,
     uphold: "Procede (reverter)",
     reject: "Não procede (punir contestador)",
+    state: (state) =>
+      state === "OPEN"
+        ? "Aberta"
+        : state === "INVESTIGATING"
+          ? "Em investigação"
+          : state === "UPHELD"
+            ? "Deferida"
+            : "Rejeitada",
+    investigatingBy: (who) => `Em investigação por ${who}`,
+    description: (text) => `Relato de quem contestou: ${text}`,
+    open: "Ver investigação",
+    close: "Fechar investigação",
+    loadingDetail: "Lendo a contestação…",
+    sender: "Quem mandou",
+    receiver: "Quem recebeu",
+    restricted: "Conta restrita agora",
+    noWallet: "Sem carteira",
+    balance: (snapshot, ledger) => `Saldo ${snapshot} · ledger ${ledger}`,
+    history: (opened, received, upheld, rejected, pending) =>
+      `Contestações: abriu ${opened}, recebeu ${received} · deferidas ${upheld}, rejeitadas ${rejected}, pendentes ${pending}`,
+    transferTitle: "A transferência no ledger",
+    transferAmounts: (sent, received) => `Saiu ${sent} · entrou ${received}`,
+    transferMessage: (text) => `Recado: ${text}`,
+    transferFee: (fee) => `Taxa ${fee}`,
+    transferFeeExempt: "Taxa isenta",
+    transferFeeReturned: "Taxa já devolvida",
+    transferReversed: "Reversão já lançada no ledger",
+    reportTitle: "Denúncia ligada",
+    reportLine: (reason, status, date) => `${reason} · ${status} · ${date}`,
+    reportMissing: "A denúncia ligada à contestação não foi encontrada.",
+    reversalTitle: "Se proceder",
+    reversalPossible: (amount) =>
+      `A conta que recebeu devolve ${amount} e quem mandou recebe de volta.`,
+    reversalImpossible: (balance, amount) =>
+      `Não dá para devolver agora: a conta que recebeu tem ${balance} e o valor é ${amount}.`,
+    reversalFrozen: "A reversão já foi feita: não há o que reverter.",
+    reversalFee: (fee) => `A taxa ${fee} volta junto.`,
+    inconsistenciesTitle: "Divergências nos registros",
+    inconsistenciesNote:
+      "São fatos cruzados entre registros, não um veredito: ausência de divergência não prova nada e a decisão é sua.",
+    noteLabel: "Nota da decisão (obrigatória)",
+    notePlaceholder: "O que pesou para decidir? Essa nota fica no histórico da contestação.",
+    noteTooShort: (min) => `Escreve pelo menos ${min} caracteres: a nota explica a decisão.`,
+    investigate: "Deixar em investigação",
+    investigateHint:
+      "Não decide nem move saldo: a contestação continua na fila e fica registrado que você está olhando.",
+    upholdConfirmTitle: "Deferir a contestação?",
+    upholdConfirmBody: (amount, receiver) =>
+      `A transferência de ${amount} volta de @${receiver} para quem contestou, e a denúncia ligada restringe @${receiver}.`,
+    rejectConfirmTitle: "Rejeitar a contestação?",
+    rejectConfirmBody: (sender) =>
+      `A conta de @${sender} (quem contestou) é restringida por contestação de má-fé. O dinheiro não volta.`,
+    confirm: "Confirmar",
+    cancel: "Cancelar",
   },
   gamesReviewSection: {
     title: "Jogos esperando revisão",

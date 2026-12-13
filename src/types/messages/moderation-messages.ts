@@ -115,6 +115,54 @@ export type ModerationMessages = {
     reference: (date: string, ref: string) => string;
     uphold: string;
     reject: string;
+    /** "Aberta" / "Em investigação" / "Deferida" / "Rejeitada". */
+    state: (state: "OPEN" | "INVESTIGATING" | "UPHELD" | "REJECTED") => string;
+    investigatingBy: (who: string) => string;
+    /** The victim's own words, shown as written. */
+    description: (text: string) => string;
+    open: string;
+    close: string;
+    loadingDetail: string;
+    sender: string;
+    receiver: string;
+    restricted: string;
+    noWallet: string;
+    balance: (snapshot: string, ledger: string) => string;
+    history: (
+      opened: number,
+      received: number,
+      upheld: number,
+      rejected: number,
+      pending: number,
+    ) => string;
+    transferTitle: string;
+    transferAmounts: (sent: string, received: string) => string;
+    transferMessage: (text: string) => string;
+    transferFee: (fee: string) => string;
+    transferFeeExempt: string;
+    transferFeeReturned: string;
+    transferReversed: string;
+    reportTitle: string;
+    reportLine: (reason: string, status: string, date: string) => string;
+    reportMissing: string;
+    reversalTitle: string;
+    reversalPossible: (amount: string) => string;
+    reversalImpossible: (balance: string, amount: string) => string;
+    reversalFrozen: string;
+    reversalFee: (fee: string) => string;
+    inconsistenciesTitle: string;
+    inconsistenciesNote: string;
+    noteLabel: string;
+    notePlaceholder: string;
+    noteTooShort: (min: number) => string;
+    investigate: string;
+    investigateHint: string;
+    upholdConfirmTitle: string;
+    upholdConfirmBody: (amount: string, receiver: string) => string;
+    rejectConfirmTitle: string;
+    rejectConfirmBody: (sender: string) => string;
+    confirm: string;
+    cancel: string;
   };
   emailLogSection: {
     title: string;

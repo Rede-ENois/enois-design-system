@@ -49,6 +49,13 @@ export type { ContributorApplicationData } from "../../types/domain/moderation/c
 export type { ContributorCardProps } from "../../types/domain/moderation/contributor-card-props.js";
 export type { ContributorsSectionProps } from "../../types/domain/moderation/contributors-section-props.js";
 export type { DisputeData } from "../../types/domain/moderation/dispute-data.js";
+export type { DisputeDecision } from "../../types/domain/moderation/dispute-decision.js";
+export type { DisputeInvestigation } from "../../types/domain/moderation/dispute-investigation.js";
+export type { DisputeParty } from "../../types/domain/moderation/dispute-party.js";
+export type { DisputeTransfer } from "../../types/domain/moderation/dispute-transfer.js";
+export type { DisputeReportInfo } from "../../types/domain/moderation/dispute-report-info.js";
+export type { DisputeSummary } from "../../types/domain/moderation/dispute-summary.js";
+export type { DisputeReversal } from "../../types/domain/moderation/dispute-reversal.js";
 export type { DisputesSectionProps } from "../../types/domain/moderation/disputes-section-props.js";
 export type { EmailLogData } from "../../types/domain/moderation/email-log-data.js";
 export type { EmailLogSectionProps } from "../../types/domain/moderation/email-log-section-props.js";
