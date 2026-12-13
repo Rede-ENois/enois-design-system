@@ -166,6 +166,37 @@ describe("ConversationThread", () => {
     expect(container.textContent).toContain("Respondendo a Bia");
   });
 
+  it("leva o foco ao campo de mensagem ao iniciar uma resposta", () => {
+    const onSend = () => Promise.resolve();
+    renderThread(onSend);
+    const replyButton = document.createElement("button");
+    document.body.append(replyButton);
+    replyButton.focus();
+    expect(document.activeElement).toBe(replyButton);
+
+    renderThread(onSend, {
+      replyingTo: { id: "message_1", from: "Bia", text: "pergunta" },
+    });
+
+    expect(document.activeElement).toBe(container.querySelector("textarea"));
+    replyButton.remove();
+  });
+
+  it("cancelar a resposta ou não ter resposta aberta não quebra o compositor", () => {
+    const onSend = () => Promise.resolve();
+    renderThread(onSend);
+    expect(container.querySelector("textarea")).not.toBeNull();
+
+    renderThread(onSend, {
+      replyingTo: { id: "message_1", from: "Bia", text: "pergunta" },
+    });
+    expect(container.textContent).toContain("Respondendo a Bia");
+
+    renderThread(onSend, { replyingTo: null });
+    expect(container.textContent).not.toContain("Respondendo a Bia");
+    expect(container.querySelector("textarea")).not.toBeNull();
+  });
+
   it("o gate E2E esconde o histórico e o compositor e mostra o banner com o aviso", () => {
     renderThread(() => Promise.resolve(), { e2eRequired: true, banner: <p>banner</p> });
 
