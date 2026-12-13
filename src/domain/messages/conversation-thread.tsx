@@ -188,6 +188,12 @@ export function ConversationThread({
     el.style.height = `${Math.min(el.scrollHeight, 128)}px`;
   }, [text]);
 
+  const replyingToId = replyingTo?.id;
+  useEffect(() => {
+    if (!replyingToId) return;
+    messageInputRef.current?.focus({ preventScroll: true });
+  }, [replyingToId]);
+
   /** Emoji do seletor: entra na posição do cursor (o campo é o mesmo, então vale para o chat). */
   const insertEmoji = (emoji: string) => {
     const el = messageInputRef.current;
