@@ -95,3 +95,25 @@ describe("EditProfileDialog badge upload", () => {
     expect(document.body.textContent).toContain("Não foi possível enviar a imagem");
   });
 });
+
+describe("EditProfileDialog rolagem no celular (#1453)", () => {
+  // A barra do diálogo rolava o conteúdo inteiro, cabeçalho junto, e no celular aparecia uma
+  // segunda barra dentro do diálogo. Agora o diálogo fica preso (sem rolagem própria) e só o
+  // corpo rola; o cabeçalho continua parado.
+  it("prende o diálogo e deixa a rolagem só no corpo do formulário", async () => {
+    await render(async () => "x");
+
+    const dialog = document.body.querySelector<HTMLElement>('[role="dialog"]')!;
+    expect(dialog.className).toContain("overflow-hidden");
+    expect(dialog.className).not.toContain("overflow-y-auto");
+
+    const header = dialog.querySelector<HTMLElement>("h2")!.closest("div")!.parentElement!;
+    expect(header.className).toContain("sticky");
+
+    const body = Array.from(dialog.querySelectorAll<HTMLElement>("div")).find((element) =>
+      element.className.includes("overflow-y-auto"),
+    );
+    expect(body, "o corpo do formulário deveria ser o que rola").toBeTruthy();
+    expect(header.contains(body!)).toBe(false);
+  });
+});
