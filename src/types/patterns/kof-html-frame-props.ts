@@ -1,5 +1,6 @@
 import type { OrigemKof } from "./kof-origem.js";
 import type { ResultadoKof } from "./kof-resultado.js";
+import type { ThemeName } from "./theme-name.js";
 
 /**
  * Props do `KofHtmlFrame`: o HTML de qualquer superfície do É Nóis (post, página, bio, capa, blog...)
@@ -30,6 +31,12 @@ export interface KofHtmlFrameProps {
    * para a altura do documento, até o teto.
    */
   altura?: number;
+  /**
+   * Tema do app: vai para o `color-scheme` do quadro, para o `light-dark()` e o `prefers-color-scheme`
+   * do CSS do autor seguirem o app em vez do sistema operacional. Sem isto, o `color-scheme` do
+   * documento resolve pelo sistema — tema escuro no app com sistema claro dava página clara.
+   */
+  theme?: ThemeName;
   /** Teto de passos por script (o padrão do produto). */
   tetoDePassos?: number;
   /** Busca o texto de um arquivo do app. Trocável nos testes; por padrão, HTTP sem credencial. */

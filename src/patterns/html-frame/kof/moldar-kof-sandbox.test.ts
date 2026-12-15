@@ -96,6 +96,19 @@ describe("o quadro ocupa a caixa", () => {
     expect(css).toMatch(/color-scheme:\s*light dark;/);
   });
 
+  it("o tema do app sobrescreve o esquema do sistema: o quadro escuta KOF_TEMA", () => {
+    const fonte = ler("sandbox/kof-sandbox.html");
+    // Sem `KOF_TEMA`, o `color-scheme: light dark` resolve pelo sistema operacional — tema escuro
+    // no app com sistema claro dava página clara no tema escuro do app.
+    expect(fonte).toContain('dados.tipo === "KOF_TEMA"');
+    expect(fonte).toMatch(/document\.documentElement\.style\.colorScheme = tema;/);
+    expect(fonte).toMatch(/dados\.token === api\.estado\.token/);
+  });
+
+  it("sem tema do pai, o esquema do documento declarado é o do sistema (o padrão de antes)", () => {
+    expect(cssBase(fonte())).toMatch(/color-scheme:\s*light dark;/);
+  });
+
   it("a altura é a do conteúdo com a margem do fim, não a do documento (que mede a janela)", () => {
     const win = quadroComPagina("<p>texto</p>");
     medirComoNavegador(win, { pagina: 100, saida: 100 });

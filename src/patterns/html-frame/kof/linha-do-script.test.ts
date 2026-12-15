@@ -108,7 +108,7 @@ describe("a linha do script Kof no quadro", () => {
     // controlador — aqui, só a entrega da API (o desenho da página é o teste do Chrome).
     expect(tipos()).toContain("KOF_QUADRO_PRONTO");
     expect(controlador).toEqual([
-      "chegou:carregarRuntime|receberRuntime|falharRuntime|iniciar|pronto|mensagem",
+      "chegou:carregarRuntime|receberRuntime|falharRuntime|iniciar|pronto|mensagem|receberTema",
       "sumiu",
     ]);
   });

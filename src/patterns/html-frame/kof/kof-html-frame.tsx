@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { cn } from "../../../lib/utils.js";
 import type { KofHtmlFrameProps } from "../../../types/patterns/kof-html-frame-props.js";
 import type { MensagemIniciar } from "../../../types/patterns/kof-mensagem-iniciar.js";
+import type { MensagemTema } from "../../../types/patterns/kof-mensagem-tema.js";
 
 import { extrairScriptsKof } from "./leitura.js";
 import {
@@ -61,6 +62,7 @@ export function KofHtmlFrame({
   tetoDePassos = LIMITES_KOF.passosPorScript,
   buscar = buscarSemCredencial,
   aoResultado,
+  theme = "light",
 }: KofHtmlFrameProps) {
   const quadro = useRef<HTMLIFrameElement>(null);
   const [alturaDaPagina, setAlturaDaPagina] = useState<number | null>(null);
@@ -74,6 +76,11 @@ export function KofHtmlFrame({
   // objeto-props novo a cada render não reinicia a conversa.
   const propsRef = useRef({ html, origem, buscar });
   propsRef.current = { html, origem, buscar };
+  // O tema não reinicia a conversa: o efeito lê daqui, e o outro efeito o reenvia quando muda.
+  const temaRef = useRef(theme);
+  temaRef.current = theme;
+  // Abrir a conversa é a hora de mandar o tema: o documento é novo e começa no esquema do sistema.
+  const enviarTema = useRef<(() => void) | null>(null);
 
   const scripts = extrairScriptsKof(html);
   // Não depende de origem de conteúdo: o documento é o do pacote e o interpretador vem da própria
@@ -121,6 +128,16 @@ export function KofHtmlFrame({
       // não tem com o que abrir a conversa.
       token = `kof-${crypto.randomUUID()}`;
       const daConversa = token;
+      // O tema entra por último: por ser um efeito, o de abertura da conversa pode rodar antes de
+      // o mais recente chegar neste render.
+      const mandarTema = (): MensagemTema => ({
+        protocolo: PROTOCOLO_KOF,
+        tipo: "KOF_TEMA",
+        token: daConversa,
+        tema: temaRef.current,
+      });
+      postar(mandarTema());
+      enviarTema.current = () => postar(mandarTema());
       // Os dois envios saem juntos: o quadro aceita `KOF_RUNTIME` e `KOF_INICIAR` em qualquer ordem
       // (guarda o interpretador até o início chegar). Abrir a conversa não pode esperar rede — o
       // token existe a partir daqui, e nada do quadro é processado antes dele.
@@ -207,12 +224,19 @@ export function KofHtmlFrame({
     elemento.addEventListener("load", carregou);
     return () => {
       vivo = false;
+      enviarTema.current = null;
       pedirPonte.current = null;
       pediLoad.current = null;
       window.removeEventListener("message", tratar);
       elemento.removeEventListener("load", carregou);
     };
   }, [pronto, chaveOrigem, chaveHtml, tetoDePassos]);
+
+  // Tema trocado no app: o quadro já tem documento e tabela de esquema própria, então a mudança vai
+  // por mensagem (e antes da conversa abrir o efeito acima manda o tema atual no primeiro envio).
+  useEffect(() => {
+    enviarTema.current?.();
+  }, [theme]);
 
   if (!pronto) return null;
 
