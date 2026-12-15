@@ -1156,8 +1156,19 @@
       }
 
       /**
-       * Uma mensagem do pai (menos `KOF_RUNTIME`/`KOF_INICIAR`/`KOF_PONTE`, que o controlador trata),
-       * entregue por ele na ordem em que chegou. Hoje o protocolo nao tem outra: nada a fazer.
+       * O tema do app (`KOF_TEMA`): vai para o `color-scheme` do documento, que o `light-dark()` e o
+       * `prefers-color-scheme` do CSS do autor leem. Sem isto o documento resolvia pelo sistema
+       * operacional — tema escuro no app com sistema claro dava pagina clara e texto escuro.
+       */
+      function receberTema(tema) {
+        if (tema === "light" || tema === "dark")
+          document.documentElement.style.colorScheme = tema;
+      }
+
+      /**
+       * Uma mensagem do pai (menos `KOF_RUNTIME`/`KOF_INICIAR`/`KOF_PONTE`/`KOF_TEMA`, que o
+       * controlador trata), entregue por ele na ordem em que chegou. Hoje o protocolo nao tem outra:
+       * nada a fazer.
        */
       function mensagem() {}
 
@@ -1179,6 +1190,7 @@
         iniciar,
         pronto,
         mensagem,
+        receberTema,
       });
       window.__enoisKofPonte.moduloSumiu();
     </script>
@@ -1257,6 +1269,18 @@
             // A ponte de cima responde enquanto a conversa nao abriu; depois disso ela nao responde.
             const ponte = window.__enoisKofPonte;
             if (ponte.estado.token === null && ponte.limpo()) ponte.anunciar();
+            return;
+          } else if (
+            dados.tipo === "KOF_TEMA" &&
+            (dados.tema === "light" || dados.tema === "dark") &&
+            typeof dados.token === "string"
+          ) {
+            // Aplicado ja no recebimento (nao espera o modulo): a pagina pode estar desenhada antes
+            // de ele chegar, e um tema que so vale depois disso pisca no sistema.
+            const api = window.__enoisKofPonte;
+            if (api && typeof api.receberTema === "function" && dados.token === api.estado.token) {
+              api.receberTema(dados.tema);
+            }
             return;
           } else if (!comecou) {
             fila.push(event);
