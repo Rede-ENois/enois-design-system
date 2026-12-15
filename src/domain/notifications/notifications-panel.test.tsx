@@ -70,7 +70,9 @@ describe("NotificationsPanel (page)", () => {
   });
 
   it("offers more pages only when there are more", () => {
-    expect(panel([base], { hasMore: true, onLoadMore: () => {} })).toContain("Carregar mais");
+    expect(
+      panel([base], { hasMoreByTab: { novas: true, historico: true }, onLoadMore: () => {} }),
+    ).toContain("Carregar mais");
     expect(panel([base])).not.toContain("Carregar mais");
   });
 
@@ -78,7 +80,10 @@ describe("NotificationsPanel (page)", () => {
     // O servidor devolve `nextCursor` mesmo quando a lista filtrada veio vazia (a primeira
     // pagina so tinha lidas). Sem esta guarda o rodape dizia "Nenhuma notificacao nova" e
     // "Carregar mais" ao mesmo tempo.
-    const markup = panel([], { hasMore: true, onLoadMore: () => {} });
+    const markup = panel([], {
+      hasMoreByTab: { novas: true, historico: true },
+      onLoadMore: () => {},
+    });
 
     expect(markup).toContain("Nenhuma notifica");
     expect(markup).not.toContain("Carregar mais");

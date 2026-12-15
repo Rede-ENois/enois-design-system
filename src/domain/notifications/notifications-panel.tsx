@@ -48,7 +48,6 @@ export function NotificationsPanel({
   preferencesHref,
   onNavigate = () => {},
   allHref,
-  hasMore = false,
   hasMoreByTab,
   loadingMore = false,
   onLoadMore,
@@ -57,7 +56,7 @@ export function NotificationsPanel({
   const [tab, setTab] = useState<NotificationTab>("novas");
   const page = variant === "page";
   const noticesTab = tab === "solicitacoes" ? null : tab;
-  const tabHasMore = noticesTab !== null && (hasMoreByTab ? hasMoreByTab[noticesTab] : hasMore);
+  const tabHasMore = noticesTab !== null && hasMoreByTab?.[noticesTab];
 
   const unreadCount = notifications.filter((notification) => !notification.read).length;
   const shown = notifications.filter((notification) =>
