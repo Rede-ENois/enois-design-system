@@ -1,4 +1,6 @@
-import { Star } from "lucide-react";
+import { useState } from "react";
+
+import { ChevronDown, Star } from "lucide-react";
 
 import { cn } from "../../lib/utils.js";
 import { useMessages } from "../../messages/messages-context.js";
@@ -97,6 +99,69 @@ function CommunityRow({
 }
 
 /**
+ * Uma seção de comunidades (Favoritas ou Suas comunidades) com o botão que recolhe a lista.
+ *
+ * A lista cresce com o uso — quem entra em várias comunidades deixa o menu do tamanho da tela —,
+ * então cada seção lembra a própria escolha e o cabeçalho continua visível com a contagem (#513).
+ */
+function CommunitySection({
+  title,
+  communities,
+  favorite,
+  onNavigate,
+}: {
+  title: string;
+  communities: NavigationCommunityData[];
+  favorite: boolean;
+  onNavigate?: () => void;
+}) {
+  const messages = useMessages().navigationLinks;
+  const [aberta, setAberta] = useState(true);
+
+  return (
+    <div className="flex flex-col gap-0.5">
+      <div className="flex items-center justify-between px-3.5 pb-1 pt-4">
+        <p className="text-[13px] font-bold text-text-date">{title}</p>
+
+        <button
+          type="button"
+          onClick={() => setAberta((valor) => !valor)}
+          aria-expanded={aberta}
+          aria-label={
+            aberta
+              ? messages.hideCommunityList(title)
+              : messages.showCommunityList(title, communities.length)
+          }
+          title={
+            aberta
+              ? messages.hideCommunityList(title)
+              : messages.showCommunityList(title, communities.length)
+          }
+          className="inline-flex h-6 items-center gap-1 rounded-full px-1.5 text-xs font-medium text-text-subtle transition hover:bg-surface-2 hover:text-text-strong focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+        >
+          <span className="tabular-nums">{communities.length}</span>
+
+          <ChevronDown
+            className={`h-3.5 w-3.5 transition-transform ${aberta ? "" : "-rotate-90"}`}
+            aria-hidden
+          />
+        </button>
+      </div>
+
+      {aberta &&
+        communities.map((community) => (
+          <CommunityRow
+            key={community.id}
+            community={community}
+            favorite={favorite}
+            onNavigate={onNavigate}
+          />
+        ))}
+    </div>
+  );
+}
+
+/**
  * The main menu (desktop rail and mobile drawer): entries grouped by section, each with the signal
  * of what is new there, then the person's communities as their colored tables.
  */
@@ -141,31 +206,21 @@ export function NavigationLinks({
       })}
 
       {!collapsed && favoriteCommunities.length > 0 && (
-        <div className="flex flex-col gap-0.5">
-          <p className={HEADING}>{messages.favoriteCommunities}</p>
-          {favoriteCommunities.map((community) => (
-            <CommunityRow
-              key={community.id}
-              community={community}
-              favorite
-              onNavigate={onNavigate}
-            />
-          ))}
-        </div>
+        <CommunitySection
+          title={messages.favoriteCommunities}
+          communities={favoriteCommunities}
+          favorite
+          onNavigate={onNavigate}
+        />
       )}
 
       {!collapsed && myCommunities.length > 0 && (
-        <div className="flex flex-col gap-0.5">
-          <p className={HEADING}>{messages.myCommunities}</p>
-          {myCommunities.map((community) => (
-            <CommunityRow
-              key={community.id}
-              community={community}
-              favorite={false}
-              onNavigate={onNavigate}
-            />
-          ))}
-        </div>
+        <CommunitySection
+          title={messages.myCommunities}
+          communities={myCommunities}
+          favorite={false}
+          onNavigate={onNavigate}
+        />
       )}
     </nav>
   );
