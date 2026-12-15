@@ -39,11 +39,10 @@ responsive captures, accessibility measurements and consumer validation limits.
 
 On the full page (`variant="page"`), `NotificationsPanel` can tell "Novas" and "Histórico"
 apart when loading more. Pass `hasMoreByTab={{ novas, historico }}`: both keys are required, and
-when it is set it alone decides the button. `onLoadMore(tab)` receives the open tab, `"novas"` or
+without it there is no button. `onLoadMore(tab)` receives the open tab, `"novas"` or
 `"historico"`, so the app advances only the list that feeds it; a handler that ignores the
-argument keeps working. `hasMore` is deprecated: it still works when `hasMoreByTab` is absent and
-is ignored when it is set. In every case the button needs at least one row on screen and never
-shows in "Solicitações" or in the bell.
+argument keeps working. The button needs at least one row on screen and never shows in
+"Solicitações" or in the bell.
 
 ## Using it in an app
 

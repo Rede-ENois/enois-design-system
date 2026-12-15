@@ -110,24 +110,15 @@ describe("NotificationsPanel load more per tab", () => {
     expect(onLoadMore).toHaveBeenNthCalledWith(2, "historico");
   });
 
-  it("ignores the legacy hasMore when the per tab values are set", () => {
-    render({ hasMore: true, hasMoreByTab: { novas: false, historico: false } });
+  it("shows no button in any notices tab without the per tab values", () => {
+    render({});
 
     const inNew = loadMore();
     openTab("Histórico");
 
+    expect(document.body.textContent).toContain("comentou");
     expect(inNew).toHaveLength(0);
     expect(loadMore()).toHaveLength(0);
-  });
-
-  it("passes the tab to a legacy consumer that only sets hasMore", () => {
-    const onLoadMore = vi.fn();
-    render({ hasMore: true, onLoadMore });
-
-    act(() => loadMore()[0]?.click());
-
-    expect(onLoadMore).toHaveBeenCalledTimes(1);
-    expect(onLoadMore).toHaveBeenCalledWith("novas");
   });
 
   it("keeps the button hidden in an empty tab even when it has more pages", () => {
@@ -141,18 +132,8 @@ describe("NotificationsPanel load more per tab", () => {
     expect(loadMore()).toHaveLength(0);
   });
 
-  it("never shows the button in the requests tab with the legacy hasMore", () => {
-    render({ hasMore: true });
-
-    const inNew = loadMore();
-    openTab("Solicitações");
-
-    expect(inNew).toHaveLength(1);
-    expect(loadMore()).toHaveLength(0);
-  });
-
   it("never shows the button in the requests tab with every tab value true", () => {
-    render({ hasMore: true, hasMoreByTab: { novas: true, historico: true } });
+    render({ hasMoreByTab: { novas: true, historico: true } });
 
     const inNew = loadMore();
     openTab("Solicitações");
