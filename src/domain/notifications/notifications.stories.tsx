@@ -232,7 +232,7 @@ export const Page: StoryObj = {
         onRejectConnection={() => {}}
         onOpenNotification={() => {}}
         preferencesHref="#preferencias"
-        hasMore
+        hasMoreByTab={{ novas: true, historico: true }}
         onLoadMore={() => {}}
       />
     </div>

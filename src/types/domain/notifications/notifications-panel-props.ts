@@ -8,16 +8,7 @@ export type NotificationsPanelProps = Omit<NotificationsPopoverProps, "open" | "
   onNavigate?: () => void;
   /** Full page with every notification; the popover footer links to it when set. */
   allHref?: string;
-  /**
-   * More pages exist (full page only).
-   * @deprecated Use `hasMoreByTab`. Kept for consumers that do not split by tab; ignored when
-   * `hasMoreByTab` is set. Removal is planned for a future major.
-   */
-  hasMore?: boolean;
-  /**
-   * Whether each notices tab has more pages (full page only). When set, it alone decides the
-   * button and `hasMore` is ignored.
-   */
+  /** Whether each notices tab has more pages (full page only). Without it there is no button. */
   hasMoreByTab?: Record<Exclude<NotificationTab, "solicitacoes">, boolean>;
   loadingMore?: boolean;
   /** Called with the notices tab the click came from; a handler that ignores it keeps working. */
