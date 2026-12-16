@@ -8,6 +8,7 @@ import {
   identityReply,
   isFromGameFrame,
   parseGameMessage,
+  spendReply,
 } from "./game-protocol.js";
 
 const PNG = "data:image/png;base64,iVBORw0KGgo=";
@@ -243,5 +244,15 @@ describe("parseGameMessage — contratos que já existiam", () => {
 
   it("a resposta de identidade leva só o token opaco", () => {
     expect(identityReply("abc")).toEqual({ type: "enois:identity", token: "abc" });
+  });
+});
+
+describe("spendReply", () => {
+  it("repete o requestId e leva o status da decisão", () => {
+    expect(spendReply({ requestId: "r-1", status: "PAID" })).toEqual({
+      type: "enois:spend",
+      requestId: "r-1",
+      status: "PAID",
+    });
   });
 });

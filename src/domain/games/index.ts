@@ -38,6 +38,7 @@ export {
   identityReply,
   isFromGameFrame,
   parseGameMessage,
+  spendReply,
 } from "../../lib/games/game-protocol.js";
 export type { BlocksAction } from "../../types/domain/games/blocks-action.js";
 export type { BlocksLocalGame } from "../../types/domain/games/blocks-local-game.js";
@@ -63,6 +64,7 @@ export type { GamePlayerProps } from "../../types/domain/games/game-player-props
 export type { GameReviewsSectionProps } from "../../types/domain/games/game-reviews-section-props.js";
 export type { GameShareRequest } from "../../types/domain/games/game-share-request.js";
 export type { GameSpendRequest } from "../../types/domain/games/game-spend-request.js";
+export type { GameSpendResult } from "../../types/domain/games/game-spend-result.js";
 export type { GameStatsLineProps } from "../../types/domain/games/game-stats-line-props.js";
 export type { GameUpdateDialogProps } from "../../types/domain/games/game-update-dialog-props.js";
 export type { GameUpdateValues } from "../../types/domain/games/game-update-values.js";

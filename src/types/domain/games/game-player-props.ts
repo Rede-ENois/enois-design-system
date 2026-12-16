@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import type { GameIdentityGrant } from "./game-identity-grant.js";
 import type { GameShareRequest } from "./game-share-request.js";
 import type { GameSpendRequest } from "./game-spend-request.js";
+import type { GameSpendResult } from "./game-spend-result.js";
 
 export type GamePlayerProps = {
   url: string;
@@ -17,4 +18,9 @@ export type GamePlayerProps = {
   onStart?: (retry: boolean, session: number) => void;
   onShareRequest?: (request: GameShareRequest, session: number) => void;
   onSpendRequest?: (request: GameSpendRequest, session: number) => void;
+  /**
+   * O que a página já sabe daquele pedido: `PAID`/`DECLINED`/`FAILED` vão de volta ao jogo como
+   * resposta ao `enois:spend`. Ausente (`undefined`) enquanto a decisão não existe.
+   */
+  spendResult?: GameSpendResult | null;
 };
