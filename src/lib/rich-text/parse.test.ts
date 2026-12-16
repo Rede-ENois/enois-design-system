@@ -173,6 +173,51 @@ describe("parseRichText — o que o GitHub faz e agora funciona aqui", () => {
     expect(nodes[2]).toMatchObject({ kind: "text", text: "." });
   });
 
+  it("colchete sem link completo fica como texto, sem deixar `](…)` no post (#1388)", () => {
+    expect(parseInline("[30 dias](https://30comdeus.squareweb.app/)\n\nDepois")).toEqual([
+      expect.objectContaining({ kind: "link", href: "https://30comdeus.squareweb.app/" }),
+      expect.objectContaining({ kind: "text", text: "\n\nDepois" }),
+    ]);
+    // Link que é o próprio endereço não vira endereço solto dentro do texto do link.
+    const espelho = parseInline("[https://x.com/a](https://x.com/a)");
+    expect(espelho).toHaveLength(1);
+    expect(espelho[0]).toMatchObject({ kind: "link", href: "https://x.com/a" });
+    // Endereço inválido: some a marcação, sobra o texto.
+    expect(parseInline("[sem link](javascript:alert(1)) resto")[0]).toMatchObject({
+      kind: "text",
+      text: "sem link",
+    });
+    expect(parseInline("ver [a](  ) fim")[1]).toMatchObject({ kind: "text", text: "a" });
+    // `![…]` sem endereço válido também não fica `](…)` no texto.
+    expect(parseInline("![foto](javascript:alert(1))")[0]).toMatchObject({
+      kind: "text",
+      text: "!foto",
+    });
+    // Sem `)` o trecho é texto mesmo; nada de consumir além da marcação.
+    expect(parseInline("[x](a")).toEqual([{ kind: "text", text: "[x](a" }]);
+  });
+
+  it("endereço solto continua link e parênteses do endereço são equilibrados", () => {
+    expect(parseInline("Veja [o post] em https://a.com")).toEqual([
+      { kind: "text", text: "Veja [o post] em " },
+      { kind: "link", href: "https://a.com", text: "https://a.com" },
+    ]);
+    // Link que é o próprio endereço: o texto antes já foi consumido, é só um link.
+    expect(parseInline("[https://x.com/a](https://x.com/a)")[0]).toMatchObject({
+      kind: "link",
+      href: "https://x.com/a",
+    });
+    // URL solta com parêntese interno continua inteira: o `)` de fora é pontuação.
+    expect(parseInline("link http://x.com/a_(b). fim")[1]).toMatchObject({
+      kind: "link",
+      href: "http://x.com/a_(b)",
+    });
+    // `[texto](url com (par)))`: fecha no parêntese que equilibra; o de fora fica como pontuação.
+    expect(
+      parseInline("veja [aqui](https://pt.wikipedia.org/wiki/X_(desambiguação)) ok")[1],
+    ).toMatchObject({ kind: "link", href: "https://pt.wikipedia.org/wiki/X_(desambiguação)" });
+  });
+
   it("não abre marcação sem fechamento", () => {
     expect(parseInline("**sem fim")[0]).toMatchObject({ kind: "text", text: "**sem fim" });
     expect(parseInline("|sem fim|")[0]).toMatchObject({ kind: "text" });

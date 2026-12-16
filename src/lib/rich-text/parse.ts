@@ -267,21 +267,32 @@ export function parseInline(text: string): RichNode[] {
 
     // 3. Imagem: `![texto](endereço)`.
     if (char === "!" && text[index + 1] === "[") {
-      const image = readDestination(text, index + 1);
-      if (image) {
+      const image = readDestination(text, index + 1, "!");
+      if (image?.url) {
         take({ kind: "image", text: image.label, href: image.url }, image.end);
+        continue;
+      }
+      // `![texto](sem link)`: o endereço inválido sai do texto junto com a marcação; sobra o texto
+      // (e o scanner anda ao menos o `!`, senão veria a mesma posição para sempre).
+      if (image) {
+        take({ kind: "text", text: `${image.kind}${image.label}` }, image.end);
         continue;
       }
     }
 
     // 4. Link: `[texto](endereço)`, com formatação dentro do texto.
     if (char === "[") {
-      const link = readDestination(text, index);
-      if (link) {
+      const link = readDestination(text, index, "");
+      if (link?.url) {
         take(
           { kind: "link", href: link.url, text: link.label, children: parseInline(link.label) },
           link.end,
         );
+        continue;
+      }
+      // `[texto](sem link)`: sem endereço válido não é link, e o `](…)` não pode ficar no post.
+      if (link) {
+        take({ kind: "text", text: link.label }, link.end);
         continue;
       }
     }
@@ -339,11 +350,19 @@ export function parseInline(text: string): RichNode[] {
   return nodes;
 }
 
-/** `[texto](endereço)` a partir do colchete; devolve o texto, o endereço e onde a marcação acaba. */
+/**
+ * `[texto](endereço)` a partir do colchete; devolve o texto, o endereço e onde a marcação acaba.
+ *
+ * Endereço com parênteses equilibrados (`https://en.wikipedia.org/wiki/X_(desambiguação)`) fecha
+ * no parêntese que equilibra o da abertura; URL solta logo depois com parêntese interno
+ * (`http://x.com/a_(b)`) continua inteira. Sem `)`, ou com `[]` ou endereço sem esquema seguro, o
+ * colchete sem link completo fica como texto: não vira `](https://…)` solto no post.
+ */
 function readDestination(
   text: string,
   start: number,
-): { label: string; url: string; end: number } | null {
+  kind: string,
+): { kind: string; label: string; url?: string; end: number } | null {
   if (text[start] !== "[") return null;
 
   let depth = 0;
@@ -362,13 +381,38 @@ function readDestination(
   }
   if (close === -1 || text[close + 1] !== "(") return null;
 
-  const end = text.indexOf(")", close + 2);
-  if (end === -1) return null;
+  const candidate = readUrl(text, close + 2);
+  // Sem `)`: o trecho não é link e não há marcação a consumir (`undefined` é escrito se seguir).
+  if (candidate.end === -1) return null;
+  const url = candidate.url.trim();
+  if (url === "" || !isSafeMarkdownUrl(url)) {
+    return { kind, label: text.slice(start + 1, close), end: candidate.end };
+  }
 
-  const url = restoreEscapes(text.slice(close + 2, end)).trim();
-  if (url === "" || /\s/.test(url) || !isSafeMarkdownUrl(url)) return null;
+  return { kind, label: text.slice(start + 1, close), url, end: candidate.end };
+}
 
-  return { label: text.slice(start + 1, close), url, end: end + 1 };
+/** Só a marca some: o colchete escapado no endereço continua colchete. */
+function stripEscapes(text: string): string {
+  return text.replaceAll(ESCAPE_MARK, "");
+}
+
+/**
+ * Endereço entre `(` e `)`: equilibra os parênteses aninhados: o aninhado não fecha nenhum balde.
+ * Para no primeiro `)` que não fecha. Sem `)` nenhum o endereço não existe.
+ */
+function readUrl(text: string, open: number): { url: string; end: number } {
+  let depth = 0;
+  for (let index = open; index < text.length; index += 1) {
+    const char = text[index];
+    if (char === "\n") return { url: text.slice(open, index), end: -1 };
+    if (char === "(") depth += 1;
+    if (char === ")") {
+      if (depth === 0) return { url: stripEscapes(text.slice(open, index)), end: index + 1 };
+      depth -= 1;
+    }
+  }
+  return { url: stripEscapes(text.slice(open)), end: -1 };
 }
 
 /**
