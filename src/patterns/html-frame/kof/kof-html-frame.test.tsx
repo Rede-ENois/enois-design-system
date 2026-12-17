@@ -149,7 +149,9 @@ const anuncio = (token: string | null = null) => ({
  * saírem (senão um deles "chega" depois do `posts.length = 0` dos testes de "nada mais sai").
  */
 const esperarRuntime = (posts: Array<Record<string, unknown>>) =>
-  vi.waitFor(() => expect(posts.map((p) => p.tipo)).toEqual(["KOF_RUNTIME", "KOF_INICIAR"]));
+  vi.waitFor(() =>
+    expect(posts.map((p) => p.tipo)).toEqual(["KOF_TEMA", "KOF_RUNTIME", "KOF_INICIAR"]),
+  );
 
 describe("KofHtmlFrame", () => {
   it("sem scripts Kof não monta quadro", async () => {
@@ -219,8 +221,8 @@ describe("KofHtmlFrame", () => {
     // O anúncio chega como o navegador entrega para sandbox sem allow-same-origin.
     await receber(anuncio(), "null");
     await esperarRuntime(posts);
-    // Interpretador primeiro (o quadro já o importa); o início abre a conversa em seguida.
-    expect(posts.map((p) => p.tipo)).toEqual(["KOF_RUNTIME", "KOF_INICIAR"]);
+    // Tema, interpretador (o quadro já o importa) e o início, que abre a conversa.
+    expect(posts.map((p) => p.tipo)).toEqual(["KOF_TEMA", "KOF_RUNTIME", "KOF_INICIAR"]);
     expect(destinos.every((alvo) => alvo === "*")).toBe(true);
     // Resposta do quadro com a origem real (só quando não há sandbox) também passa.
     const token = posts.find((p) => p.tipo === "KOF_INICIAR")!.token;
@@ -267,6 +269,25 @@ describe("KofHtmlFrame", () => {
     void aoResultado;
     expect(posts).toHaveLength(0);
     expect(container.querySelector("iframe")!.getAttribute("style") ?? "").not.toContain("999");
+  });
+
+  it("abrir a conversa manda o tema do app: o documento segue o app, não o sistema", async () => {
+    const { posts, receber } = await montar({ theme: "dark" });
+    const token = await abrirConversa(receber);
+    // O tema sai ANTES do runtime/início: a página pode desenhar antes de o interpretador chegar.
+    await esperarRuntime(posts);
+    expect(posts.map((p) => p.tipo)).toEqual(["KOF_TEMA", "KOF_RUNTIME", "KOF_INICIAR"]);
+    expect(posts[0]).toMatchObject({ tema: "dark", token });
+    // Trocar o tema no app não recomeça a conversa: sai só a mensagem do tema, com o mesmo token.
+    posts.length = 0;
+    await montar({ theme: "light" });
+    expect(posts).toEqual([{ protocolo: PROTOCOLO_KOF, tipo: "KOF_TEMA", token, tema: "light" }]);
+  });
+
+  it("sem `theme`, o quadro abre com o tema claro do produto", async () => {
+    const { posts, receber } = await montar();
+    await abrirConversa(receber);
+    expect(posts.find((p) => p.tipo === "KOF_TEMA")).toMatchObject({ tema: "light" });
   });
 
   it("a segunda conversa não recomeça: novo anúncio depois do início é ignorado", async () => {

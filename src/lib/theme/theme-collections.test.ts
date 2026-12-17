@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { palette } from "./theme-collections.js";
+import { THEME_COLLECTIONS, palette } from "./theme-collections.js";
 
 const spec = (radius?: string) =>
   palette({
@@ -30,5 +30,22 @@ describe("palette radius tokens", () => {
 
     expect(tokens["--radius-sm"]).toBe("0px");
     expect(tokens["--radius-3xl"]).toBe("0px");
+  });
+});
+
+describe("aero-glass no celular (#519)", () => {
+  it("só aplica o backdrop-filter em tela larga, para o celular não ficar com o véu cinza", () => {
+    const aero = THEME_COLLECTIONS.find((collection) => collection.id === "aero-glass")!;
+    const css = String(aero.css);
+
+    expect(css).toContain("@supports (backdrop-filter: blur(1px)) and (min-width: 768px)");
+    // Fora do bloco de tela larga, nenhuma regra de backdrop-filter sobra ativa.
+    const semTelaLarga = css
+      .replace(
+        /@supports \(backdrop-filter: blur\(1px\)\) and \(min-width: 768px\) \{[\s\S]*?\n\}/,
+        "",
+      )
+      .replace(/@media \(prefers-reduced-transparency: reduce\) \{[\s\S]*?\n\}/, "");
+    expect(semTelaLarga).not.toContain("backdrop-filter: blur(10px)");
   });
 });

@@ -139,7 +139,9 @@ export function EditProfileDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       {children && <DialogTrigger asChild>{children}</DialogTrigger>}
 
-      <DialogContent className="max-h-[90vh] max-w-2xl overflow-y-auto p-0">
+      {/* No celular o diálogo sobe até o topo e rola só o corpo: o cabeçalho fica parado e não
+          aparece uma segunda barra de rolagem dentro do diálogo (#1453). */}
+      <DialogContent className="top-0 max-h-[100dvh] max-w-2xl translate-y-0 overflow-hidden p-0 sm:top-[50%] sm:max-h-[90dvh] sm:translate-y-[-50%]">
         <DialogHeader className="sticky top-0 z-10 border-b border-border-soft bg-surface-card px-6 pb-4 pt-6">
           <div className="flex items-center justify-between">
             <DialogTitle className="text-lg font-normal text-text-strong">
@@ -187,7 +189,7 @@ export function EditProfileDialog({
           </div>
         </DialogHeader>
 
-        <div className="space-y-6 px-6 pb-6 pt-4">
+        <div className="min-h-0 space-y-6 overflow-y-auto px-6 pb-6 pt-4">
           {tab === "info" && (
             <div className="space-y-5">
               <Field label={messages.fields.name}>

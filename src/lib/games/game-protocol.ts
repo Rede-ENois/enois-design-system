@@ -1,4 +1,5 @@
 import type { GameBridgeMessage } from "../../types/domain/games/game-bridge-message.js";
+import type { GameSpendResult } from "../../types/domain/games/game-spend-result.js";
 
 /**
  * `version` é opcional porque `identity`, `share` e `spend` nasceram sem ela. Versão maior é lida
@@ -105,6 +106,14 @@ export function parseGameMessage(data: unknown): GameBridgeMessage | null {
 
 export function identityReply(token: string) {
   return { type: "enois:identity", token };
+}
+
+/**
+ * Resposta ao `enois:spend`, na mesma janela e origem do pedido: sem ela o jogo nunca sabe se a
+ * compra foi concluída (#1413).
+ */
+export function spendReply(result: GameSpendResult): { type: "enois:spend" } & GameSpendResult {
+  return { type: "enois:spend", requestId: result.requestId, status: result.status };
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {

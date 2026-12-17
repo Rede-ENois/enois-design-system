@@ -16,6 +16,9 @@ export type ShellMessages = {
   navigationLinks: {
     myCommunities: string;
     favoriteCommunities: string;
+    /** Rótulo do botão que recolhe/abre a lista de comunidades de uma seção do menu. */
+    showCommunityList: (section: string, count: number) => string;
+    hideCommunityList: (section: string) => string;
     sections: Record<"community" | "work", string>;
   };
   contextSwitcher: {

@@ -65,6 +65,20 @@ describe("EmbedPlayer", () => {
     expect(src).not.toContain("start=");
   });
 
+  it("não toca o YouTube sozinho no feed: fica na capa até o clique (#516)", async () => {
+    await act(async () => root?.render(<EmbedPlayer type="youtube" id="dQw4w9WgXcQ" autoplay />));
+
+    expect(container.querySelector("iframe")).toBeNull();
+    expect(container.querySelector("button")).not.toBeNull();
+
+    await act(async () => container.querySelector("button")?.click());
+
+    const src = container.querySelector("iframe")?.getAttribute("src") ?? "";
+    // O clique é gesto: toca com som e sem `autoplay` na URL do provedor.
+    expect(src).toContain("autoplay=0");
+    expect(src).toContain("mute=0");
+  });
+
   it.each([
     ["youtube", "YouTube"],
     ["dailymotion", "dailymotion"],

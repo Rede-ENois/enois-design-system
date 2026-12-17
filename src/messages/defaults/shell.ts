@@ -17,6 +17,8 @@ export const shellMessages: ShellMessages = {
   navigationLinks: {
     myCommunities: "Suas comunidades",
     favoriteCommunities: "Favoritas",
+    showCommunityList: (section, count) => `${section} (${count}): mostrar`,
+    hideCommunityList: (section) => `${section}: recolher`,
     sections: { community: "Comunidade", work: "Trabalho" },
   },
   contextSwitcher: {

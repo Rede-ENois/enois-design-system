@@ -367,3 +367,50 @@ describe("GamePlayer — mensagens que já existiam", () => {
     expect(onSpendRequest).not.toHaveBeenCalled();
   });
 });
+
+describe("GamePlayer — resposta ao pedido de gasto", () => {
+  const withSpend = (result: GamePlayerProps["spendResult"]) => ({
+    onSpendRequest: vi.fn(),
+    spendResult: result,
+  });
+
+  it("o resultado do gasto volta para o quadro que pediu, na origem dele", () => {
+    render(withSpend(null));
+    play();
+    const post = vi.spyOn(iframe()!.contentWindow!, "postMessage");
+    send({ type: "enois:spend", amount: 5, motivo: "Poção", requestId: "r-1" });
+
+    render(withSpend({ requestId: "r-1", status: "PAID" }));
+    expect(post).toHaveBeenCalledWith(
+      { type: "enois:spend", requestId: "r-1", status: "PAID" },
+      GAME_ORIGIN,
+    );
+  });
+
+  it("o mesmo resultado não é reenviado ao jogo, e o próximo pedido recebe o dele", () => {
+    render(withSpend(null));
+    play();
+    const post = vi.spyOn(iframe()!.contentWindow!, "postMessage");
+    render(withSpend({ requestId: "r-1", status: "DECLINED" }));
+    render(withSpend({ requestId: "r-1", status: "DECLINED" }));
+
+    expect(
+      post.mock.calls.filter(([m]) => (m as { requestId: string }).requestId === "r-1"),
+    ).toHaveLength(1);
+
+    send({ type: "enois:spend", amount: 3, requestId: "r-2" });
+    render(withSpend({ requestId: "r-2", status: "FAILED" }));
+    expect(post).toHaveBeenCalledWith(
+      { type: "enois:spend", requestId: "r-2", status: "FAILED" },
+      GAME_ORIGIN,
+    );
+  });
+
+  it("sem resultado o jogo não recebe resposta nenhuma", () => {
+    render(withSpend(null));
+    play();
+    const post = vi.spyOn(iframe()!.contentWindow!, "postMessage");
+    render(withSpend(null));
+    expect(post).not.toHaveBeenCalled();
+  });
+});

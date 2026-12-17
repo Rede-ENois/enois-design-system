@@ -21,6 +21,7 @@ import {
   identityReply,
   isFromGameFrame,
   parseGameMessage,
+  spendReply,
 } from "../../lib/games/game-protocol.js";
 import { cn } from "../../lib/utils.js";
 import { useMessages } from "../../messages/messages-context.js";
@@ -50,6 +51,7 @@ export function GamePlayer({
   onStart,
   onShareRequest,
   onSpendRequest,
+  spendResult,
 }: GamePlayerProps) {
   const { toast } = useToast();
   const [state, dispatch] = useReducer(playerReducer, autoStart && playable, (start) =>
@@ -59,7 +61,7 @@ export function GamePlayer({
   const frame = useRef<HTMLIFrameElement>(null);
   const identityPending = useRef(false);
   const [showMobileHint, setShowMobileHint] = useState(true);
-  const latest = useRef({ identity, onShareRequest, onSpendRequest });
+  const latest = useRef({ identity, onShareRequest, onSpendRequest, spendResult });
   // No servidor (e na hidratação) o quadro não existe: o sandbox depende da origem do Énóis, que só
   // o navegador conhece.
   const hydrated = useSyncExternalStore(
@@ -73,7 +75,7 @@ export function GamePlayer({
   const t = useMessages().gamePlayer;
 
   useEffect(() => {
-    latest.current = { identity, onShareRequest, onSpendRequest };
+    latest.current = { identity, onShareRequest, onSpendRequest, spendResult };
   });
 
   useEffect(() => {
@@ -128,6 +130,18 @@ export function GamePlayer({
     identityPending.current = false;
     frameWindow.postMessage(identityReply(identity.token), origin);
   }, [identity, session, origin]);
+
+  // A resposta ao pedido de gasto volta para o quadro que pediu, na origem dele: o jogo fica
+  // esperando por ela antes de liberar o item (#1413). Cada resultado é enviado uma vez; quem
+  // pediu de novo gera outro `requestId` e outro objeto.
+  const repliedSpend = useRef<string | null>(null);
+  useEffect(() => {
+    const frameWindow = frame.current?.contentWindow;
+    if (!started || !origin || !frameWindow || !spendResult) return;
+    if (repliedSpend.current === spendResult.requestId) return;
+    repliedSpend.current = spendResult.requestId;
+    frameWindow.postMessage(spendReply(spendResult), origin);
+  }, [started, origin, spendResult]);
 
   useEffect(() => {
     const timer = window.setTimeout(() => setShowMobileHint(false), MOBILE_HINT_MS);

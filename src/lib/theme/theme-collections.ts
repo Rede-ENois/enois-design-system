@@ -318,7 +318,9 @@ export const THEME_COLLECTIONS: ThemeCollection[] = [
         ".bg-surface-card, .bg-card, .bg-popover { box-shadow: var(--shadow-card) }",
       ]) +
       "\n" +
-      `@supports (backdrop-filter: blur(1px)) {
+      // O vidro desfocado só em tela larga: no celular a GPU fraca/versão de Chrome lê o
+      // `backdrop-filter` como um véu cinza sobre tudo, inclusive logo e banner (#519).
+      `@supports (backdrop-filter: blur(1px)) and (min-width: 768px) {
 html:root[data-theme="aero-glass"] .bg-surface-card, html:root[data-theme="aero-glass"] .bg-card, html:root[data-theme="aero-glass"] .bg-popover { backdrop-filter: blur(10px) saturate(1.15) }
 html:root.dark[data-theme="aero-glass"] .bg-surface-card, html:root.dark[data-theme="aero-glass"] .bg-card, html:root.dark[data-theme="aero-glass"] .bg-popover { backdrop-filter: blur(10px) saturate(1.15) }
 }

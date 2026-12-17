@@ -33,7 +33,9 @@ export function EmbedPlayer({ type, id, autoplay = false, startSeconds }: EmbedP
         <div className="overflow-hidden rounded-xl border border-border-soft bg-surface-1">
           <iframe
             src={buildEmbedUrl(type, id, {
-              autoplay: true,
+              // O YouTube nunca toca sozinho, nem no feed: o player do provedor inicia em qualquer
+              // post que passe pela tela e conta visualização sem intenção de quem rola (#516).
+              autoplay: autoPlaying && type !== "youtube",
               // Autoplay em tela: mudo (regra do navegador). Clique na capa: com som.
               muted: autoPlaying,
               host: typeof window !== "undefined" ? window.location.hostname : "",
