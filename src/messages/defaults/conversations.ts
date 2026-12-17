@@ -45,6 +45,18 @@ export const conversationsMessages: ConversationsMessages = {
     defineError: "Não foi possível definir a senha. Tente de novo.",
     validationMinLength: "Mínimo de 8 caracteres.",
     validationMismatch: "As senhas não coincidem.",
+    forgotEncryptionPassword: "Esqueceu a senha das mensagens?",
+    oldPasswordForgotten:
+      "Você está em um aparelho novo: a senha antiga existe só no aparelho onde a conversa foi usada e não pode ser recuperada daqui.",
+    oldPasswordForgottenNote:
+      "Sua conversa deste aparelho já está protegida. Defina uma nova senha para as mensagens antigas abrirem nos seus outros aparelhos.",
+    redefinirPrompt: "Defina uma nova senha para as mensagens:",
+    redefinirNewPlaceholder: "Nova senha das mensagens",
+    redefinirConfirmPlaceholder: "Confirmar nova senha",
+    redefinirAction: "Redefinir e proteger",
+    redefinirBack: "Voltar",
+    redefinirDone: "Senha das mensagens redefinida. As conversas antigas já abrem com ela.",
+    redefinirError: "Não foi possível redefinir a senha das mensagens. Tente de novo.",
   },
   conversationThread: {
     selectMessages: "Selecionar mensagens",
