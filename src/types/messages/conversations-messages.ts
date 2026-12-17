@@ -44,6 +44,19 @@ export type ConversationsMessages = {
     defineError: string;
     validationMinLength: string;
     validationMismatch: string;
+    /** "Forgot the password for the messages?" — redefines it, it does not reset the login. */
+    forgotEncryptionPassword: string;
+    /** On the old password form after the link: why the old password cannot come from this device. */
+    oldPasswordForgotten: string;
+    /** Inside the redefine form: what stays protected until the new password is set. */
+    oldPasswordForgottenNote: string;
+    redefinirPrompt: string;
+    redefinirNewPlaceholder: string;
+    redefinirConfirmPlaceholder: string;
+    redefinirAction: string;
+    redefinirBack: string;
+    redefinirDone: string;
+    redefinirError: string;
   };
   conversationThread: {
     selectMessages: string;

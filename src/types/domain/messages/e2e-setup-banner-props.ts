@@ -6,10 +6,9 @@ export type E2eSetupBannerProps = {
   /** Defines the account password and generates the key pair; resolves `false` on failure. */
   onDefinePassword: (newPassword: string) => Promise<boolean>;
   /**
-   * Sends the password reset link for the e-mail. Without it the password form offers no way out
-   * for someone who forgot the password.
+   * Redefines the password that protects the messages on a device that already has the key pair
+   * (a new device opened with the account password): the old password is not asked. Without it the
+   * password form offers no way forward for someone who does not remember the old password.
    */
-  onRequestPasswordReset?: (email: string) => Promise<boolean>;
-  /** What a reset does NOT do (it does not open the history of this device), shown by the link. */
-  passwordResetNote?: string;
+  onResetEncryptionPassword?: (newPassword: string) => Promise<boolean>;
 };

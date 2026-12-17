@@ -88,16 +88,6 @@ describe("E2eSetupBanner: recuperar a senha das mensagens", () => {
     return container.querySelector("input")!;
   }
 
-  it("presents the step as recovering the messages and says resetting the login password does not open old ones", () => {
-    openPasswordForm();
-
-    expect(container.textContent).toContain("Digite a senha do seu login");
-    // O aviso de que redefinir não abre as antigas chegou pelo `passwordResetNote` do app.
-    expect(container.textContent).toContain(
-      "As conversas deste aparelho só abrem com a senha antiga.",
-    );
-  });
-
   it("hands the login password to the app so it can restore the key", async () => {
     const onSetupWithPassword = vi.fn(async () => true);
     const input = openPassword(onSetupWithPassword);
@@ -121,7 +111,7 @@ describe("E2eSetupBanner: recuperar a senha das mensagens", () => {
 
 function openPasswordForm(
   extra: {
-    onRequestPasswordReset?: (email: string) => Promise<boolean>;
+    onResetEncryptionPassword?: (password: string) => Promise<boolean>;
     hasPassword?: boolean;
   } = {},
 ) {
@@ -131,68 +121,93 @@ function openPasswordForm(
         hasPassword={extra.hasPassword ?? true}
         onSetupWithPassword={async () => true}
         onDefinePassword={async () => true}
-        passwordResetNote="As conversas deste aparelho só abrem com a senha antiga."
-        onRequestPasswordReset={extra.onRequestPasswordReset}
+        onResetEncryptionPassword={extra.onResetEncryptionPassword}
       />,
     ),
   );
   act(() => container.querySelector("button")!.click());
 }
 
-function resetLink(): HTMLButtonElement | null {
-  return (
-    [...container.querySelectorAll("button")].find(
-      (button) => button.textContent?.trim() === "Esqueci minha senha",
-    ) ?? null
-  );
-}
+describe("E2eSetupBanner: esqueceu a senha das mensagens", () => {
+  function findButton(text: string): HTMLButtonElement | null {
+    return (
+      [...container.querySelectorAll("button")].find(
+        (button) => button.textContent?.trim() === text,
+      ) ?? null
+    );
+  }
 
-function emailInput(): HTMLInputElement | null {
-  return document.querySelector<HTMLInputElement>('[role="dialog"] input[name="email"]');
-}
+  function openRedefine(onResetEncryptionPassword: (password: string) => Promise<boolean>) {
+    openPasswordForm({ onResetEncryptionPassword });
+    act(() => findButton("Esqueceu a senha das mensagens?")!.click());
+    return [...container.querySelectorAll("input")];
+  }
 
-describe("E2eSetupBanner: esqueci minha senha", () => {
-  it("without the reset callback the password form offers no way out", () => {
+  it("without the redefine callback the password form offers no way forward", () => {
     openPasswordForm();
 
-    expect(container.querySelector("form")).not.toBeNull();
-    expect(resetLink()).toBeNull();
+    expect(findButton("Esqueceu a senha das mensagens?")).toBeNull();
   });
 
-  it("asks the app for the reset link with the typed e-mail", async () => {
-    const onRequestPasswordReset = vi.fn(async () => true);
-    openPasswordForm({ onRequestPasswordReset });
+  it("asks for a new password and confirmation instead of the old one", () => {
+    openRedefine(async () => true);
+
+    expect(container.querySelectorAll("input")).toHaveLength(2);
+    expect(container.textContent).toContain("Defina uma nova senha para as mensagens");
+    expect(container.textContent).toContain("já está protegida");
+  });
+
+  it("validates length and confirmation before calling the app", async () => {
+    const onResetEncryptionPassword = vi.fn(async () => true);
+    const [password, confirm] = openRedefine(onResetEncryptionPassword);
+
+    type(password!, "short");
+    await submit();
+    expect(container.textContent).toContain("Mínimo de 8 caracteres.");
+
+    type(password!, "novasenha1");
+    type(confirm!, "outrasenha1");
+    await submit();
+    expect(container.textContent).toContain("As senhas não coincidem.");
+    expect(onResetEncryptionPassword).not.toHaveBeenCalled();
+  });
+
+  it("redefines with the new password and confirms on the banner", async () => {
+    const onResetEncryptionPassword = vi.fn(async () => true);
+    const [password, confirm] = openRedefine(onResetEncryptionPassword);
+
+    type(password!, "novasenha1");
+    type(confirm!, "novasenha1");
+    await submit();
+
+    expect(onResetEncryptionPassword).toHaveBeenCalledWith("novasenha1");
+    expect(container.textContent).toContain(
+      "Senha das mensagens redefinida. As conversas antigas já abrem com ela.",
+    );
+  });
+
+  it("keeps the redefine form with the error when the app fails", async () => {
+    const onResetEncryptionPassword = vi.fn(async () => false);
+    const [password, confirm] = openRedefine(onResetEncryptionPassword);
+
+    type(password!, "novasenha1");
+    type(confirm!, "novasenha1");
+    await submit();
 
     expect(container.textContent).toContain(
-      "As conversas deste aparelho só abrem com a senha antiga.",
+      "Não foi possível redefinir a senha das mensagens. Tente de novo.",
     );
-    expect(resetLink()).not.toBeNull();
-    act(() => resetLink()!.click());
-    type(emailInput()!, "alguem@exemplo.com");
-    await act(async () => {
-      document
-        .querySelector('[role="dialog"] form')!
-        .dispatchEvent(new Event("submit", { bubbles: true }));
-    });
-
-    expect(onRequestPasswordReset).toHaveBeenCalledWith("alguem@exemplo.com");
-    expect(document.body.textContent).toContain("Se houver uma conta com esse e-mail");
+    expect(findButton("Redefinir e proteger")).not.toBeNull();
   });
 
-  it("keeps the reset form open with an error when the app fails", async () => {
-    const onRequestPasswordReset = vi.fn(async () => false);
-    openPasswordForm({ onRequestPasswordReset });
+  it("going back returns to the old password form with the explanation", () => {
+    openRedefine(async () => true);
 
-    act(() => resetLink()!.click());
-    type(emailInput()!, "alguem@exemplo.com");
-    await act(async () => {
-      document
-        .querySelector('[role="dialog"] form')!
-        .dispatchEvent(new Event("submit", { bubbles: true }));
-    });
+    act(() => findButton("Voltar")!.click());
 
-    expect(onRequestPasswordReset).toHaveBeenCalledTimes(1);
-    expect(document.body.textContent).not.toContain("Se houver uma conta com esse e-mail");
-    expect(document.body.textContent).toContain("Não foi possível enviar o link. Tente de novo.");
+    expect(container.textContent).toContain("Digite a senha do seu login");
+    expect(container.querySelector("[data-e2e-old-forgotten]")?.textContent).toContain(
+      "Você está em um aparelho novo",
+    );
   });
 });
