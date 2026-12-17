@@ -12,14 +12,19 @@ import { Input } from "../../ui/input.js";
  * - Accounts with a password: asks for it to restore or generate the key pair.
  * - OAuth-only accounts: asks them to define a password first.
  * The app hides the banner once a callback resolves `true`.
+ * With `onResetEncryptionPassword` a device that received the key pair but does not remember the
+ * password that protects it can define a new one (the old password is not asked).
  */
 export function E2eSetupBanner({
   hasPassword,
   onSetupWithPassword,
   onDefinePassword,
+  onResetEncryptionPassword,
 }: E2eSetupBannerProps) {
   const messages = useMessages().e2eSetupBanner;
-  const [step, setStep] = useState<"idle" | "password" | "define" | "loading">("idle");
+  const [oldForgotten, setOldForgotten] = useState(false);
+  const [resetDone, setResetDone] = useState(false);
+  const [step, setStep] = useState<"idle" | "password" | "define" | "redefine" | "loading">("idle");
   const [password, setPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
@@ -29,6 +34,7 @@ export function E2eSetupBanner({
     e.preventDefault();
     if (!password.trim()) return;
     setError(null);
+    setOldForgotten(false);
     setStep("loading");
     if (!(await onSetupWithPassword(password))) {
       setError(messages.passwordError);
@@ -54,12 +60,41 @@ export function E2eSetupBanner({
     }
   };
 
+  const handleRedefine = async (e: FormEvent) => {
+    e.preventDefault();
+    if (newPassword.length < 8) {
+      setError(messages.validationMinLength);
+      return;
+    }
+    if (newPassword !== confirmPassword) {
+      setError(messages.validationMismatch);
+      return;
+    }
+    setError(null);
+    setStep("loading");
+    if (!(await onResetEncryptionPassword!(newPassword))) {
+      setError(messages.redefinirError);
+      setStep("redefine");
+      return;
+    }
+    setResetDone(true);
+    setStep("idle");
+  };
+
+  const startRedefine = () => {
+    setError(null);
+    setOldForgotten(true);
+    setStep("redefine");
+  };
+
   if (step === "idle") {
     return (
       <div className="flex items-center gap-3 rounded-lg border border-primary/20 bg-primary/5 px-4 py-3">
         <Lock className="h-4 w-4 shrink-0 text-primary" />
 
-        <p className="flex-1 text-xs text-text-subtle">{messages.prompt}</p>
+        <p className="min-w-0 flex-1 text-xs text-text-subtle">
+          {resetDone ? messages.redefinirDone : messages.prompt}
+        </p>
 
         <Button
           size="sm"
@@ -85,31 +120,102 @@ export function E2eSetupBanner({
 
   if (step === "password") {
     return (
+      <>
+        <form
+          onSubmit={handleSetupWithPassword}
+          className="rounded-lg border border-primary/20 bg-primary/5 px-4 py-3"
+        >
+          <p className="mb-1 text-xs text-text-subtle">{messages.passwordPrompt}</p>
+
+          <p className="mb-2 text-[11px] text-text-subtle/80">{messages.passwordHint}</p>
+
+          <div className="flex gap-2">
+            <Input
+              type="password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              placeholder={messages.passwordPlaceholder}
+              className="h-8 text-xs"
+              autoFocus
+            />
+
+            <Button type="submit" size="sm" className="shrink-0 text-xs">
+              {messages.activate}
+            </Button>
+          </div>
+          {error && <p className="mt-1 text-xs text-destructive">{error}</p>}
+
+          {onResetEncryptionPassword && !oldForgotten && (
+            <button
+              type="button"
+              onClick={startRedefine}
+              className="mt-2 text-[11px] font-medium text-primary underline underline-offset-2"
+            >
+              {messages.forgotEncryptionPassword}
+            </button>
+          )}
+
+          {onResetEncryptionPassword && oldForgotten && (
+            <p className="mt-2 text-[11px] text-text-subtle" data-e2e-old-forgotten>
+              {messages.oldPasswordForgotten}
+            </p>
+          )}
+        </form>
+      </>
+    );
+  }
+
+  if (step === "redefine") {
+    return (
       <form
-        onSubmit={handleSetupWithPassword}
+        onSubmit={handleRedefine}
         className="rounded-lg border border-primary/20 bg-primary/5 px-4 py-3"
       >
-        <p className="mb-1 text-xs text-text-subtle">{messages.passwordPrompt}</p>
+        <p className="mb-1 text-xs text-text-subtle">{messages.redefinirPrompt}</p>
 
-        <p className="mb-2 text-[11px] text-text-subtle/80">{messages.passwordHint}</p>
+        <p className="mb-2 text-[11px] text-text-subtle/80">{messages.oldPasswordForgottenNote}</p>
 
-        <div className="flex gap-2">
+        <div className="space-y-2">
           <Input
             type="password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            placeholder={messages.passwordPlaceholder}
+            value={newPassword}
+            onChange={(e) => setNewPassword(e.target.value)}
+            placeholder={messages.redefinirNewPlaceholder}
+            aria-label={messages.redefinirNewPlaceholder}
             className="h-8 text-xs"
+            minLength={8}
             autoFocus
           />
+          <Input
+            type="password"
+            value={confirmPassword}
+            onChange={(e) => setConfirmPassword(e.target.value)}
+            placeholder={messages.redefinirConfirmPlaceholder}
+            aria-label={messages.redefinirConfirmPlaceholder}
+            className="h-8 text-xs"
+            minLength={8}
+          />
 
-          <Button type="submit" size="sm" className="shrink-0 text-xs">
-            {messages.activate}
-          </Button>
+          <div className="flex flex-wrap gap-2">
+            <Button
+              type="button"
+              size="sm"
+              variant="ghost"
+              className="text-xs"
+              onClick={() => {
+                setError(null);
+                setStep("password");
+              }}
+            >
+              {messages.redefinirBack}
+            </Button>
+
+            <Button type="submit" size="sm" className="min-w-0 flex-1 text-xs">
+              {messages.redefinirAction}
+            </Button>
+          </div>
         </div>
         {error && <p className="mt-1 text-xs text-destructive">{error}</p>}
-
-        <p className="mt-2 text-[11px] text-text-subtle">{messages.passwordForgot}</p>
       </form>
     );
   }
