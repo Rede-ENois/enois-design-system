@@ -32,4 +32,21 @@ describe("PageHeader", () => {
     expect(classes).toContain("mb-4");
     expect(classes).toContain("surface-card");
   });
+
+  it("destaque fica fora do cartao no celular e volta no desktop", () => {
+    act(() =>
+      root.render(
+        <PageHeader title="Vitrines" destaque>
+          <p>destaque</p>
+        </PageHeader>,
+      ),
+    );
+
+    // Um nó só, e é ele quem esconde o destaque no celular (`hidden md:block`).
+    const destaque = container.querySelector("header > :last-child");
+    const classes = destaque?.className.split(/\s+/) ?? [];
+    expect(classes).toContain("hidden");
+    expect(classes).toContain("md:block");
+    expect(container.querySelectorAll("header p")).toHaveLength(1);
+  });
 });

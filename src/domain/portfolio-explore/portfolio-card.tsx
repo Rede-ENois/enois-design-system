@@ -20,6 +20,9 @@ export function PortfolioCard({
   shareStatus,
 }: PortfolioCardProps) {
   const messages = useMessages().portfolioExplore;
+  // O que a visita à vitrine trouxe completa o resumo do catálogo: a lista não manda a frase.
+  const title = card ? (card.preview?.title ?? card.title) : null;
+  const headline = card ? (card.preview?.headline ?? card.headline) : null;
 
   if (!card) {
     return (
@@ -56,14 +59,12 @@ export function PortfolioCard({
         </p>
       </div>
 
-      {card.title && (
-        <p className="line-clamp-2 break-words text-base font-semibold text-text-strong">
-          {card.title}
-        </p>
+      {title && (
+        <p className="line-clamp-2 break-words text-base font-semibold text-text-strong">{title}</p>
       )}
 
       <p className="line-clamp-2 text-sm font-normal text-muted-foreground">
-        {card.headline ?? messages.mineHeadline}
+        {headline ?? messages.mineHeadline}
       </p>
 
       <div className="mt-auto flex flex-wrap items-center justify-between gap-2">
