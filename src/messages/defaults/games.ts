@@ -183,6 +183,23 @@ export const gamesMessages: GamesMessages = {
       publish: "Publicar no feed",
       publishing: "Publicando…",
     },
+    link: {
+      title: "Vincular o progresso à sua conta",
+      notice: (title) =>
+        `Este jogo quer vincular seu progresso à sua conta: ${title}. Ele vai receber apenas um código, sem seu nome, e-mail ou perfil. Você pode desvincular quando quiser em Conta e segurança.`,
+      accept: "Vincular progresso",
+      accepting: "Vinculando…",
+      refuse: "Agora não",
+    },
+    linkedGames: {
+      title: "Jogos vinculados",
+      hint: "Jogos que guardam o seu progresso na sua conta do Énóis. Desvincular apaga o progresso guardado aqui e o jogo deixa de reconhecer você.",
+      empty: "Você ainda não vinculou o progresso de nenhum jogo.",
+      loading: "Carregando jogos vinculados…",
+      unlink: (title) => `Desvincular ${title}`,
+      unlinking: "Desvinculando…",
+      unlinkError: "Não foi possível desvincular agora. Tente de novo.",
+    },
     about: "Sobre o jogo",
     genres: "Gêneros",
     languages: "Idiomas",

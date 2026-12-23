@@ -20,6 +20,7 @@ import {
   gameOrigin,
   identityReply,
   isFromGameFrame,
+  linkReply,
   parseGameMessage,
   spendReply,
 } from "../../lib/games/game-protocol.js";
@@ -49,6 +50,8 @@ export function GamePlayer({
   identity,
   stats,
   onStart,
+  onLinkRequest,
+  linkResult,
   onShareRequest,
   onSpendRequest,
   spendResult,
@@ -60,8 +63,10 @@ export function GamePlayer({
   const container = useRef<HTMLDivElement>(null);
   const frame = useRef<HTMLIFrameElement>(null);
   const identityPending = useRef(false);
+  const linkPendingSession = useRef<number | null>(null);
+  const repliedLink = useRef<string | null>(null);
   const [showMobileHint, setShowMobileHint] = useState(true);
-  const latest = useRef({ identity, onShareRequest, onSpendRequest, spendResult });
+  const latest = useRef({ identity, onLinkRequest, onShareRequest, onSpendRequest, spendResult });
   // No servidor (e na hidratação) o quadro não existe: o sandbox depende da origem do Énóis, que só
   // o navegador conhece.
   const hydrated = useSyncExternalStore(
@@ -75,7 +80,7 @@ export function GamePlayer({
   const t = useMessages().gamePlayer;
 
   useEffect(() => {
-    latest.current = { identity, onShareRequest, onSpendRequest, spendResult };
+    latest.current = { identity, onLinkRequest, onShareRequest, onSpendRequest, spendResult };
   });
 
   useEffect(() => {
@@ -104,6 +109,14 @@ export function GamePlayer({
             frameWindow.postMessage(identityReply(handlers.identity.token), origin);
           } else {
             identityPending.current = true;
+          }
+          break;
+        case "enois:link":
+          // O vínculo só existe com a página (consentimento + backend): sem o handler o pedido
+          // é ignorado, como o identity sem grant (ex.: moderação).
+          if (handlers.onLinkRequest) {
+            linkPendingSession.current = session;
+            handlers.onLinkRequest(session);
           }
           break;
         case "enois:share":
@@ -143,6 +156,18 @@ export function GamePlayer({
     frameWindow.postMessage(spendReply(spendResult), origin);
   }, [started, origin, spendResult]);
 
+  // A resposta do `enois:link` volta só para o quadro que pediu, uma vez por decisão.
+  useEffect(() => {
+    const frameWindow = frame.current?.contentWindow;
+    if (!started || !origin || !frameWindow || !linkResult) return;
+    if (linkPendingSession.current !== linkResult.session) return;
+    const key = `${linkResult.session}:${linkResult.linked ? "1" : "0"}`;
+    if (repliedLink.current === key) return;
+    repliedLink.current = key;
+    linkPendingSession.current = null;
+    frameWindow.postMessage(linkReply(linkResult.linked), origin);
+  }, [started, origin, linkResult]);
+
   useEffect(() => {
     const timer = window.setTimeout(() => setShowMobileHint(false), MOBILE_HINT_MS);
     return () => window.clearTimeout(timer);
@@ -166,6 +191,7 @@ export function GamePlayer({
 
   const start = (retry: boolean) => {
     identityPending.current = false;
+    linkPendingSession.current = null;
     dispatch({ type: "start" });
     onStart?.(retry, session + 1);
   };

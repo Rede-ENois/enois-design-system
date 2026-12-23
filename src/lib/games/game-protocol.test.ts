@@ -7,6 +7,7 @@ import {
   gameOrigin,
   identityReply,
   isFromGameFrame,
+  linkReply,
   parseGameMessage,
   spendReply,
 } from "./game-protocol.js";
@@ -254,5 +255,17 @@ describe("spendReply", () => {
       requestId: "r-1",
       status: "PAID",
     });
+  });
+});
+
+describe("enois:link", () => {
+  it("o pedido de vínculo chega sem campos extras", () => {
+    expect(parseGameMessage({ type: "enois:link" })).toEqual({ type: "enois:link" });
+    expect(parseGameMessage({ type: "enois:link", version: 1 })).toEqual({ type: "enois:link" });
+  });
+
+  it("a resposta leva só vinculado true ou false", () => {
+    expect(linkReply(true)).toEqual({ type: "enois:link", vinculado: true });
+    expect(linkReply(false)).toEqual({ type: "enois:link", vinculado: false });
   });
 });

@@ -12,6 +12,7 @@ import {
   Link2,
   type LucideIcon,
   Mail,
+  Puzzle,
   Rss,
   ShieldAlert,
   ShieldCheck,
@@ -67,6 +68,9 @@ export function AccountSettings({
         {hrefs.guardian && <Row icon={Baby} label={messages.guardian} href={hrefs.guardian} />}
         {hrefs.mutedUsers && (
           <Row icon={VolumeX} label={messages.mutedUsers} href={hrefs.mutedUsers} />
+        )}
+        {hrefs.linkedGames && (
+          <Row icon={Puzzle} label={messages.linkedGames} href={hrefs.linkedGames} />
         )}
       </Section>
 
