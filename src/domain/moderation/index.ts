@@ -7,6 +7,9 @@ export type { SanctionEvidence } from "../../types/domain/moderation/sanction-ev
 export { AdminEntityActionsSection } from "./admin-entity-actions-section.js";
 export { AdminEntityPanel } from "./admin-entity-panel.js";
 export { AdminMembersSection } from "./admin-members-section.js";
+export { AdminTransferOwnerSection } from "./admin-transfer-owner-section.js";
+export type { AdminTransferOwnerData } from "../../types/domain/moderation/admin-transfer-owner-data.js";
+export type { AdminTransferOwnerSectionProps } from "../../types/domain/moderation/admin-transfer-owner-section-props.js";
 export { AdminProfileActionsSection } from "./admin-profile-actions-section.js";
 export { AdminRemovePostAction } from "./admin-remove-post-action.js";
 export { AdminSupporterSealAction } from "./admin-supporter-seal-action.js";
