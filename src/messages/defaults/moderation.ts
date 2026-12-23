@@ -18,6 +18,11 @@ export const moderationMessages: ModerationMessages = {
     cancel: "Cancelar",
     reasonPlaceholder: "Motivo (mínimo 10 caracteres)",
     reasonTooShort: "O motivo precisa de pelo menos 10 caracteres.",
+    transferReasonPlaceholder: "Motivo da troca de administração (mínimo 10 caracteres)",
+    transferConfirmTitle: "Confirmar troca de administração",
+    transferConfirmBody: (name: string, label: string) =>
+      `Esta é uma ação administrativa da plataforma: ${label.toLowerCase()} “${name}”? O dono atual precisa estar sem login há mais de 7 dias e o novo precisa ter entrado recentemente.`,
+    transferConfirm: "Passar administração",
   },
   adminMembersSection: {
     title: (name: string) => `Membros de ${name}`,
@@ -32,6 +37,8 @@ export const moderationMessages: ModerationMessages = {
     removeLabel: "Remover",
     deletedAccount: "Conta removida",
     close: "Fechar",
+    lastLogin: (when: string) => `Último login: ${when}`,
+    neverLoggedIn: "Nunca entrou",
   },
   adminProfileActionsSection: {
     title: "Ações diretas de administração",

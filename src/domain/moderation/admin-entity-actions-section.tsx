@@ -1,6 +1,6 @@
 import { useState } from "react";
 
-import { Settings, ShieldAlert, Trash2 } from "lucide-react";
+import { Settings, ShieldAlert, Trash2, UserRoundCheck } from "lucide-react";
 
 import { useMessages } from "../../messages/messages-context.js";
 import type { AdminEntityActionsSectionProps } from "../../types/domain/moderation/admin-entity-actions-section-props.js";
@@ -17,9 +17,10 @@ import { Input } from "../../ui/input.js";
 
 /**
  * Administrative block of a community or a group: delete it and, for groups, the lighter "close"
- * that keeps the history. Same pattern as AdminRemovePostAction: the mandatory reason lives INSIDE
- * the confirmation dialog, so the destructive button never fires without both the entity name and
- * the justification on screen. The container reports the real outcome; the view claims nothing.
+ * that keeps the history; optionally, hand the administration over to an active member. Same
+ * pattern as AdminRemovePostAction: the mandatory reason lives INSIDE the confirmation dialog, so
+ * the destructive button never fires without both the entity name and the justification on screen.
+ * The container reports the real outcome; the view claims nothing.
  */
 export function AdminEntityActionsSection({
   kind,
@@ -29,17 +30,21 @@ export function AdminEntityActionsSection({
   description,
   deleting = false,
   closing = false,
+  transferring = false,
   onDelete,
   onClose,
+  transfer,
+  onTransfer,
   error = null,
 }: AdminEntityActionsSectionProps) {
   const messages = useMessages().adminEntityActionsSection;
-  const [action, setAction] = useState<"DELETE" | "CLOSE" | null>(null);
+  const [action, setAction] = useState<"DELETE" | "CLOSE" | "TRANSFER" | null>(null);
   const [reason, setReason] = useState("");
 
   const clean = reason.trim();
-  const pending = deleting || closing;
+  const pending = deleting || closing || transferring;
   const tooShort = clean.length > 0 && clean.length < 10;
+  const canTransfer = Boolean(transfer && onTransfer);
 
   const closeDialog = () => {
     setAction(null);
@@ -49,7 +54,12 @@ export function AdminEntityActionsSection({
   const confirm = async () => {
     const current = action;
     if (!current || clean.length < 10) return;
-    const ok = current === "DELETE" ? await onDelete(clean) : await onClose?.(clean);
+    const ok =
+      current === "DELETE"
+        ? await onDelete(clean)
+        : current === "CLOSE"
+          ? await onClose?.(clean)
+          : await onTransfer?.(clean);
     if (ok) closeDialog();
   };
 
@@ -92,11 +102,27 @@ export function AdminEntityActionsSection({
               <>{messages.closeGroup}</>
             </Button>
           )}
+
+          {canTransfer && (
+            <Button
+              variant="outline"
+              size="sm"
+              className="w-auto rounded-full gap-1.5"
+              disabled={pending}
+              onClick={() => setAction("TRANSFER")}
+            >
+              <UserRoundCheck className="h-3.5 w-3.5" />
+
+              <>{transfer?.label}</>
+            </Button>
+          )}
         </div>
 
         <p className="text-xs text-text-subtle">
           {kind === "group" ? messages.deleteGroupHint : messages.deleteCommunityHint}
         </p>
+
+        {canTransfer && <p className="text-xs text-text-subtle">{transfer?.hint}</p>}
       </div>
 
       <Dialog
@@ -108,13 +134,19 @@ export function AdminEntityActionsSection({
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
             <DialogTitle>
-              {action === "CLOSE" ? messages.closeConfirmTitle : messages.deleteConfirmTitle}
+              {action === "CLOSE"
+                ? messages.closeConfirmTitle
+                : action === "TRANSFER"
+                  ? messages.transferConfirmTitle
+                  : messages.deleteConfirmTitle}
             </DialogTitle>
 
             <DialogDescription>
               {action === "CLOSE"
                 ? messages.closeConfirmBody(entityName)
-                : messages.deleteConfirmBody(entityName)}
+                : action === "TRANSFER"
+                  ? messages.transferConfirmBody(entityName, transfer?.label ?? "")
+                  : messages.deleteConfirmBody(entityName)}
             </DialogDescription>
           </DialogHeader>
 
@@ -122,9 +154,17 @@ export function AdminEntityActionsSection({
             <Input
               value={reason}
               onChange={(event) => setReason(event.target.value)}
-              placeholder={messages.reasonPlaceholder}
+              placeholder={
+                action === "TRANSFER"
+                  ? messages.transferReasonPlaceholder
+                  : messages.reasonPlaceholder
+              }
               maxLength={2000}
-              aria-label={messages.reasonPlaceholder}
+              aria-label={
+                action === "TRANSFER"
+                  ? messages.transferReasonPlaceholder
+                  : messages.reasonPlaceholder
+              }
             />
 
             {tooShort && <p className="text-xs text-text-subtle">{messages.reasonTooShort}</p>}
@@ -143,12 +183,18 @@ export function AdminEntityActionsSection({
             </Button>
 
             <Button
-              variant={action === "CLOSE" ? "default" : "destructive"}
+              variant={action === "DELETE" ? "destructive" : "default"}
               className="rounded-full"
               disabled={pending || clean.length < 10}
               onClick={() => void confirm()}
             >
-              <>{action === "CLOSE" ? messages.closeConfirm : messages.deleteConfirm}</>
+              <>
+                {action === "CLOSE"
+                  ? messages.closeConfirm
+                  : action === "TRANSFER"
+                    ? messages.transferConfirm
+                    : messages.deleteConfirm}
+              </>
             </Button>
           </DialogFooter>
         </DialogContent>

@@ -91,6 +91,7 @@ const members: AdminMemberRowData[] = [
     avatar: null,
     roleLabel: "Dono",
     joinedAtLabel: "18/10/2025",
+    lastLoginLabel: "20/12/2026 09:14",
   },
   {
     userId: "u2",
@@ -99,6 +100,7 @@ const members: AdminMemberRowData[] = [
     avatar: null,
     roleLabel: "Admin",
     joinedAtLabel: "02/03/2026",
+    lastLoginLabel: "19/12/2026 18:02",
   },
   {
     userId: "u3",
@@ -107,6 +109,7 @@ const members: AdminMemberRowData[] = [
     avatar: null,
     roleLabel: "Membro",
     joinedAtLabel: "11/07/2026",
+    lastLoginLabel: null,
   },
 ];
 
