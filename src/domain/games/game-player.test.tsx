@@ -414,3 +414,69 @@ describe("GamePlayer — resposta ao pedido de gasto", () => {
     expect(post).not.toHaveBeenCalled();
   });
 });
+
+describe("GamePlayer — vínculo do progresso (enois:link)", () => {
+  const withLink = (result: GamePlayerProps["linkResult"]) => ({
+    onLinkRequest: vi.fn(),
+    linkResult: result,
+  });
+
+  it("o pedido de vínculo vira callback com a sessão do quadro que pediu", () => {
+    const onLinkRequest = vi.fn();
+    render({ onLinkRequest });
+    play();
+    send({ type: "enois:link" });
+    expect(onLinkRequest).toHaveBeenCalledWith(1);
+
+    send({ type: "enois:error", version: 1 });
+    act(() => (host.querySelector('[role="alert"] button') as HTMLButtonElement).click());
+    send({ type: "enois:link" });
+    expect(onLinkRequest).toHaveBeenLastCalledWith(2);
+  });
+
+  it("sem onLinkRequest o pedido é ignorado", () => {
+    render();
+    play();
+    const post = vi.spyOn(iframe()!.contentWindow!, "postMessage");
+    send({ type: "enois:link" });
+    render({ linkResult: { session: 1, linked: true } });
+    expect(post).not.toHaveBeenCalled();
+  });
+
+  it("a resposta volta para o quadro que pediu, na origem dele, uma vez só", () => {
+    render(withLink(null));
+    play();
+    const post = vi.spyOn(iframe()!.contentWindow!, "postMessage");
+    send({ type: "enois:link" });
+
+    render(withLink({ session: 1, linked: true }));
+    render(withLink({ session: 1, linked: true }));
+
+    const respostas = post.mock.calls.filter(
+      ([m]) => (m as { type: string }).type === "enois:link",
+    );
+    expect(respostas).toEqual([[{ type: "enois:link", vinculado: true }, GAME_ORIGIN]]);
+  });
+
+  it("recusa também responde, com vinculado false", () => {
+    render(withLink(null));
+    play();
+    const post = vi.spyOn(iframe()!.contentWindow!, "postMessage");
+    send({ type: "enois:link" });
+    render(withLink({ session: 1, linked: false }));
+    expect(post).toHaveBeenCalledWith({ type: "enois:link", vinculado: false }, GAME_ORIGIN);
+  });
+
+  it("resposta de outra sessão ou sem pedido não vai para o jogo", () => {
+    render(withLink(null));
+    play();
+    const post = vi.spyOn(iframe()!.contentWindow!, "postMessage");
+
+    render(withLink({ session: 1, linked: true }));
+    expect(post).not.toHaveBeenCalled();
+
+    send({ type: "enois:link" });
+    render(withLink({ session: 2, linked: true }));
+    expect(post).not.toHaveBeenCalled();
+  });
+});

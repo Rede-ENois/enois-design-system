@@ -139,6 +139,37 @@ describe("AccountSettings: what left the account menu", () => {
     expect(semPreferencia).not.toContain("Revelar mídia sensível");
   });
 
+  it("shows the linked games row only when the app gives its href", () => {
+    const comJogos = renderToStaticMarkup(
+      <AccountSettings
+        hrefs={{
+          security: "/s",
+          blockedUsers: "/b",
+          myReports: "/d",
+          sanctions: "/p",
+          linkedGames: "/conta/jogos",
+        }}
+        onChangeEmail={() => {}}
+        onChangePassword={() => {}}
+        onOpenLinkedAccounts={() => {}}
+        onDeleteAccount={() => {}}
+      />,
+    );
+    expect(comJogos).toContain("Jogos vinculados");
+    expect(comJogos).toContain('href="/conta/jogos"');
+
+    const semJogos = renderToStaticMarkup(
+      <AccountSettings
+        hrefs={{ security: "/s", blockedUsers: "/b", myReports: "/d", sanctions: "/p" }}
+        onChangeEmail={() => {}}
+        onChangePassword={() => {}}
+        onOpenLinkedAccounts={() => {}}
+        onDeleteAccount={() => {}}
+      />,
+    );
+    expect(semJogos).not.toContain("Jogos vinculados");
+  });
+
   it("hides feed preferences when the app does not give the href", () => {
     const markup = renderToStaticMarkup(
       <AccountSettings

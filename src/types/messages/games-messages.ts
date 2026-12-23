@@ -149,6 +149,22 @@ export type GamesMessages = {
       publish: string;
       publishing: string;
     };
+    link: {
+      title: string;
+      notice: (title: string) => string;
+      accept: string;
+      accepting: string;
+      refuse: string;
+    };
+    linkedGames: {
+      title: string;
+      hint: string;
+      empty: string;
+      loading: string;
+      unlink: (title: string) => string;
+      unlinking: string;
+      unlinkError: string;
+    };
     about: string;
     genres: string;
     languages: string;

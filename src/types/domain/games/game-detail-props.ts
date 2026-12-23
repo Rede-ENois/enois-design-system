@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 
 import type { GameBannerFrameProps } from "./game-banner-frame-props.js";
 import type { GameDetailData } from "./game-detail-data.js";
+import type { GameLinkedItem } from "./game-linked-item.js";
 import type { GameShareRequest } from "./game-share-request.js";
 import type { GameSpendPrompt } from "./game-spend-prompt.js";
 import type { GameUpdateItem } from "./game-update-item.js";
@@ -36,6 +37,16 @@ export type GameDetailProps = {
   achievementPending: boolean;
   onAchievementDismiss: () => void;
   onAchievementPublish: () => void;
+  /** O jogo pediu `enois:link`: o aviso de consentimento fica na página do jogo. */
+  linkPrompt?: boolean;
+  linkPending?: boolean;
+  onLinkAccept?: () => void;
+  onLinkDismiss?: () => void;
+  /** Jogos vinculados à conta; `undefined` esconde o bloco (ex.: moderação). */
+  linkedGames?: GameLinkedItem[] | null;
+  linkedGamesLoading?: boolean;
+  linkedGamesBusy?: boolean;
+  onUnlinkGame?: (gameId: string) => void;
   reviews: ReactNode;
   comments: ReactNode;
   updates: GameUpdateItem[];

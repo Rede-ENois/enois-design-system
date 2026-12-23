@@ -22,6 +22,7 @@ export const accountMessages: AccountMessages = {
     changeEmail: "Alterar e-mail",
     changePassword: "Trocar senha",
     linkedAccounts: "Contas vinculadas",
+    linkedGames: "Jogos vinculados",
     security: "Segurança e verificação",
     blockedUsers: "Usuários bloqueados",
     myReports: "Minhas denúncias",

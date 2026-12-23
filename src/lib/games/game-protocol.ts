@@ -54,6 +54,9 @@ export function parseGameMessage(data: unknown): GameBridgeMessage | null {
     case "enois:identity":
       return { type: "enois:identity" };
 
+    case "enois:link":
+      return { type: "enois:link" };
+
     case "enois:ready":
       return { type: "enois:ready" };
 
@@ -106,6 +109,11 @@ export function parseGameMessage(data: unknown): GameBridgeMessage | null {
 
 export function identityReply(token: string) {
   return { type: "enois:identity", token };
+}
+
+/** Resposta ao `enois:link`: o jogo só usa a identidade depois de `vinculado: true`. */
+export function linkReply(linked: boolean) {
+  return { type: "enois:link", vinculado: linked };
 }
 
 /**

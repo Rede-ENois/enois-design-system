@@ -78,6 +78,7 @@ export const Settings: StoryObj = {
         notificationPreferences: "#",
         feedPreferences: "#",
         supportUs: "#",
+        linkedGames: "#",
       }}
       onChangeEmail={() => {}}
       onChangePassword={() => {}}

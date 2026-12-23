@@ -15,6 +15,8 @@ export type AccountSettingsProps = {
     feedPreferences?: string;
     /** Support the project; the row only shows when it is set. */
     supportUs?: string;
+    /** Games linked to the account; the row only shows when it is set. */
+    linkedGames?: string;
   };
   onChangeEmail: () => void;
   onChangePassword: () => void;

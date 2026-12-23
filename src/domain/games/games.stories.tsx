@@ -132,6 +132,56 @@ export const TodayCard: StoryObj = {
   ),
 };
 
+export const DetailLinkConsent: StoryObj = {
+  render: () => (
+    <GameDetail
+      notFound={false}
+      game={game}
+      username="estudio-pixel"
+      gamesHref="#"
+      developerHref="#"
+      owned
+      favorited={false}
+      favoriteDisabled={false}
+      onToggleFavorite={noop}
+      onShare={noop}
+      onEdit={noop}
+      onNewUpdate={noop}
+      renderBannerFrame={() => null}
+      accountChanged={false}
+      player={<GamePlayer url={game.url} title={game.title} />}
+      spend={null}
+      spendPending={false}
+      onSpendDismiss={noop}
+      onSpendConfirm={noop}
+      achievement={null}
+      achievementPending={false}
+      onAchievementDismiss={noop}
+      onAchievementPublish={noop}
+      linkPrompt
+      linkPending={false}
+      onLinkAccept={noop}
+      onLinkDismiss={noop}
+      linkedGames={[
+        { id: "g1", title: game.title, slug: "corrida", cover: null, url: game.url },
+        {
+          id: "g2",
+          title: "Mina de Ouro",
+          slug: "mina",
+          cover: null,
+          url: "https://jogo.exemplo.com/mina",
+        },
+      ]}
+      linkedGamesLoading={false}
+      linkedGamesBusy={false}
+      onUnlinkGame={noop}
+      reviews={null}
+      comments={null}
+      updates={[]}
+    />
+  ),
+};
+
 export const Analytics: StoryObj = {
   render: function AnalyticsStory() {
     const [days, setDays] = useState(7);

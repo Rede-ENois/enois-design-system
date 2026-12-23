@@ -1,4 +1,4 @@
-import { Bookmark, Gamepad2, Newspaper, Pencil, Share2, Sparkles } from "lucide-react";
+import { Bookmark, Gamepad2, Link2, Newspaper, Pencil, Share2, Sparkles } from "lucide-react";
 
 import { cn } from "../../lib/utils.js";
 import { useMessages } from "../../messages/messages-context.js";
@@ -46,6 +46,14 @@ export function GameDetail({
   achievementPending,
   onAchievementDismiss,
   onAchievementPublish,
+  linkPrompt = false,
+  linkPending = false,
+  onLinkAccept,
+  onLinkDismiss,
+  linkedGames,
+  linkedGamesLoading = false,
+  linkedGamesBusy = false,
+  onUnlinkGame,
   reviews,
   comments,
   updates,
@@ -279,6 +287,78 @@ export function GameDetail({
             </DialogFooter>
           </DialogContent>
         </Dialog>
+
+        <Dialog open={linkPrompt} onOpenChange={(open) => !open && onLinkDismiss?.()}>
+          <DialogContent className="sm:max-w-sm">
+            <DialogHeader>
+              <DialogTitle className="flex items-center gap-2">
+                <Link2 className="h-4 w-4 text-primary" />
+
+                <>{t.link.title}</>
+              </DialogTitle>
+
+              <DialogDescription>{t.link.notice(g.title)}</DialogDescription>
+            </DialogHeader>
+
+            <DialogFooter className="gap-2">
+              <Button
+                variant="ghost"
+                className="rounded-full"
+                disabled={linkPending}
+                onClick={() => onLinkDismiss?.()}
+              >
+                {t.link.refuse}
+              </Button>
+
+              <Button
+                className="rounded-full"
+                disabled={linkPending}
+                onClick={() => onLinkAccept?.()}
+              >
+                {linkPending ? t.link.accepting : t.link.accept}
+              </Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
+
+        {linkedGames && (
+          <section className="surface-card p-4">
+            <h2 className="text-sm font-semibold text-text-strong">{t.linkedGames.title}</h2>
+
+            <p className="mt-1 text-xs text-text-subtle">{t.linkedGames.hint}</p>
+
+            {linkedGamesLoading ? (
+              <p className="mt-3 text-sm text-text-subtle">{t.linkedGames.loading}</p>
+            ) : linkedGames.length === 0 ? (
+              <p className="mt-3 text-sm text-text-subtle">{t.linkedGames.empty}</p>
+            ) : (
+              <ul className="mt-3 space-y-2">
+                {linkedGames.map((item) => (
+                  <li
+                    key={item.id}
+                    className="flex items-center justify-between gap-3 rounded-xl border border-border-soft px-3 py-2"
+                  >
+                    <div className="min-w-0">
+                      <p className="truncate text-sm font-medium text-text-strong">{item.title}</p>
+
+                      <p className="truncate text-xs text-text-subtle">{item.url}</p>
+                    </div>
+
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      className="shrink-0 rounded-full"
+                      disabled={linkedGamesBusy}
+                      onClick={() => onUnlinkGame?.(item.id)}
+                    >
+                      {linkedGamesBusy ? t.linkedGames.unlinking : t.linkedGames.unlink(item.title)}
+                    </Button>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+        )}
 
         {gallery.length > 1 && (
           <div className="flex gap-2 overflow-x-auto pb-1">

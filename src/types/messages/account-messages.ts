@@ -21,6 +21,7 @@ export type AccountMessages = {
     changeEmail: string;
     changePassword: string;
     linkedAccounts: string;
+    linkedGames: string;
     security: string;
     blockedUsers: string;
     myReports: string;

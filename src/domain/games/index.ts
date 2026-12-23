@@ -37,6 +37,7 @@ export {
   gameOrigin,
   identityReply,
   isFromGameFrame,
+  linkReply,
   parseGameMessage,
   spendReply,
 } from "../../lib/games/game-protocol.js";
@@ -60,6 +61,8 @@ export type { GameEditorDialogProps } from "../../types/domain/games/game-editor
 export type { GameEditorValues } from "../../types/domain/games/game-editor-values.js";
 export type { GameIconProps } from "../../types/domain/games/game-icon-props.js";
 export type { GameImageKind } from "../../types/domain/games/game-image-kind.js";
+export type { GameLinkedItem } from "../../types/domain/games/game-linked-item.js";
+export type { GameLinkResult } from "../../types/domain/games/game-link-result.js";
 export type { GamePlayerProps } from "../../types/domain/games/game-player-props.js";
 export type { GameReviewsSectionProps } from "../../types/domain/games/game-reviews-section-props.js";
 export type { GameShareRequest } from "../../types/domain/games/game-share-request.js";
