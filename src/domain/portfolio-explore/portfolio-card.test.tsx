@@ -28,6 +28,28 @@ describe("card de vitrine", () => {
     expect(container.querySelector('a[href="/portfolio/editar"]')).not.toBeNull();
   });
 
+  it("o resumo da visita completa a frase que o catálogo não manda", () => {
+    act(() =>
+      root.render(
+        <PortfolioCard
+          card={{
+            username: "ana",
+            name: "Ana",
+            avatarUrl: null,
+            title: "Ana Souza",
+            headline: "Ana Souza",
+            preview: { title: "Ana Souza", headline: "Desenho e construo interfaces." },
+            publishedAt: "25/11/2026",
+            href: "/portfolio/ana",
+          }}
+          editorHref="/portfolio/editar"
+        />,
+      ),
+    );
+
+    expect(container.textContent).toContain("Desenho e construo interfaces.");
+  });
+
   it("com vitrine publicada, mostra a primeira frase e abre a página", () => {
     act(() =>
       root.render(
