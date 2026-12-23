@@ -102,6 +102,12 @@ export function AdminMembersSection({
                   {member.username ? `@${member.username}` : messages.deletedAccount} ·{" "}
                   {member.roleLabel} · {member.joinedAtLabel}
                 </p>
+
+                <p className="truncate text-xs text-text-subtle">
+                  {member.lastLoginLabel
+                    ? messages.lastLogin(member.lastLoginLabel)
+                    : messages.neverLoggedIn}
+                </p>
               </div>
 
               {onRemove && (

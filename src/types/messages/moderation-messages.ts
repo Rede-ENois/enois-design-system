@@ -12,6 +12,10 @@ export type ModerationMessages = {
     cancel: string;
     reasonPlaceholder: string;
     reasonTooShort: string;
+    transferReasonPlaceholder: string;
+    transferConfirmTitle: string;
+    transferConfirmBody: (name: string, label: string) => string;
+    transferConfirm: string;
   };
   adminMembersSection: {
     title: (name: string) => string;
@@ -26,6 +30,8 @@ export type ModerationMessages = {
     removeLabel: string;
     deletedAccount: string;
     close: string;
+    lastLogin: (when: string) => string;
+    neverLoggedIn: string;
   };
   adminProfileActionsSection: {
     title: string;

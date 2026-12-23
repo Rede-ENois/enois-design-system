@@ -9,4 +9,9 @@ export type AdminMemberRowData = {
   roleLabel: string;
   /** Already formatted join date. */
   joinedAtLabel: string;
+  /**
+   * Already formatted last login (from the platform's session table); null when the account never
+   * logged in. The row shows the label from the messages, not the raw date.
+   */
+  lastLoginLabel: string | null;
 };

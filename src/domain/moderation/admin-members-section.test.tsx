@@ -14,6 +14,7 @@ const rows: AdminMemberRowData[] = [
     avatar: null,
     roleLabel: "Dono",
     joinedAtLabel: "18/10/2026",
+    lastLoginLabel: "20/12/2026 09:14",
   },
   {
     userId: "u2",
@@ -22,6 +23,7 @@ const rows: AdminMemberRowData[] = [
     avatar: null,
     roleLabel: "Membro",
     joinedAtLabel: "19/10/2026",
+    lastLoginLabel: null,
   },
 ];
 
@@ -42,6 +44,12 @@ function render(overrides: Partial<Parameters<typeof AdminMembersSection>[0]> = 
 }
 
 describe("AdminMembersSection", () => {
+  it("shows the last login of each member and marks who never logged in", () => {
+    const html = render();
+    expect(html).toContain("Último login: 20/12/2026 09:14");
+    expect(html).toContain("Nunca entrou");
+  });
+
   it("shows the total, the roles and the join date of each member", () => {
     const html = render();
     expect(html).toContain("Membros de Grupo Teste");
