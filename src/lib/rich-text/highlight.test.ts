@@ -154,11 +154,13 @@ describe("Kof — a gramática medida do runtime oficial, não Java/Kotlin disfa
     expect(tokens).toContainEqual(of("bool", "type"));
   });
 
-  it(`as reservas que o lexer do Kof recusa (fun, fn, func) saem destacadas`, () => {
-    for (const reserved of ["fun", "fn", "func"]) {
-      expect(highlightCode(`${reserved} teste() { }`, "kof")).toContainEqual(
-        of(reserved, "keyword"),
-      );
+  it("o realce não julga sintaxe: `fun`, `fn`, `func` saem como nome comum em Kof", () => {
+    // Declarar inválido é do runtime; a tabela daqui não toma partido sobre nomes que não conhece.
+    for (const name of ["fun", "fn", "func"]) {
+      const keywords = highlightCode(`${name} teste() { }`, "kof")
+        .filter((token) => token.kind === "keyword")
+        .map((token) => token.text);
+      expect(keywords).not.toContain(name);
     }
   });
 
@@ -181,10 +183,10 @@ describe("Kof — a gramática medida do runtime oficial, não Java/Kotlin disfa
   });
 
   it("Kof e Java têm tabelas diferentes", () => {
-    // `val` é do Kof, não do Java; `fun` é reserva do Kof, no Java é só um nome.
+    // `val` é do Kof, não do Java. Fora das tabelas, `fun` é só um nome nas duas — sem veredito.
     expect(highlightCode("val", "kof")[0].kind).toBe("keyword");
     expect(highlightCode("val", "java")[0].kind).toBe("plain");
-    expect(highlightCode("fun", "kof")[0].kind).toBe("keyword");
+    expect(highlightCode("fun", "kof")[0].kind).toBe("plain");
     expect(highlightCode("fun", "java")[0].kind).toBe("plain");
   });
 });

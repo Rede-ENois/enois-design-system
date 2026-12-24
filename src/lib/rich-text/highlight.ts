@@ -367,12 +367,14 @@ literal: true false null`),
   },
 
   // Kof: a gramática medida do runtime oficial (Kof 0.8.1), não um disfarce de Java/Kotlin. As
-  // declarações não têm palavra-chave (`nome(params) { }`), `fun`/`fn`/`func` são reservas que o
-  // lexer recusa (SG-001), e os tipos aceitam os apelidos minúsculos do catálogo do runtime.
+  // declarações não têm palavra-chave (`nome(params) { }`) e os tipos aceitam os apelidos
+  // minúsculos do catálogo do runtime. O realce é agnóstico de validade: nomes fora da tabela
+  // (`fun`, `fn`, `func`…) saem pintados como qualquer identificador — julgar sintaxe é do
+  // runtime, não deste arquivo.
   kof: {
     rules: [C_SLASH, C_BLOCK, S_DOUBLE, S_SINGLE, ID_PLAIN, NUMBER, OPERATOR],
     words: words(`
-keyword: var val if else while do for switch case default break continue return try catch finally throw this fun fn func
+keyword: var val if else while do for switch case default break continue return try catch finally throw this
 type: String Int Long Double Float Bool Char Byte Short Void Any List Map Set int string long double float bool char byte short void
 literal: true false null
 builtin: print println listOf mapOf setOf arrayOf readLine`),
