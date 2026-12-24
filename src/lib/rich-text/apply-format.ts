@@ -25,8 +25,35 @@ export function applyFormat(
   if (format === "bulletList") return prefixLines(text, start, end, "- ");
   if (format === "quote") return prefixLines(text, start, end, "> ");
   if (format === "link") return insertLink(text, start, end, placeholders.link);
+  if (format === "codeBlock") return applyCodeBlock(text, start, end, placeholders.codeBlock);
 
   return applyInline(text, format, start, end, placeholders[format] ?? "");
+}
+
+/**
+ * Cerca um bloco de código em volta do trecho (ou abre um vazio com o cursor parado).
+ *
+ * O nome da linguagem na linha da cerca sai selecionado: digitar por cima já informa a linguagem,
+ * Enter já cai no código, e quem não informa nada vê o bloco como código puro — não há marcador
+ * solto para limpar se a pessoa só quiser escrever ` ```java ` à mão depois.
+ */
+function applyCodeBlock(
+  text: string,
+  start: number,
+  end: number,
+  placeholder: string,
+): FormatResult {
+  const before = text.slice(0, start);
+  const after = text.slice(end);
+  // Cerca é bloco: começa em linha própria, e o leitor fecha o parágrafo na cerca sozinha — texto
+  // corrido colado nela não renderizaria nada. Em fim de linha basta quebrar; no meio, a cerca pede
+  // a linha em volta para não engolir o parágrafo vizinho.
+  const openPad = before === "" || before.endsWith("\n") ? "" : "\n\n";
+  const closePad = after === "" || after.startsWith("\n") ? "" : "\n\n";
+  const value = `${before}${openPad}\`\`\`${placeholder}\n${text.slice(start, end)}\n\`\`\`${closePad}${after}`;
+  const from = before.length + openPad.length + 3;
+
+  return { value, selectionStart: from, selectionEnd: from + placeholder.length };
 }
 
 /**

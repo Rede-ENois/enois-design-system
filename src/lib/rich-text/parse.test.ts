@@ -223,3 +223,78 @@ describe("parseRichText — o que o GitHub faz e agora funciona aqui", () => {
     expect(parseInline("|sem fim|")[0]).toMatchObject({ kind: "text" });
   });
 });
+
+describe("parseRichText — cerca com linguagem", () => {
+  it("captura a linguagem declarada e deixa o código exatamente como foi escrito", () => {
+    const blocks = parseRichText(
+      'antes\n\n```java\npublic class A {\n    int x = 1; // 2 < & ""\n}\n```\ndepois',
+    );
+
+    expect(blocks.map((block) => block.kind)).toEqual(["paragraph", "codeBlock", "paragraph"]);
+    expect(blocks[1]).toEqual({
+      kind: "codeBlock",
+      lang: "java",
+      text: 'public class A {\n    int x = 1; // 2 < & ""\n}',
+    });
+  });
+
+  it("conteúdo antigo, escrito sem linguagem, continua um codeBlock sem lang", () => {
+    expect(parseRichText("```\nlinha\n```")[0]).toEqual({ kind: "codeBlock", text: "linha" });
+  });
+
+  it("múltiplos blocos no mesmo texto, cada um com a sua linguagem", () => {
+    const blocks = parseRichText(
+      "```js\nconst a = 1;\n```\nno meio do texto\n```python\nx = [1, 2]\n```",
+    );
+
+    const codes = blocks.filter((block) => block.kind === "codeBlock");
+    expect(codes.map((block) => block.lang)).toEqual(["js", "python"]);
+    expect(codes.map((block) => block.text)).toEqual(["const a = 1;", "x = [1, 2]"]);
+  });
+
+  it("dentro da cerca não há markdown: a string de informação é do texto, o corpo é cru", () => {
+    const blocks = parseRichText("```md\n**negrito** e [x](javascript:alert(1))\n```");
+
+    expect(blocks[0].text).toBe("**negrito** e [x](javascript:alert(1))");
+    expect(blocks[0].children).toBeUndefined();
+  });
+
+  it("linha de crase com informação dentro do bloco é conteúdo, não fechamento", () => {
+    const blocks = parseRichText("````\n```java\ncódigo\n```");
+
+    expect(blocks[0].kind).toBe("codeBlock");
+    expect(blocks[0].lang).toBeUndefined();
+    expect(blocks[0].text).toBe("```java\ncódigo\n```");
+  });
+
+  it("a informação pode trazer mais palavras: a linguagem é a primeira", () => {
+    expect(parseRichText("```js title=x\n1\n```")[0]).toMatchObject({ lang: "js" });
+    expect(parseRichText("```   bash  \necho oi\n```")[0]).toMatchObject({ lang: "bash" });
+  });
+
+  it("informação que não é uma palavra de linguagem não vira linguagem", () => {
+    expect(parseRichText("```🔥\n2\n```")[0]).toEqual({ kind: "codeBlock", text: "2" });
+    const fake = parseRichText("```**negrito**\n2\n```")[0];
+    expect(fake.text).toBe("2");
+    expect(fake.lang).toBeUndefined();
+  });
+
+  it("cerca sem fechamento vai até o fim do texto sem quebrar o bloco", () => {
+    const blocks = parseRichText("texto\n```\nnão fecha");
+
+    expect(blocks[0]).toMatchObject({ kind: "paragraph" });
+    expect(blocks[1]).toMatchObject({ kind: "codeBlock", text: "não fecha" });
+  });
+
+  it("indentação complexa e caracteres especiais sobrevivem byte a byte", () => {
+    const code = '\t┌──┐\n  │ 100% ✓ ─┤\náéí\tnull? <b> & "`"';
+    const blocks = parseRichText("```\n" + code + "\n```");
+
+    expect(blocks[blocks.length - 1].text).toBe(code);
+  });
+
+  it("`java` como linguagem só na linha da cerca; no corpo é código normal", () => {
+    const blocks = parseRichText("```java\njava não é tag aqui\n```");
+    expect(blocks[0]).toMatchObject({ lang: "java", text: "java não é tag aqui" });
+  });
+});

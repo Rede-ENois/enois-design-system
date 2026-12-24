@@ -43,7 +43,11 @@ export type PostMessages = {
   linkPreviews: { openLabel: string; webIcon: string };
   inlineMedia: { spoilerReveal: string; openImage: string };
   mediaGrid: { spoilerReveal: string; openImage: string };
-  richText: { spoilerReveal: string };
+  richText: {
+    spoilerReveal: string;
+    /** Etiqueta do bloco de código (Carbon-like): o botão e o rótulo sem linguagem. */
+    codeBlock: { copy: string; copied: string; noLanguage: string };
+  };
   postPage: { frameTitle: string; expand: string; dialogTitle: string; close: string };
   postOwnerMenu: { actions: string; edit: string; delete: string };
   authorInfo: {

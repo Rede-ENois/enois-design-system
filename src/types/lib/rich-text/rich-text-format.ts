@@ -1,3 +1,12 @@
 /** Acoes da barra de formatacao do campo de escrita. */
 export type RichTextFormat =
-  "bold" | "italic" | "strike" | "code" | "heading" | "bulletList" | "quote" | "link" | "spoiler";
+  | "bold"
+  | "italic"
+  | "strike"
+  | "code"
+  | "codeBlock"
+  | "heading"
+  | "bulletList"
+  | "quote"
+  | "link"
+  | "spoiler";
