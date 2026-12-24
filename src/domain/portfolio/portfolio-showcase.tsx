@@ -90,10 +90,18 @@ export function PortfolioShowcase({
       {html && (
         <div className="overflow-hidden rounded-2xl border border-border-soft bg-surface-card">
           {renderHtmlFrame({
+            // A página da vitrine é uma página inteira (quase sempre um `div` de 100% de altura):
+            // o modo de página mede a altura no tamanho real da vitrine, e o quadro cresce até o
+            // conteúdo em vez de virar uma faixa de 256px com só o topo da página.
             html,
             title: author.name,
             className: "min-h-64 w-full border-0",
-            autoHeight: false,
+            autoHeight: true,
+            containerType: true,
+            stretchFirstChild: false,
+            // Teto de leitura: um `height: 100vh` no HTML do autor não realimenta a medida e
+            // empurra a página indefinidamente; o que passar do teto rola dentro do quadro.
+            maxHeight: 2400,
           })}
         </div>
       )}
