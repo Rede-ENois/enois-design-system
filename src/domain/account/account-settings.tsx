@@ -30,7 +30,7 @@ import { PageHeader } from "../../ui/page-header.js";
 import { Switch } from "../../ui/switch.js";
 
 const ROW_CLASS =
-  "flex min-h-12 w-full min-w-0 items-center gap-3.5 px-4 py-3 text-left text-[15px] font-semibold text-text-strong transition hover:bg-surface-2 focus-visible:bg-surface-2 focus-visible:outline-none [&>svg:first-child]:text-text-subtle";
+  "flex min-h-14 w-full min-w-0 items-center gap-3.5 px-4 py-3 text-left text-[15px] font-semibold text-text-strong transition hover:bg-surface-2 focus-visible:bg-surface-2 focus-visible:outline-none [&>svg:first-child]:text-text-subtle";
 
 /**
  * Account settings hub (issue #562): sign-in, privacy and moderation items, and account deletion
@@ -55,22 +55,73 @@ export function AccountSettings({
       <PageHeader title={messages.title} description={messages.description} icon={UserCog} />
 
       <Section title={messages.access}>
-        <Row icon={Mail} label={messages.changeEmail} onClick={onChangeEmail} />
-        <Row icon={KeyRound} label={messages.changePassword} onClick={onChangePassword} />
-        <Row icon={Link2} label={messages.linkedAccounts} onClick={onOpenLinkedAccounts} />
-        <Row icon={ShieldCheck} label={messages.security} href={hrefs.security} />
+        <Row
+          icon={Mail}
+          label={messages.changeEmail}
+          hint={messages.hints.changeEmail}
+          onClick={onChangeEmail}
+        />
+        <Row
+          icon={KeyRound}
+          label={messages.changePassword}
+          hint={messages.hints.changePassword}
+          onClick={onChangePassword}
+        />
+        <Row
+          icon={Link2}
+          label={messages.linkedAccounts}
+          hint={messages.hints.linkedAccounts}
+          onClick={onOpenLinkedAccounts}
+        />
+        <Row
+          icon={ShieldCheck}
+          label={messages.security}
+          hint={messages.hints.security}
+          href={hrefs.security}
+        />
+        {hrefs.linkedGames && (
+          <Row
+            icon={Puzzle}
+            label={messages.linkedGames}
+            hint={messages.hints.linkedGames}
+            href={hrefs.linkedGames}
+          />
+        )}
       </Section>
 
       <Section title={messages.privacy}>
-        <Row icon={ShieldOff} label={messages.blockedUsers} href={hrefs.blockedUsers} />
-        <Row icon={Flag} label={messages.myReports} href={hrefs.myReports} />
-        <Row icon={ShieldAlert} label={messages.sanctions} href={hrefs.sanctions} />
-        {hrefs.guardian && <Row icon={Baby} label={messages.guardian} href={hrefs.guardian} />}
-        {hrefs.mutedUsers && (
-          <Row icon={VolumeX} label={messages.mutedUsers} href={hrefs.mutedUsers} />
-        )}
-        {hrefs.linkedGames && (
-          <Row icon={Puzzle} label={messages.linkedGames} href={hrefs.linkedGames} />
+        <Row
+          icon={ShieldOff}
+          label={messages.blockedUsers}
+          hint={messages.hints.blockedUsers}
+          href={hrefs.blockedUsers}
+        />
+        <Row
+          icon={VolumeX}
+          label={messages.mutedUsers}
+          hint={messages.hints.mutedUsers}
+          href={hrefs.mutedUsers}
+          hidden={!hrefs.mutedUsers}
+        />
+        <Row
+          icon={Flag}
+          label={messages.myReports}
+          hint={messages.hints.myReports}
+          href={hrefs.myReports}
+        />
+        <Row
+          icon={ShieldAlert}
+          label={messages.sanctions}
+          hint={messages.hints.sanctions}
+          href={hrefs.sanctions}
+        />
+        {hrefs.guardian && (
+          <Row
+            icon={Baby}
+            label={messages.guardian}
+            hint={messages.hints.guardian}
+            href={hrefs.guardian}
+          />
         )}
       </Section>
 
@@ -83,14 +134,25 @@ export function AccountSettings({
             <Row
               icon={Bell}
               label={messages.notificationPreferences}
+              hint={messages.hints.notificationPreferences}
               href={hrefs.notificationPreferences}
             />
           )}
           {hrefs.feedPreferences && (
-            <Row icon={Rss} label={messages.feedPreferences} href={hrefs.feedPreferences} />
+            <Row
+              icon={Rss}
+              label={messages.feedPreferences}
+              hint={messages.hints.feedPreferences}
+              href={hrefs.feedPreferences}
+            />
           )}
           {onOpenHealthyUsage && (
-            <Row icon={HeartPulse} label={messages.healthyUsage} onClick={onOpenHealthyUsage} />
+            <Row
+              icon={HeartPulse}
+              label={messages.healthyUsage}
+              hint={messages.hints.healthyUsage}
+              onClick={onOpenHealthyUsage}
+            />
           )}
           {comPreferenciaSpoiler && (
             <ToggleRow
@@ -106,12 +168,23 @@ export function AccountSettings({
 
       {hrefs.supportUs && (
         <Section title={messages.project}>
-          <Row icon={Heart} label={messages.supportUs} href={hrefs.supportUs} />
+          <Row
+            icon={Heart}
+            label={messages.supportUs}
+            hint={messages.hints.supportUs}
+            href={hrefs.supportUs}
+          />
         </Section>
       )}
 
       <Section title={messages.danger}>
-        <Row icon={Trash2} label={messages.deleteAccount} onClick={onDeleteAccount} destructive />
+        <Row
+          icon={Trash2}
+          label={messages.deleteAccount}
+          hint={messages.hints.deleteAccount}
+          onClick={onDeleteAccount}
+          destructive
+        />
       </Section>
     </div>
   );
@@ -132,21 +205,42 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
 function Row({
   icon: Icon,
   label,
+  hint,
   href,
   onClick,
   destructive = false,
+  hidden = false,
 }: {
   icon: LucideIcon;
   label: string;
+  hint?: string;
   href?: string;
   onClick?: () => void;
   destructive?: boolean;
+  hidden?: boolean;
 }) {
+  if (hidden) return null;
+
   const content = (
     <>
       <Icon aria-hidden className="h-5 w-5 shrink-0" />
 
-      <span className="min-w-0 flex-1 truncate">{label}</span>
+      {/* A linha diz o que faz (duas linhas de texto em vez de um rótulo seco): sem isso, "Uso
+          saudável" ou "Penalidades" só se entendiam abrindo. O `truncate` continua só no rótulo. */}
+      <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+        <span className="truncate">{label}</span>
+
+        {hint && (
+          <span
+            className={cn(
+              "text-[13px] font-normal",
+              destructive ? "text-destructive/80" : "text-text-subtle",
+            )}
+          >
+            {hint}
+          </span>
+        )}
+      </span>
 
       <ChevronRight className="h-4 w-4 shrink-0 text-text-subtle" aria-hidden />
     </>

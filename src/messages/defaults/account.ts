@@ -39,6 +39,23 @@ export const accountMessages: AccountMessages = {
     revealSensitiveMedia: "Revelar mídia sensível",
     revealSensitiveMediaHint:
       "Mostra sem o véu as fotos marcadas como sensíveis no feed, no perfil e na colagem.",
+    hints: {
+      changeEmail: "O e-mail que entra na conta e recebe os avisos.",
+      changePassword: "A senha usada para entrar.",
+      linkedAccounts: "Google, Apple e LinkedIn ligados à sua conta.",
+      linkedGames: "Plataformas de jogos que mostram sua atividade.",
+      security: "Verificação, senha de dois fatores e selos.",
+      blockedUsers: "Quem você bloqueou e não vê seus posts.",
+      myReports: "O que você denunciou e em que pé está.",
+      sanctions: "Avisos e punições aplicados à sua conta.",
+      deleteAccount: "Apaga a conta e os seus dados. Não dá para desfazer.",
+      mutedUsers: "Quem não aparece nos seus avisos nem na sua rede.",
+      guardian: "Quem acompanha a conta de um menor de idade.",
+      notificationPreferences: "O que gera aviso e por onde ele chega.",
+      feedPreferences: "Como o feed escolhe e ordena o que você vê.",
+      healthyUsage: "Pausa, limite de tempo e lembrete de descanso.",
+      supportUs: "Ajude a manter o Énóis no ar.",
+    },
   },
   pushToggle: {
     on: "Notificações no celular ativadas",
