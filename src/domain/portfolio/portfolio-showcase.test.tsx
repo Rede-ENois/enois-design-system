@@ -68,6 +68,24 @@ describe("PortfolioShowcase", () => {
     expect(host.querySelector('[data-testid="frame"]')).not.toBeNull();
   });
 
+  it("pede ao quadro que a página cresça até o conteúdo, no modo página", () => {
+    const props: Record<string, unknown>[] = [];
+    render({
+      html: "<p>Olá</p>",
+      renderHtmlFrame: (frameProps) => {
+        props.push(frameProps as unknown as Record<string, unknown>);
+        return <div data-testid="frame" />;
+      },
+    });
+
+    // Sem `autoHeight` o iframe fica numa faixa de 256px com só o topo da página; sem
+    // `containerType` um `div` de 100% de altura mede dentro de uma janela de alguns pixels.
+    expect(props[0]?.autoHeight).toBe(true);
+    expect(props[0]?.containerType).toBe(true);
+    expect(props[0]?.stretchFirstChild).toBe(false);
+    expect(props[0]?.maxHeight).toBeTypeOf("number");
+  });
+
   it("imprime a vitrine pelo gesto do app, e só quando ele oferece", () => {
     render({ html: "<p>Olá</p>" });
     expect(host.textContent).not.toContain(messages.print);
