@@ -142,7 +142,7 @@ export function EditProfileDialog({
       {/* No celular o diálogo sobe até o topo e rola só o corpo: o cabeçalho fica parado e não
           aparece uma segunda barra de rolagem dentro do diálogo (#1453). */}
       <DialogContent className="top-0 max-h-[100dvh] max-w-2xl translate-y-0 overflow-hidden p-0 sm:top-[50%] sm:max-h-[90dvh] sm:translate-y-[-50%]">
-        <DialogHeader className="sticky top-0 z-10 border-b border-border-soft bg-surface-card px-6 pb-4 pt-6">
+        <DialogHeader className="sticky top-0 z-10 items-center gap-2 space-y-0 border-b border-border-soft bg-surface-card px-6 pb-4 pt-6 sm:items-stretch">
           <div className="flex items-center justify-between">
             <DialogTitle className="text-lg font-normal text-text-strong">
               {messages.title}
@@ -152,15 +152,6 @@ export function EditProfileDialog({
               <Button size="sm" variant="outline" onClick={() => onOpenChange(false)}>
                 {tab === "info" ? messages.cancel : messages.close}
               </Button>
-
-              {generalError && (
-                <p
-                  className="mr-auto max-w-[60%] text-xs font-normal text-destructive"
-                  role="alert"
-                >
-                  {generalError}
-                </p>
-              )}
 
               {/* Experiências/formação/certificações têm o próprio "Salvar" por item. Manter o
                   botão do perfil aqui fechava o diálogo e descartava a edição em andamento. */}
@@ -172,10 +163,24 @@ export function EditProfileDialog({
             </div>
           </div>
 
-          <div className="mt-4 flex gap-1 overflow-x-auto text-sm">
+          {/* O erro do "Salvar" vem embaixo do título, com a largura toda. Antes ele dividia a
+              linha com os dois botões em `max-w-[60%]`, e no celular a mensagem quebrava em
+              três linhas ao lado de "Cancelar/Salvar". */}
+          {generalError && (
+            <p className="text-xs font-normal text-destructive" role="alert">
+              {generalError}
+            </p>
+          )}
+
+          {/* No celular as quatro abas não cabem numa linha: antes a tira rolava na horizontal e
+              "Certificações" ficava escondida (nem a letra C aparecia inteira). Agora a barra
+              quebra em duas linhas, com todas as abas à vista em qualquer largura. */}
+          <div className="mt-4 flex flex-wrap gap-1 text-sm">
             {tabs.map((t) => (
               <button
                 key={t.key}
+                type="button"
+                aria-pressed={tab === t.key}
                 onClick={() => onTabChange(t.key)}
                 className={`shrink-0 rounded-full px-3 py-1.5 text-xs font-normal transition ${
                   tab === t.key

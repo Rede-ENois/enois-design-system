@@ -117,3 +117,21 @@ describe("EditProfileDialog rolagem no celular (#1453)", () => {
     expect(header.contains(body!)).toBe(false);
   });
 });
+
+describe("EditProfileDialog abas no celular", () => {
+  // As quatro abas não cabem numa linha de celular: com `overflow-x-auto` a última ("Certificações")
+  // ficava escondida e a pessoa não sabia que existia. A barra agora quebra em linhas.
+  it("quebra a barra de abas em vez de esconder uma aba na rolagem horizontal", async () => {
+    await render(async () => "x");
+
+    const dialog = document.body.querySelector<HTMLElement>('[role="dialog"]')!;
+    const buttons = [...dialog.querySelectorAll("button")];
+    const infoTab = buttons.find((button) => button.textContent === "Informações")!;
+    const tabsBar = infoTab.parentElement!;
+
+    expect(tabsBar.className).toContain("flex-wrap");
+    expect(tabsBar.className).not.toContain("overflow-x-auto");
+    expect(buttons.some((button) => button.textContent === "Certificações")).toBe(true);
+    expect(infoTab.getAttribute("aria-pressed")).toBe("true");
+  });
+});
