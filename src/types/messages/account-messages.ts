@@ -38,6 +38,24 @@ export type AccountMessages = {
     /** Preferência de mídia sensível: linha com interruptor na seção de preferências. */
     revealSensitiveMedia: string;
     revealSensitiveMediaHint: string;
+    /** Texto curto de cada linha: o que a tela faz, sem precisar abrir para descobrir. */
+    hints: {
+      changeEmail: string;
+      changePassword: string;
+      linkedAccounts: string;
+      linkedGames: string;
+      security: string;
+      blockedUsers: string;
+      myReports: string;
+      sanctions: string;
+      deleteAccount: string;
+      mutedUsers: string;
+      guardian: string;
+      notificationPreferences: string;
+      feedPreferences: string;
+      healthyUsage: string;
+      supportUs: string;
+    };
   };
   pushToggle: { on: string; off: string; working: string };
   ageGate: {

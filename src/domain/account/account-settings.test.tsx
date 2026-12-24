@@ -41,7 +41,7 @@ describe("AccountSettings", () => {
     expect(container.querySelector("h1")?.textContent).toBe("Conta e segurança");
 
     const button = (label: string) =>
-      [...container.querySelectorAll("button")].find((b) => b.textContent === label);
+      [...container.querySelectorAll("button")].find((b) => b.textContent?.startsWith(label));
     act(() => button("Alterar e-mail")?.click());
     act(() => button("Excluir conta")?.click());
     expect(onChangeEmail).toHaveBeenCalledOnce();
