@@ -12,6 +12,7 @@ import type { RichTextProps } from "../../types/domain/post/rich-text-props.js";
 import type { RichNode } from "../../types/lib/rich-text/rich-node.js";
 import { AppLink } from "../../ui/app-link.js";
 
+import { CodeBlock } from "./code-block.js";
 import { STICKER_IMAGE_CLASS } from "./editor/editor-dom.js";
 import { mediaBoxStyle, rememberVideoBox } from "./media/media-box.js";
 import { SpoilerMedia } from "./media/spoiler-media.js";
@@ -105,14 +106,7 @@ function renderBlock(
       );
 
     case "codeBlock":
-      return (
-        <pre
-          key={key}
-          className="my-2 overflow-x-auto rounded-xl bg-surface-1 p-3 text-sm leading-relaxed"
-        >
-          <code className="whitespace-pre-wrap break-words">{block.text}</code>
-        </pre>
-      );
+      return <CodeBlock key={key} text={block.text ?? ""} lang={block.lang} />;
 
     case "divider":
       return <hr key={key} className="my-3 border-border-soft" />;

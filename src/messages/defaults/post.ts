@@ -54,7 +54,10 @@ export const postMessages = {
   linkPreviews: { openLabel: "abrir no site", webIcon: "🌐" },
   inlineMedia: { spoilerReveal, openImage },
   mediaGrid: { spoilerReveal, openImage },
-  richText: { spoilerReveal },
+  richText: {
+    spoilerReveal,
+    codeBlock: { copy: "Copiar código", copied: "Copiado", noLanguage: "código" },
+  },
   postPage: {
     frameTitle: "Página publicada no post",
     expand: "Abrir página",
@@ -331,6 +334,7 @@ export const postMessages = {
       italic: "texto em itálico",
       strike: "texto riscado",
       code: "código",
+      codeBlock: "linguagem",
       spoiler: "texto com spoiler",
       link: "texto do link",
     },

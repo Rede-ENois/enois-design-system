@@ -1,4 +1,5 @@
 export { CaughtUpDivider } from "./caught-up-divider.js";
+export { CodeBlock } from "./code-block.js";
 export { ComposerDraftStatus } from "./composer-draft-status.js";
 export { ComposerCrossPost } from "./composer-cross-post.js";
 export { ComposerLauncher } from "./composer-launcher.js";
@@ -67,6 +68,7 @@ export {
 } from "../../lib/shared-links.js";
 export type { CaughtUpDividerProps } from "../../types/domain/post/caught-up-divider-props.js";
 export type { AuthorInfoProps } from "../../types/domain/post/author-info-props.js";
+export type { CodeBlockProps } from "../../types/domain/post/code-block-props.js";
 export type { CommentItemData } from "../../types/domain/post/comment-item-data.js";
 export type { CommentItemProps } from "../../types/domain/post/comment-item-props.js";
 export type { CommentMediaDraft } from "../../types/domain/post/comment-media-draft.js";

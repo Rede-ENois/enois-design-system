@@ -4,6 +4,8 @@ export type FormatPlaceholders = {
   italic: string;
   strike: string;
   code: string;
+  /** Nome da linguagem que entra na linha da cerca; selecionado, para ser digitado por cima. */
+  codeBlock: string;
   spoiler: string;
   link: string;
 };

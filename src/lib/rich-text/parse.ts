@@ -46,7 +46,12 @@ const QUOTE = /^>\s?(.*)$/;
 const DIVIDER = /^\s*([-*_])\1{2,}\s*$/;
 const BULLET = /^(\s*)[-*+]\s+(.*)$/;
 const ORDERED = /^(\s*)\d+[.)]\s+(.*)$/;
-const FENCE = /^\s*```/;
+/** Abre bloco de código: a crase inicial, o tamanho da cerca e a string de informação (`java`, `sql título=x`). */
+const FENCE = /^\s*(`{3,})(.*)$/;
+/** Fecha só uma cerca sem informação e com pelo menos o tamanho da de abertura (regra do GFM). */
+const FENCE_CLOSE = (size: number) => new RegExp(`^\\s*\`{${size},}\\s*$`);
+/** Informação válida de linguagem: uma palavra simples no começo da linha (`js`, `c++`, `c#`). */
+const FENCE_LANG = /^[A-Za-z][A-Za-z0-9_+#.-]*$/;
 /** `- [ ] texto` / `- [x] texto`: item com caixa de marcar (o "task list" do GitHub). */
 const TASK = /^\[([ xX])\]\s+(.*)$/;
 /** `| a | b |` seguido de `| --- | --- |` é tabela; uma linha com pipe sozinha é só texto. */
@@ -100,16 +105,28 @@ export function parseRichText(content: string): RichNode[] {
   for (let index = 0; index < lines.length; index += 1) {
     const line = lines[index];
 
-    if (FENCE.test(line)) {
+    const fence = FENCE.exec(line);
+    if (fence) {
       flushParagraph();
       stack.length = 0;
+      // A string de informação é do texto, não markdown: `**java**` ali não vira negrito, e o que
+      // não é uma palavra de linguagem (crase, pontuação, emoji) deixa de ser cerca (falso
+      // positivo: "```--help" é linha de saída colada, não bloco de código).
+      const info = fence[2].trim();
+      const candidate = info.split(/\s/)[0];
+      const lang = candidate && FENCE_LANG.test(candidate) ? candidate : undefined;
+      const close = FENCE_CLOSE(fence[1].length);
       const body: string[] = [];
       index += 1;
-      while (index < lines.length && !FENCE.test(lines[index])) {
+      while (index < lines.length && !close.test(lines[index])) {
         body.push(lines[index]);
         index += 1;
       }
-      blocks.push({ kind: "codeBlock", text: body.join("\n") });
+      blocks.push(
+        lang
+          ? { kind: "codeBlock", text: body.join("\n"), lang }
+          : { kind: "codeBlock", text: body.join("\n") },
+      );
       continue;
     }
 

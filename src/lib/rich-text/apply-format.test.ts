@@ -8,6 +8,7 @@ const placeholders = {
   italic: "italico",
   strike: "riscado",
   code: "codigo",
+  codeBlock: "linguagem",
   spoiler: "spoiler",
   link: "texto",
 };
@@ -157,5 +158,28 @@ describe("applyFormat: formatos inline", () => {
 
     expect(resultado.value).toBe("_**a**_ e b");
     expect(formatos(resultado.value)).toEqual(["italic", "bold"]);
+  });
+});
+
+describe("applyFormat: bloco de código", () => {
+  it("com o cursor parado abre a cerca com a linguagem selecionada", () => {
+    expect(applyFormat("", 0, 0, "codeBlock", placeholders)).toEqual({
+      value: "```linguagem\n\n```",
+      selectionStart: 3,
+      selectionEnd: 12,
+    });
+  });
+
+  it("com texto selecionado cerca o trecho sem tocar nele", () => {
+    const result = applyFormat("oi código ali tchau", 3, 13, "codeBlock", placeholders);
+
+    expect(result.value).toBe("oi \n\n```linguagem\ncódigo ali\n```\n\n tchau");
+    expect(result.value.slice(result.selectionStart, result.selectionEnd)).toBe("linguagem");
+  });
+
+  it("na linha recém-quebrada não dobra espaço em branco", () => {
+    const result = applyFormat("linha1\n", 7, 7, "codeBlock", placeholders);
+
+    expect(result.value).toBe("linha1\n```linguagem\n\n```");
   });
 });

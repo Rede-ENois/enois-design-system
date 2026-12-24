@@ -7,6 +7,7 @@ import {
   Link2,
   List,
   Quote,
+  SquareCode,
   Strikethrough,
 } from "lucide-react";
 
@@ -24,6 +25,9 @@ const ACTIONS: { format: RichTextFormat; icon: typeof Bold }[] = [
   { format: "bulletList", icon: List },
   { format: "quote", icon: Quote },
   { format: "code", icon: Code },
+  // O bloco vai logo depois do código inline: os dois são "código", e a cerca que ele escreve é a
+  // mesma que o autor pode digitar à mão.
+  { format: "codeBlock", icon: SquareCode },
   { format: "link", icon: Link2 },
   { format: "spoiler", icon: EyeOff },
 ];

@@ -31,6 +31,8 @@ export type RichNode = {
     | "spoiler";
   /** Texto do nó (inline) ou do bloco de código. */
   text?: string;
+  /** Linguagem declarada na cerca (```` ```java ````); ausente quando o autor não informou. */
+  lang?: string;
   /** Destino do link, ou o endereço da imagem. */
   href?: string;
   /** Nível do título (1 a 3). */

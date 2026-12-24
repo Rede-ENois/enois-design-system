@@ -10,6 +10,7 @@ export const editorMessages: EditorMessages = {
       bulletList: "Lista",
       quote: "Citação",
       code: "Código",
+      codeBlock: "Bloco de código",
       link: "Link",
       spoiler: "Spoiler",
     },
