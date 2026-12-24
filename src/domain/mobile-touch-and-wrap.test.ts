@@ -91,8 +91,13 @@ describe("a dynamic value does not squeeze the truncated text beside it", () => 
 });
 
 describe("user text breaks a long word instead of widening the page", () => {
+  // O bloco de código cercado saiu daqui: ele não quebra mais palavra — rola na horizontal
+  // dentro do CodeBlock, que é o guardado no próximo teste.
+  it("a fenced code block scrolls instead of widening the page", () => {
+    expect(source("post/code-block.tsx")).toMatch(/className="overflow-x-auto">/);
+  });
+
   it.each([
-    ["post/rich-text.tsx", /<code className="([^"]*)">\{block\.text\}/],
     ["games/game-detail.tsx", /<p className="([^"]*)">\s*\{achievement\.texto\}/],
     ["games/game-detail.tsx", /<p className="([^"]*)">\s*\{g\.description\}/],
     ["games/game-detail.tsx", /<p className="([^"]*)">\s*\{update\.body\}/],
