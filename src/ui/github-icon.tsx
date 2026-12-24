@@ -6,11 +6,18 @@ import type { ComponentProps } from "react";
  * O lucide-react tirou os icones de marca na v1 (o `Github` nao existe mais la). Como o app so
  * usa esse icone para linkar para o repositorio do projeto — uso de logo apontando para a marca,
  * que e o caso previsto pelas regras da marca — o desenho fica aqui, em um componente proprio.
+ *
+ * O path e o `mark-github-16` do Octicons (Primer). O desenho que estava aqui antes tinha um
+ * numero colado no meio (`1.48.54A5.1`), o parser SVG cortava o path no meio e o icone saia como
+ * um arco de "boca" em vez da marca — com erro no console do navegador a cada pagina que usa.
  */
+export const GITHUB_ICON_PATH =
+  "M6.766 11.328c-2.063-.25-3.516-1.734-3.516-3.656 0-.781.281-1.625.75-2.188-.203-.515-.172-1.609.063-2.062.625-.078 1.468.25 1.968.703.594-.187 1.219-.281 1.985-.281.765 0 1.39.094 1.953.265.484-.437 1.344-.765 1.969-.687.218.422.25 1.515.046 2.047.5.593.766 1.39.766 2.203 0 1.922-1.453 3.375-3.547 3.64.531.344.89 1.094.89 1.954v1.625c0 .468.391.734.86.547C13.781 14.359 16 11.53 16 8.03 16 3.61 12.406 0 7.984 0 3.563 0 0 3.61 0 8.031a7.88 7.88 0 0 0 5.172 7.422c.422.156.828-.125.828-.547v-1.25c-.219.094-.5.156-.75.156-1.031 0-1.64-.562-2.078-1.609-.172-.422-.36-.672-.719-.719-.187-.015-.25-.093-.25-.187 0-.188.313-.328.625-.328.453 0 .844.281 1.25.86.313.452.64.655 1.031.655s.641-.14 1-.5c.266-.265.47-.5.657-.656";
+
 export function GithubIcon({ className, ...props }: ComponentProps<"svg">) {
   return (
     <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden className={className} {...props}>
-      <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.27-2.53-.49-1.19-.94-1.49-1.51-.13-.22-.33-.26-.5-.01-.13-.01-.25-.01-.36.01-.24.16-.44.28-.54-1.19-.13-2.46-.6-2.46-2.65 0-.59.21-1.06.56-1.44-.06-.13-.24-.68-.26-1.32 0 0 .45-.15 1.48.54A5.1 5.1 0 018 5.1c.46 0 .96.06 1.41.17 1.03-.69 1.48-.54 1.48-.54.02.64.1 1.19.26 1.32.35.38.56.85.56 1.44 0 2.05-1.28 2.52-2.47 2.65.2.16.37.48.37.96 0 .69-.01 1.27-.01 1.44 0 .21.15.46.55.38A8.01 8.01 0 0016 8c0-4.42-3.58-8-8-8z" />
+      <path d={GITHUB_ICON_PATH} />
     </svg>
   );
 }
