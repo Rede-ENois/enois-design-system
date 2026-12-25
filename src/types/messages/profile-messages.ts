@@ -20,6 +20,8 @@ export type ProfileMessages = {
     showRanking: string;
     showRankingHint: string;
     tabs: { info: string; experiences: string; education: string; certifications: string };
+    /** Nome acessível da tira de abas (tablist) do diálogo. */
+    tabsLabel: string;
     fields: {
       name: string;
       username: string;

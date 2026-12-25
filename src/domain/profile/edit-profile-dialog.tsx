@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { type KeyboardEvent, useId, useRef, useState } from "react";
 
 import { Pencil, Plus, Trash2 } from "lucide-react";
 
@@ -9,6 +9,7 @@ import type { EditProfileDialogProps } from "../../types/domain/profile/edit-pro
 import type { EditProfileFieldProps } from "../../types/domain/profile/edit-profile-field-props.js";
 import type { EditProfileListItem } from "../../types/domain/profile/edit-profile-list-item.js";
 import type { EditProfileSubListProps } from "../../types/domain/profile/edit-profile-sub-list-props.js";
+import type { EditProfileTabOption } from "../../types/domain/profile/edit-profile-tab-option.js";
 import type { EditProfileTab } from "../../types/domain/profile/edit-profile-tab.js";
 import { Button } from "../../ui/button.js";
 import { DateTextInput } from "../../ui/date-text-input.js";
@@ -128,39 +129,91 @@ export function EditProfileDialog({
     else setGeneralError(error.message);
   };
 
-  const tabs: { key: EditProfileTab; label: string }[] = [
+  const bodyRef = useRef<HTMLDivElement>(null);
+  const tabRefs = useRef<Partial<Record<EditProfileTab, HTMLButtonElement | null>>>({});
+  const tabsId = useId();
+  // O cabeçalho tem dois jogos de botões (linha do título no desktop, linha própria no celular);
+  // cada um só aparece no seu breakpoint. Os dois ficam no DOM para não depender de matchMedia.
+  const titleActions = (extra: string) => (
+    <>
+      <Button size="sm" variant="outline" className={extra} onClick={() => onOpenChange(false)}>
+        {tab === "info" ? messages.cancel : messages.close}
+      </Button>
+
+      {/* Experiências/formação/certificações têm o próprio "Salvar" por item. Manter o botão do
+          perfil aqui fechava o diálogo e descartava a edição em andamento. */}
+      {tab === "info" && (
+        <Button size="sm" className={extra} onClick={handleSave} disabled={savePending}>
+          {savePending ? messages.saving : messages.save}
+        </Button>
+      )}
+    </>
+  );
+
+  const tabs: EditProfileTabOption[] = [
     { key: "info", label: messages.tabs.info },
     { key: "experiences", label: messages.tabs.experiences },
     { key: "education", label: messages.tabs.education },
     { key: "certifications", label: messages.tabs.certifications },
   ];
 
+  // Trocar de aba recomeça a leitura pelo topo: o corpo é o mesmo elemento nos quatro separadores,
+  // então sem isso a rolagem de "Informações" (que é a mais comprida) levava a pessoa para o meio
+  // de "Educação", fora da primeira linha.
+  const selectTab = (next: EditProfileTab) => {
+    if (next === tab) return;
+    onTabChange(next);
+    if (bodyRef.current) bodyRef.current.scrollTop = 0;
+  };
+
+  // Setas trocam de aba e levam o foco junto (padrão de tablist); Home/End vão para as pontas.
+  const handleTabKey = (event: KeyboardEvent<HTMLButtonElement>, key: EditProfileTab) => {
+    const index = tabs.findIndex((option) => option.key === key);
+    const last = tabs.length - 1;
+    const target =
+      event.key === "ArrowRight"
+        ? index === last
+          ? 0
+          : index + 1
+        : event.key === "ArrowLeft"
+          ? index === 0
+            ? last
+            : index - 1
+          : event.key === "Home"
+            ? 0
+            : event.key === "End"
+              ? last
+              : null;
+    if (target === null) return;
+    event.preventDefault();
+    const next = tabs[target];
+    selectTab(next.key);
+    tabRefs.current[next.key]?.focus();
+  };
+
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       {children && <DialogTrigger asChild>{children}</DialogTrigger>}
 
-      {/* No celular o diálogo sobe até o topo e rola só o corpo: o cabeçalho fica parado e não
-          aparece uma segunda barra de rolagem dentro do diálogo (#1453). */}
-      <DialogContent className="top-0 max-h-[100dvh] max-w-2xl translate-y-0 overflow-hidden p-0 sm:top-[50%] sm:max-h-[90dvh] sm:translate-y-[-50%]">
-        <DialogHeader className="sticky top-0 z-10 items-center gap-2 space-y-0 border-b border-border-soft bg-surface-card px-6 pb-4 pt-6 sm:items-stretch">
-          <div className="flex items-center justify-between">
-            <DialogTitle className="text-lg font-normal text-text-strong">
+      {/* O diálogo é uma coluna flex presa na altura máxima: o cabeçalho e as abas têm altura
+          própria (`shrink-0`) e só o corpo, `min-h-0 flex-1`, rola. Antes o DialogContent era um
+          grid de uma linha `auto` e o corpo, com `overflow-y-auto` mas sem altura limitada, crescia
+          até o conteúdo inteiro: nada rolava e o resto do formulário ficava cortado pelo
+          `overflow-hidden` do diálogo. */}
+      <DialogContent
+        hideClose
+        className="top-0 flex max-h-[100dvh] max-w-2xl translate-y-0 flex-col gap-0 overflow-hidden p-0 sm:top-[50%] sm:max-h-[90dvh] sm:translate-y-[-50%]"
+      >
+        <DialogHeader className="flex shrink-0 flex-col gap-2 space-y-0 border-b border-border-soft bg-surface-card px-6 pb-4 pt-6 sm:items-stretch">
+          {/* O X padrão do DialogContent sai de cena: no celular ele ficava em cima do "Salvar",
+              no canto direito do cabeçalho. Fechar é "Cancelar/Fechar" ao lado do título no
+              desktop e, no celular, a linha própria de botões logo abaixo das abas. */}
+          <div className="flex items-center justify-between gap-3 sm:pr-6">
+            <DialogTitle className="min-w-0 truncate text-lg font-normal text-text-strong">
               {messages.title}
             </DialogTitle>
 
-            <div className="flex items-center gap-2">
-              <Button size="sm" variant="outline" onClick={() => onOpenChange(false)}>
-                {tab === "info" ? messages.cancel : messages.close}
-              </Button>
-
-              {/* Experiências/formação/certificações têm o próprio "Salvar" por item. Manter o
-                  botão do perfil aqui fechava o diálogo e descartava a edição em andamento. */}
-              {tab === "info" && (
-                <Button size="sm" onClick={handleSave} disabled={savePending}>
-                  {savePending ? messages.saving : messages.save}
-                </Button>
-              )}
-            </div>
+            <div className="hidden shrink-0 items-center gap-2 sm:flex">{titleActions("")}</div>
           </div>
 
           {/* O erro do "Salvar" vem embaixo do título, com a largura toda. Antes ele dividia a
@@ -174,15 +227,28 @@ export function EditProfileDialog({
 
           {/* No celular as quatro abas não cabem numa linha: antes a tira rolava na horizontal e
               "Certificações" ficava escondida (nem a letra C aparecia inteira). Agora a barra
-              quebra em duas linhas, com todas as abas à vista em qualquer largura. */}
-          <div className="mt-4 flex flex-wrap gap-1 text-sm">
+              quebra em duas linhas, com todas as abas à vista em qualquer largura. Cada aba é um
+              tab de verdade (setas, Home e End trocam, foco visível) e aponta para o corpo. */}
+          <div
+            role="tablist"
+            aria-label={messages.tabsLabel}
+            className="mt-2 flex flex-wrap gap-1 text-sm"
+          >
             {tabs.map((t) => (
               <button
                 key={t.key}
+                ref={(node) => {
+                  tabRefs.current[t.key] = node;
+                }}
+                id={`${tabsId}-${t.key}`}
                 type="button"
-                aria-pressed={tab === t.key}
-                onClick={() => onTabChange(t.key)}
-                className={`shrink-0 rounded-full px-3 py-1.5 text-xs font-normal transition ${
+                role="tab"
+                aria-selected={tab === t.key}
+                aria-controls={`${tabsId}-panel`}
+                tabIndex={tab === t.key ? 0 : -1}
+                onClick={() => selectTab(t.key)}
+                onKeyDown={(event) => handleTabKey(event, t.key)}
+                className={`min-h-11 shrink-0 rounded-full px-3.5 text-xs font-normal transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50 sm:min-h-8 ${
                   tab === t.key
                     ? "bg-surface-2 text-primary"
                     : "text-text-subtle hover:bg-surface-3 hover:text-text-strong"
@@ -192,9 +258,21 @@ export function EditProfileDialog({
               </button>
             ))}
           </div>
+
+          {/* No celular os mesmos botões do cabeçalho descem para uma linha própria: "Editar
+              perfil" + Cancelar + Salvar numa linha só não cabem em 390px, e o título ficava
+              espremido entre os dois botões. "Salvar" à direita é onde o polegar o procura. */}
+          <div className="flex gap-2 sm:hidden">{titleActions("min-h-11 flex-1")}</div>
         </DialogHeader>
 
-        <div className="min-h-0 space-y-6 overflow-y-auto px-6 pb-6 pt-4">
+        <div
+          ref={bodyRef}
+          id={`${tabsId}-panel`}
+          role="tabpanel"
+          aria-labelledby={`${tabsId}-${tab}`}
+          tabIndex={0}
+          className="min-h-0 flex-1 space-y-6 overflow-y-auto overscroll-contain scrollbar-on-hover px-6 pb-6 pt-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary/40"
+        >
           {tab === "info" && (
             <div className="space-y-5">
               <Field label={messages.fields.name}>

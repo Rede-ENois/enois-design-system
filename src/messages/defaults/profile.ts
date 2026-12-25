@@ -25,6 +25,7 @@ export const profileMessages: ProfileMessages = {
       education: "Educação",
       certifications: "Certificações",
     },
+    tabsLabel: "Seções do perfil",
     fields: {
       name: "Nome",
       username: "Username (URL do perfil)",
