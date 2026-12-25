@@ -364,6 +364,9 @@ npm run build            # tsc to dist/, one module per component
 
 GPL-3.0, same as `enois-frontend`.
 
+The software is provided **"as is"**, with no warranty and no liability of the maintainers for how
+third parties use it — see [`DISCLAIMER.md`](DISCLAIMER.md).
+
 <!-- Alinhamento de 2026-11-25: reemite a release para o front receber o aviso ds-release depois de
      uma falha do token. Apagar na próxima mudança de código. -->
 
