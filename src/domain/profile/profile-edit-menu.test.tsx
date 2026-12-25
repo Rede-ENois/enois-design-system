@@ -81,6 +81,21 @@ describe("ProfileEditMenu", () => {
     expect(entry("Portfólio")!.getAttribute("href")).toBe("/portfolio/editar");
   });
 
+  it("points both appearance entries to the unified page when the app gives the href", () => {
+    const actions = render({
+      appearanceHref: "/conta/aparencia",
+      lookHref: "/conta/aparencia",
+    });
+    act(() => trigger().click());
+
+    expect(entry("Aparência do perfil")!.getAttribute("href")).toBe("/conta/aparencia");
+    expect(entry("Cores da interface")!.getAttribute("href")).toBe("/conta/aparencia");
+
+    act(() => entry("Aparência do perfil")!.click());
+    expect(actions.onEditLook).not.toHaveBeenCalled();
+    expect(entry("Aparência do perfil")).toBeUndefined();
+  });
+
   it("closes and reports the pick", () => {
     const actions = render();
     act(() => trigger().click());
