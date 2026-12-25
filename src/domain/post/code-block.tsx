@@ -32,7 +32,9 @@ export function CodeBlock({ text, lang, className }: CodeBlockProps) {
   );
 
   const tokens = useMemo(() => highlightCode(text, lang), [text, lang]);
-  const lineCount = useMemo(() => text.split("\n").length, [text]);
+  // Uma quebra no fim (`a\n`) não cria uma linha nova: contar o `split` a seco pintava um número
+  // a mais ao lado de um nada, e o último número ficava sem texto correspondente.
+  const lineCount = useMemo(() => text.replace(/\n$/, "").split("\n").length, [text]);
   const numbered = lineCount > 1;
 
   const copy = () => {
@@ -74,7 +76,9 @@ export function CodeBlock({ text, lang, className }: CodeBlockProps) {
           {numbered && (
             <span
               aria-hidden
-              className="sticky left-0 shrink-0 select-none border-r border-border-soft bg-surface-2 py-2 pl-3 pr-2 text-right text-xs text-text-date"
+              // `leading-6` igual ao do código: com o entrelinha padrão do `text-xs` (16px) contra
+              // 24px do código, o número sumia de baixo da linha em poucos itens.
+              className="sticky left-0 shrink-0 select-none border-r border-border-soft bg-surface-2 py-2 pl-3 pr-2 text-right text-xs leading-6 text-text-date"
             >
               {Array.from({ length: lineCount }, (_, i) => (
                 <span key={i} className="block">
