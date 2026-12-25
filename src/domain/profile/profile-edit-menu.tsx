@@ -62,6 +62,8 @@ export function ProfileEditMenu({
   onEditBioHtml,
   onEditAppearance,
   onEditLook,
+  appearanceHref,
+  lookHref,
   photoBusy = false,
   coverBusy = false,
   professional,
@@ -142,20 +144,34 @@ export function ProfileEditMenu({
       </Group>
 
       <Group title={messages.groups.look}>
-        <button type="button" onClick={pick(onEditLook)} className={ITEM_CLASS}>
-          <Sparkles aria-hidden />
-          <Label text={messages.look} hint={messages.lookHint} />
-        </button>
+        {lookHref ? (
+          <AppLink href={lookHref} onClick={() => setOpen(false)} className={ITEM_CLASS}>
+            <Sparkles aria-hidden />
+            <Label text={messages.look} hint={messages.lookHint} />
+          </AppLink>
+        ) : (
+          <button type="button" onClick={pick(onEditLook)} className={ITEM_CLASS}>
+            <Sparkles aria-hidden />
+            <Label text={messages.look} hint={messages.lookHint} />
+          </button>
+        )}
 
         <button type="button" onClick={pick(onEditBioHtml)} className={ITEM_CLASS}>
           <Code2 aria-hidden />
           <Label text={messages.bioHtml} hint={messages.bioHtmlHint} />
         </button>
 
-        <button type="button" onClick={pick(onEditAppearance)} className={ITEM_CLASS}>
-          <Palette aria-hidden />
-          <Label text={messages.appearance} hint={messages.appearanceHint} />
-        </button>
+        {appearanceHref ? (
+          <AppLink href={appearanceHref} onClick={() => setOpen(false)} className={ITEM_CLASS}>
+            <Palette aria-hidden />
+            <Label text={messages.appearance} hint={messages.appearanceHint} />
+          </AppLink>
+        ) : (
+          <button type="button" onClick={pick(onEditAppearance)} className={ITEM_CLASS}>
+            <Palette aria-hidden />
+            <Label text={messages.appearance} hint={messages.appearanceHint} />
+          </button>
+        )}
       </Group>
     </div>
   );

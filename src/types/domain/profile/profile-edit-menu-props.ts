@@ -9,6 +9,14 @@ export type ProfileEditMenuProps = {
   onEditAppearance: () => void;
   /** The theme visitors see on the profile. */
   onEditLook: () => void;
+  /**
+   * Where the single "Aparência e personalização" page lives. When set, both appearance entries
+   * open that page instead of calling `onEditAppearance`/`onEditLook`, so the app has one place for
+   * theme, look and the rest of the personalization.
+   */
+  appearanceHref?: string;
+  /** Where "Aparência do perfil" goes when the app has a single appearance page. */
+  lookHref?: string;
   /** Avatar or cover upload in progress: their entries say so and wait. */
   photoBusy?: boolean;
   coverBusy?: boolean;
