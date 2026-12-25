@@ -2,6 +2,7 @@ import { useState } from "react";
 
 import type { Meta, StoryObj } from "@storybook/react-vite";
 
+import { AccountAppearance } from "./account-appearance.js";
 import { AccountMenu } from "./account-menu.js";
 import { AccountSettings } from "./account-settings.js";
 import { AgeGate } from "./age-gate.js";
@@ -79,6 +80,7 @@ export const Settings: StoryObj = {
         feedPreferences: "#",
         supportUs: "#",
         linkedGames: "#",
+        appearance: "#",
       }}
       onChangeEmail={() => {}}
       onChangePassword={() => {}}
@@ -203,4 +205,67 @@ export const BlockUser: StoryObj = {
       />
     );
   },
+};
+
+/** Página única de "Aparência e personalização": o tema do app, a vitrine, bem-estar, avisos e privacidade. */
+export const Appearance: StoryObj = {
+  render: () => (
+    <AccountAppearance
+      backHref="#"
+      appTheme={{
+        mode: "light",
+        onModeChange: () => {},
+        settings: {
+          accent: { hue: 262, chroma: 0.16, lightness: 0.5 },
+          background: { hue: 262, chroma: 0.02 },
+        },
+        onSettingsChange: () => {},
+        collectionId: null,
+        activeCollection: null,
+        onCollectionSelect: () => {},
+        onCollectionPreview: () => {},
+        widgetBackground: null,
+        onWidgetBackgroundChange: () => {},
+        pageBackground: null,
+        onPageBackgroundChange: () => {},
+        onExport: () => {},
+        onImport: () => {},
+        fileStatus: null,
+        onSell: () => {},
+        onReset: () => {},
+      }}
+      profileLook={{
+        value: {
+          social: {
+            theme: null,
+            font: null,
+            header: null,
+            borders: null,
+            decoration: null,
+            accent: null,
+            textures: null,
+          },
+          professional: {
+            theme: null,
+            font: null,
+            header: null,
+            borders: null,
+            decoration: null,
+            accent: null,
+            textures: null,
+          },
+        },
+        onSave: () => {},
+      }}
+      wellbeing={
+        <p className="text-sm text-muted-foreground">
+          Uso saudável e personalização do app aparecem aqui.
+        </p>
+      }
+      notifications={
+        <p className="text-sm text-muted-foreground">Avisos e notificações do app aparecem aqui.</p>
+      }
+      privacy={{ revealSensitiveMedia: false, onToggleRevealSensitiveMedia: () => {} }}
+    />
+  ),
 };

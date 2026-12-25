@@ -20,6 +20,7 @@ export type AccountMessages = {
     danger: string;
     changeEmail: string;
     changePassword: string;
+    appearance: string;
     linkedAccounts: string;
     linkedGames: string;
     security: string;
@@ -42,6 +43,7 @@ export type AccountMessages = {
     hints: {
       changeEmail: string;
       changePassword: string;
+      appearance: string;
       linkedAccounts: string;
       linkedGames: string;
       security: string;
@@ -56,6 +58,25 @@ export type AccountMessages = {
       healthyUsage: string;
       supportUs: string;
     };
+  };
+  /** Página única de "Aparência e personalização": tema do app, perfil, bem-estar, avisos e privacidade. */
+  accountAppearance: {
+    title: string;
+    description: string;
+    back: string;
+    sectionsLabel: string;
+    appTheme: string;
+    appThemeHint: string;
+    profileLook: string;
+    profileLookHint: string;
+    wellbeing: string;
+    wellbeingHint: string;
+    notifications: string;
+    notificationsHint: string;
+    privacy: string;
+    privacyHint: string;
+    revealSensitiveMedia: string;
+    revealSensitiveMediaHint: string;
   };
   pushToggle: { on: string; off: string; working: string };
   ageGate: {

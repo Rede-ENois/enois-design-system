@@ -12,6 +12,7 @@ import {
   Link2,
   type LucideIcon,
   Mail,
+  Palette,
   Puzzle,
   Rss,
   ShieldAlert,
@@ -67,6 +68,22 @@ export function AccountSettings({
           hint={messages.hints.changePassword}
           onClick={onChangePassword}
         />
+        {hrefs.appearance && (
+          <Row
+            icon={Palette}
+            label={messages.appearance}
+            hint={messages.hints.appearance}
+            href={hrefs.appearance}
+          />
+        )}
+        {hrefs.linkedGames && (
+          <Row
+            icon={Puzzle}
+            label={messages.linkedGames}
+            hint={messages.hints.linkedGames}
+            href={hrefs.linkedGames}
+          />
+        )}
         <Row
           icon={Link2}
           label={messages.linkedAccounts}
@@ -79,14 +96,6 @@ export function AccountSettings({
           hint={messages.hints.security}
           href={hrefs.security}
         />
-        {hrefs.linkedGames && (
-          <Row
-            icon={Puzzle}
-            label={messages.linkedGames}
-            hint={messages.hints.linkedGames}
-            href={hrefs.linkedGames}
-          />
-        )}
       </Section>
 
       <Section title={messages.privacy}>

@@ -2,6 +2,11 @@
 export type AccountSettingsProps = {
   hrefs: {
     security: string;
+    /**
+     * Aparência e personalização: tema do app, aparência do perfil, uso saudável e avisos,
+     * tudo num lugar só. A linha só aparece quando o app a informa.
+     */
+    appearance?: string;
     blockedUsers: string;
     myReports: string;
     sanctions: string;
