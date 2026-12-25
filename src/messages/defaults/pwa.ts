@@ -7,6 +7,7 @@ export const pwaMessages: PwaMessages = {
     description: "Abra direto da tela inicial e receba notificações.",
     action: "Instalar",
     close: "Fechar convite de instalação",
+    popupHint: "Gratuito, fica na sua tela inicial como qualquer app.",
     iosTitle: "Instalar no iPhone",
     iosIntro: "Para instalar o app no seu iPhone, siga estes passos:",
     iosStepShareBefore: "Toque no ícone de",
