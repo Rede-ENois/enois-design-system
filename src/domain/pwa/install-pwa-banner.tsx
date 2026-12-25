@@ -14,6 +14,11 @@ import {
 /**
  * Convite para instalar o app. The app decides when it shows (install prompt, iOS, engagement)
  * and what installing does; this draws the invite and the iOS "Add to Home Screen" steps.
+ *
+ * `layout="popup"` is the mobile-browser invite: a sheet anchored to the bottom over a dimmed
+ * page, with the app icon, the title and one prominent install button. The button calls
+ * `onInstall`, which asks the browser to install directly; the iOS steps dialog stays the
+ * fallback for the one platform that has no programmatic install.
  */
 export function InstallPwaBanner({
   showBanner,
@@ -21,12 +26,59 @@ export function InstallPwaBanner({
   onClose,
   iosStepsOpen,
   onCloseIosSteps,
+  layout = "banner",
 }: InstallPwaBannerProps) {
   const messages = useMessages().installPwaBanner;
 
   return (
     <>
-      {showBanner && (
+      {showBanner && layout === "popup" && (
+        <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/60 sm:items-center">
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label={messages.ariaLabel}
+            className="w-full max-w-sm rounded-t-3xl border border-border-soft bg-surface-card p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] shadow-lg animate-in fade-in-0 slide-in-from-bottom-8 sm:rounded-3xl sm:pb-5"
+          >
+            <div className="flex items-start justify-between gap-2">
+              {/* Served by the app (public/icons). */}
+              <img
+                src="/icons/brand-icon-192.png"
+                alt=""
+                className="h-14 w-14 shrink-0 rounded-2xl"
+              />
+
+              <button
+                type="button"
+                onClick={onClose}
+                aria-label={messages.close}
+                title={messages.close}
+                className="-mr-1 -mt-1 flex shrink-0 items-center justify-center rounded-md p-2 text-text-subtle transition hover:text-text-strong"
+              >
+                <X className="h-5 w-5" aria-hidden="true" />
+              </button>
+            </div>
+
+            <p className="mt-4 text-lg font-semibold text-text-strong">{messages.title}</p>
+
+            <p className="mt-1 text-sm font-normal text-text-subtle">{messages.description}</p>
+
+            <p className="mt-1 text-xs font-normal text-text-subtle">{messages.popupHint}</p>
+
+            <Button
+              size="lg"
+              onClick={onInstall}
+              aria-label={messages.ariaLabel}
+              className="mt-5 w-full rounded-full"
+            >
+              <Download className="h-4 w-4" aria-hidden="true" />
+              {messages.action}
+            </Button>
+          </div>
+        </div>
+      )}
+
+      {showBanner && layout === "banner" && (
         <aside
           aria-label={messages.ariaLabel}
           className="fixed bottom-6 left-1/2 z-50 w-[calc(100%-2rem)] max-w-sm -translate-x-1/2 rounded-2xl border border-border-soft bg-surface-card p-3 shadow-lg animate-in fade-in-0 slide-in-from-bottom-8"

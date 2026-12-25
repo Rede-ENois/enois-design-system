@@ -20,6 +20,19 @@ export const Banner: StoryObj = {
   ),
 };
 
+export const Popup: StoryObj = {
+  render: () => (
+    <InstallPwaBanner
+      showBanner
+      onInstall={() => {}}
+      onClose={() => {}}
+      iosStepsOpen={false}
+      onCloseIosSteps={() => {}}
+      layout="popup"
+    />
+  ),
+};
+
 export const IosSteps: StoryObj = {
   render: () => (
     <InstallPwaBanner
