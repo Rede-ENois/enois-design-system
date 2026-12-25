@@ -1,4 +1,5 @@
 export { HealthyUsageDialog } from "./healthy-usage-dialog.js";
+export { HealthyUsagePanel } from "./healthy-usage-panel.js";
 export { HealthyUsageReminder } from "./healthy-usage-reminder.js";
 export { NightRestReminder } from "./night-rest-reminder.js";
 export type { HealthyUsageDeviceSettings } from "../../types/domain/wellbeing/healthy-usage-device-settings.js";

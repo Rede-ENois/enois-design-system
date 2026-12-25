@@ -88,6 +88,45 @@ describe("AccountSettings: what left the account menu", () => {
     expect(feedIndex).toBeGreaterThan(notificationIndex);
   });
 
+  it("leva para a página única de Aparência e personalização quando o app a informa", () => {
+    const sem = renderToStaticMarkup(
+      <AccountSettings
+        hrefs={{ security: "/s", blockedUsers: "/b", myReports: "/d", sanctions: "/p" }}
+        onChangeEmail={() => {}}
+        onChangePassword={() => {}}
+        onOpenLinkedAccounts={() => {}}
+        onDeleteAccount={() => {}}
+      />,
+    );
+    expect(sem).not.toContain("Aparência e personalização");
+
+    const markup = renderToStaticMarkup(
+      <AccountSettings
+        hrefs={{
+          security: "/s",
+          blockedUsers: "/b",
+          myReports: "/d",
+          sanctions: "/p",
+          appearance: "/conta/aparencia",
+        }}
+        onChangeEmail={() => {}}
+        onChangePassword={() => {}}
+        onOpenLinkedAccounts={() => {}}
+        onDeleteAccount={() => {}}
+      />,
+    );
+    expect(markup).toContain("Aparência e personalização");
+    expect(markup).toContain("Tema e cores do app, aparência do perfil, pausa, avisos");
+    expect(markup).toContain('href="/conta/aparencia"');
+    // Dentro do bloco "Acesso", depois de e-mail e senha — do que é da conta para o que muda a cara.
+    expect(markup.indexOf("Aparência e personalização")).toBeGreaterThan(
+      markup.indexOf("Trocar senha"),
+    );
+    expect(markup.indexOf("Aparência e personalização")).toBeLessThan(
+      markup.indexOf("Contas vinculadas"),
+    );
+  });
+
   it("mostra a preferência de mídia sensível e repassa o clique do interruptor", () => {
     const onToggleRevealSensitiveMedia = vi.fn();
     act(() =>

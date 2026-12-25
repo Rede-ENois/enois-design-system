@@ -1,3 +1,4 @@
+export { AccountAppearance } from "./account-appearance.js";
 export { AccountMenu } from "./account-menu.js";
 export { AccountSettings } from "./account-settings.js";
 export { AgeGate } from "./age-gate.js";
@@ -8,6 +9,8 @@ export { DeleteAccountDialog } from "./delete-account-dialog.js";
 export { LinkedAccountsDialog } from "./linked-accounts-dialog.js";
 export { LinkedInSyncPrompt } from "./linkedin-sync-prompt.js";
 export { PushToggle } from "./push-toggle.js";
+export type { AccountAppearanceProps } from "../../types/domain/account/account-appearance-props.js";
+export type { AccountAppearanceSectionProps } from "../../types/domain/account/account-appearance-section-props.js";
 export type { AccountMenuHrefs } from "../../types/domain/account/account-menu-hrefs.js";
 export type { AccountMenuProfile } from "../../types/domain/account/account-menu-profile.js";
 export type { AccountMenuProps } from "../../types/domain/account/account-menu-props.js";

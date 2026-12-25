@@ -21,6 +21,7 @@ export const accountMessages: AccountMessages = {
     danger: "Encerrar conta",
     changeEmail: "Alterar e-mail",
     changePassword: "Trocar senha",
+    appearance: "Aparência e personalização",
     linkedAccounts: "Contas vinculadas",
     linkedGames: "Jogos vinculados",
     security: "Segurança e verificação",
@@ -42,6 +43,7 @@ export const accountMessages: AccountMessages = {
     hints: {
       changeEmail: "O e-mail que entra na conta e recebe os avisos.",
       changePassword: "A senha usada para entrar.",
+      appearance: "Tema e cores do app, aparência do perfil, pausa, avisos e o que você quer ver.",
       linkedAccounts: "Google, Apple e LinkedIn ligados à sua conta.",
       linkedGames: "Plataformas de jogos que mostram sua atividade.",
       security: "Verificação, senha de dois fatores e selos.",
@@ -56,6 +58,26 @@ export const accountMessages: AccountMessages = {
       healthyUsage: "Pausa, limite de tempo e lembrete de descanso.",
       supportUs: "Ajude a manter o Énóis no ar.",
     },
+  },
+  accountAppearance: {
+    title: "Aparência e personalização",
+    description:
+      "Tema e cores do app, aparência do perfil, pausa, avisos e o que você quer ver, tudo num lugar só.",
+    back: "Voltar para a conta",
+    sectionsLabel: "Seções de aparência e personalização",
+    appTheme: "Tema e cores do app",
+    appThemeHint: "Vale para quem está olhando: acompanha a conta e este aparelho.",
+    profileLook: "Aparência do perfil",
+    profileLookHint: "O visual da sua vitrine, que quem visita vê.",
+    wellbeing: "Uso saudável e personalização",
+    wellbeingHint: "Pausa, lembrete de descanso, lite, BATATA e o que você quer ver.",
+    notifications: "Avisos e notificações",
+    notificationsHint: "O que chega no navegador e por e-mail.",
+    privacy: "Privacidade",
+    privacyHint: "O que aparece revelado para você no feed, no perfil e na colagem.",
+    revealSensitiveMedia: "Revelar mídia sensível",
+    revealSensitiveMediaHint:
+      "Mostra sem o véu as fotos marcadas como sensíveis no feed, no perfil e na colagem.",
   },
   pushToggle: {
     on: "Notificações no celular ativadas",
