@@ -179,3 +179,59 @@ describe("pleca de vitrine no card de post", () => {
     expect(html).toContain("Abrir vitrine");
   });
 });
+
+describe("corte do texto compactado no card de post", () => {
+  const long =
+    "Primeiro parágrafo com um texto comprido que passa de quatrocentos caracteres para o card entrar compactado no feed, como acontece com um post que termina num bloco de código e ainda volta ao texto depois dele.\n\n" +
+    '```java\npublic class Exemplo {\n    public static void main(String[] args) {\n        System.out.println("oi");\n    }\n}\n```\n\n' +
+    "E depois do código ainda vem mais texto para fechar a publicação com folga.";
+
+  const render = (content: string, extra: { fullPost?: boolean } = {}) =>
+    renderToStaticMarkup(
+      <PostCard
+        post={{
+          id: "post-codigo",
+          type: "INSIGHT",
+          content,
+          authorName: "Ana",
+          authorAvatar: null,
+          tags: [],
+          mediaIds: [],
+        }}
+        hrefs={{ author: "/perfil/ana", post: "/post/post-codigo" }}
+        timeLabel="agora"
+        isOwner={false}
+        mySeals={[]}
+        onShowSeals={vi.fn()}
+        renderRichText={({ content, className }) => <p className={className}>{content}</p>}
+        renderMediaGrid={() => null}
+        {...extra}
+      />,
+    );
+
+  it("compacta por 8 linhas com uma caixa de altura máxima, não por line-clamp", () => {
+    const html = render(long);
+
+    // O `-webkit-line-clamp` deixa de cortar quando o bloco tem um filho com rolagem horizontal
+    // (o `overflow-x-auto` do código); a caixa flex corta igual, com ou sem rolagem dentro.
+    expect(html).not.toContain("line-clamp-8");
+    expect(html).toContain("max-h-[calc(8*1.625em)]");
+    expect(html).toContain("overflow-hidden");
+    expect(html).toContain("flex-col");
+    expect(html).toContain("Ler mais");
+  });
+
+  it("no post inteiro não corta e não mostra o link", () => {
+    const html = render(long, { fullPost: true });
+
+    expect(html).not.toContain("max-h-[calc(8*1.625em)]");
+    expect(html).not.toContain("Ler mais");
+  });
+
+  it("post curto no feed não ganha corte nem link", () => {
+    const html = render("Um recado curto.");
+
+    expect(html).not.toContain("max-h-[calc(8*1.625em)]");
+    expect(html).not.toContain("Ler mais");
+  });
+});

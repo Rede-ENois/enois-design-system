@@ -35,6 +35,17 @@ import { POST_TYPE_META } from "./post-type-meta.js";
 const POST_COMPACT_THRESHOLD = 400;
 
 /**
+ * O corte do texto compactado: 8 linhas do `leading-relaxed` (1.625) do próprio bloco.
+ *
+ * Não é `line-clamp-8`: o `-webkit-line-clamp` deixa de cortar no Chrome quando o bloco tem um
+ * filho com rolagem horizontal (o `overflow-x-auto` do código), e o post inteiro virava páginas de
+ * rolagem no feed. Uma caixa flex de altura máxima corta igual, com ou sem rolagem dentro; os
+ * filhos não encolhem (`shrink-0` no flex, `basis-auto`), então o corte é exatamente em 8 linhas.
+ */
+const POST_COMPACT_CLIP_CLASS =
+  "flex max-h-[calc(8*1.625em)] min-h-0 flex-col overflow-hidden [&>*]:shrink-0";
+
+/**
  * The post card: context, author, badges, seals, text, media, page, reactions, tags and the actions row.
  */
 export function PostCard({
@@ -381,7 +392,7 @@ export function PostCard({
             mediaSpoiler,
             className: cn(
               "mt-3.5 sm:mt-4 w-full whitespace-pre-line break-words text-[15px] sm:text-base font-normal leading-relaxed text-text-strong",
-              isCompact && "line-clamp-8",
+              isCompact && POST_COMPACT_CLIP_CLASS,
             ),
           })}
 

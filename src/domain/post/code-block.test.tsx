@@ -34,6 +34,28 @@ describe("CodeBlock", () => {
     expect(multi).toContain('aria-hidden="true"');
   });
 
+  it("o número anda na mesma linha do código: entrelinha igual à do texto do bloco", () => {
+    const html = renderToStaticMarkup(<CodeBlock text={"x = 1\ny = 2"} lang="py" />);
+    const gutter = html.match(/<span aria-hidden="true" class="([^"]*)"/)?.[1] ?? "";
+
+    // O código usa `leading-6` (24px); com o entrelinha padrão do `text-xs` (16px) o número
+    // escorregava para cima da linha a cada item.
+    expect(gutter.split(" ")).toContain("leading-6");
+  });
+
+  it("quebra no fim do texto não vira linha numerada a mais", () => {
+    const gutterOf = (text: string): string =>
+      renderToStaticMarkup(<CodeBlock text={text} lang="py" />).match(
+        /<span aria-hidden="true"[^>]*>(.*?)<\/span><code/,
+      )?.[1] ?? "";
+
+    const withBreak = gutterOf("x = 1\ny = 2\n");
+    expect(withBreak.match(/<span class="block">/g)).toHaveLength(2);
+    expect(withBreak).not.toContain(">3<");
+    // O texto que o autor escreveu termina com uma quebra sem nada depois: o contador é o mesmo.
+    expect(withBreak).toBe(gutterOf("x = 1\ny = 2"));
+  });
+
   it("linha longa rola na horizontal em vez de quebrar o código", () => {
     const html = renderToStaticMarkup(<CodeBlock text={`const x = "${"l".repeat(300)}";`} />);
 

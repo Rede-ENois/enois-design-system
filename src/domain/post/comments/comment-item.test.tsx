@@ -90,3 +90,14 @@ describe("CommentItem — realce da notificação (#1022)", () => {
     expect(html).not.toContain("ring-2");
   });
 });
+
+describe("CommentItem — corte do comentário com bloco de código", () => {
+  it("limita a altura em linhas além do line-clamp, para o bloco de código não escapar do corte", () => {
+    const html = renderItem();
+
+    // O `-webkit-line-clamp` deixa de cortar no Chrome quando o conteúdo tem um filho com rolagem
+    // horizontal (o `overflow-x-auto` do código); a altura máxima repete o corte em 5 linhas.
+    expect(html).toContain("line-clamp-5");
+    expect(html).toContain("max-h-[calc(5*1.625em)]");
+  });
+});

@@ -209,8 +209,10 @@ export function CommentItem<T extends string>({
           ) : (
             <>
               <div className="mt-0.5">
+                {/* A altura máxima repete o corte em linhas: com um bloco de código (que tem
+                    rolagem horizontal) o `-webkit-line-clamp` sozinho deixa de cortar no Chrome. */}
                 <ReadMore
-                  clampClassName="line-clamp-5"
+                  clampClassName="line-clamp-5 max-h-[calc(5*1.625em)]"
                   moreLabel={messages.readMore}
                   lessLabel={messages.readLess}
                 >
