@@ -231,6 +231,7 @@ export type ModerationMessages = {
     resolve: string;
     reopen: string;
     from: string;
+    account: string;
     image: string;
     noMessage: string;
     githubIssue: string;
