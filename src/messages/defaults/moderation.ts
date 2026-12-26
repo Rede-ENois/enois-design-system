@@ -210,6 +210,7 @@ export const moderationMessages: ModerationMessages = {
     resolve: "Concluir",
     reopen: "Reabrir",
     from: "De",
+    account: "Conta",
     image: "Abrir print anexado",
     noMessage: "Sem mensagem.",
     githubIssue: "Issue no GitHub",
