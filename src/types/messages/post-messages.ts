@@ -1,4 +1,5 @@
 import type { CommentsError } from "../domain/post/comments-error.js";
+import type { MediaViewerLabels } from "../domain/post/media-viewer-labels.js";
 import type { PostSealLabelKey } from "../domain/post/post-seal-label-key.js";
 import type { PostType } from "../domain/post/post-type.js";
 import type { ReportTargetType } from "../domain/post/report-target-type.js";
@@ -33,6 +34,7 @@ export type PostMessages = {
     /** "2 de 5", dito pelo leitor de tela ao trocar de imagem. */
     position: (index: number, total: number) => string;
   };
+  mediaViewer: MediaViewerLabels;
   mediaStage: { title: string; mute: string; unmute: string; close: string };
   liteVideo: { open: string };
   embedPlayer: {

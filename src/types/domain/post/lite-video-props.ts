@@ -14,4 +14,8 @@ export type LiteVideoProps = {
    * resto da página.
    */
   lite?: boolean;
+  /** Abre o visualizador unificado de mídia a partir do vídeo (tempo atual). */
+  onOpenViewer?: (time: number) => void;
+  /** Ponto de retomada devolvido pelo visualizador depois de fechar. */
+  resumeTime?: number;
 };

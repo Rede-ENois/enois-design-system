@@ -1,11 +1,14 @@
+import { useState } from "react";
+
 import { useAdapters } from "../../../adapters/adapters-context.js";
 import { useMessages } from "../../../messages/messages-context.js";
 import type { MediaGridProps } from "../../../types/domain/post/media-grid-props.js";
 import type { MediaItemData } from "../../../types/domain/post/media-item-data.js";
+import type { MediaViewerItem } from "../../../types/domain/post/media-viewer-item.js";
 
-import { ImageLightbox } from "./image-lightbox.js";
 import { LiteVideo } from "./lite-video.js";
 import { mediaBoxStyle, rememberImageBox } from "./media-box.js";
+import { MediaViewer } from "./media-viewer.js";
 import { SpoilerMedia } from "./spoiler-media.js";
 
 /**
@@ -23,11 +26,7 @@ function reservedSize(item: MediaItemData, src: string | undefined, single: bool
   };
 }
 
-/** Grade de mídias do post (vídeo único ou imagens) com visualização em tela cheia.
- *
- * `compact` encolhe as imagens para caber em espacos apertados (comentarios) sem quebrar
- * a largura em telas pequenas.
- */
+/** Grade de mídias do post (imagens e vídeos, na ordem original) com visualizador unificado. */
 export function MediaGrid({
   items: media,
   compact = false,
@@ -36,13 +35,15 @@ export function MediaGrid({
   registerVideoRef,
   gallery,
 }: MediaGridProps) {
-  const messages = useMessages().mediaGrid;
+  const allMessages = useMessages();
+  const messages = allMessages.mediaGrid;
+  const imageMessages = allMessages.imageLightbox;
   const { resolveMediaUrl, resolveMediaOriginalUrl } = useAdapters();
+  const [viewer, setViewer] = useState<{ index: number; time: number } | null>(null);
+  const [resumeTimes, setResumeTimes] = useState<Record<string, number>>({});
   const items = media.filter((item) => item.cdnUrl);
 
   if (items.length === 0) return null;
-
-  const isVideo = items.some((m) => m.mimeType.startsWith("video/"));
 
   // Áudio (gravado no comentário): player com controles, sem autoplay — som que começa sozinho no
   // meio de uma conversa é o oposto do que esta rede quer.
@@ -75,67 +76,123 @@ export function MediaGrid({
     );
   }
 
-  if (isVideo) {
-    return (
-      <div className="overflow-hidden rounded-xl border border-border-soft">
-        <SpoilerMedia active={mediaSpoiler} label={messages.spoilerReveal}>
-          {(revealed) => (
-            <LiteVideo
-              src={resolveMediaOriginalUrl(items[0].cdnUrl)}
-              width={items[0].width}
-              height={items[0].height}
-              registerRef={revealed ? registerVideoRef : undefined}
-              lite={lite}
-            />
-          )}
-        </SpoilerMedia>
-      </div>
-    );
-  }
+  const mediaItems = items.filter(
+    (item) => item.mimeType.startsWith("image/") || item.mimeType.startsWith("video/"),
+  );
+  if (mediaItems.length === 0) return null;
 
-  // A ampliação caminha pela publicação inteira quando quem chama sabe quais são as imagens
-  // (a grade pode mostrar só um pedaço: compacta, com vídeo ou áudio junto) — #1355.
-  const lightboxGallery =
-    gallery && gallery.length > 0
+  const hasVideo = mediaItems.some((item) => item.mimeType.startsWith("video/"));
+  const viewerItems: MediaViewerItem[] =
+    !hasVideo && gallery && gallery.length > 0
       ? gallery
-      : items
-          .filter((m) => m.mimeType.startsWith("image/") && m.cdnUrl)
-          .map((m) => ({ id: m.id, src: resolveMediaUrl(m.cdnUrl) ?? "" }))
-          .filter((item) => item.src);
+          .filter((item) => item.src)
+          .map((item, index) => ({
+            id: item.id ?? `image-${index}`,
+            kind: "image" as const,
+            src: item.src,
+          }))
+      : mediaItems
+          .map((item) => ({
+            id: item.id,
+            kind: item.mimeType.startsWith("video/") ? ("video" as const) : ("image" as const),
+            src:
+              (item.mimeType.startsWith("video/")
+                ? resolveMediaOriginalUrl(item.cdnUrl)
+                : resolveMediaUrl(item.cdnUrl)) ?? "",
+            width: item.width,
+            height: item.height,
+          }))
+          .filter((item) => Boolean(item.src));
+
+  const openViewer = (item: MediaItemData, time = 0) => {
+    const resolved =
+      (item.mimeType.startsWith("video/")
+        ? resolveMediaOriginalUrl(item.cdnUrl)
+        : resolveMediaUrl(item.cdnUrl)) ?? "";
+    const found = viewerItems.findIndex((entry) => entry.id === item.id || entry.src === resolved);
+    setViewer({ index: found >= 0 ? found : 0, time });
+  };
+
+  const single = mediaItems.length === 1;
+  const viewerIsImageOnly = viewerItems.every((item) => item.kind === "image");
+  const viewerLabels = viewerIsImageOnly
+    ? {
+        title: imageMessages.title,
+        close: imageMessages.close,
+        previous: imageMessages.previous,
+        next: imageMessages.next,
+        position: imageMessages.position,
+      }
+    : undefined;
 
   return (
     <>
       <SpoilerMedia active={mediaSpoiler} label={messages.spoilerReveal}>
         {() => (
           <div
-            className={`grid gap-2 ${items.length === 1 ? "grid-cols-1" : "grid-cols-2"} ${
+            className={`grid gap-2 ${single ? "grid-cols-1" : "grid-cols-2"} ${
               compact ? "max-w-[280px]" : ""
             }`}
           >
-            {items.map((m) => (
-              <ImageLightbox key={m.id} src={resolveMediaUrl(m.cdnUrl)} gallery={lightboxGallery}>
+            {mediaItems.map((item) => {
+              if (item.mimeType.startsWith("video/")) {
+                return (
+                  <div
+                    key={item.id}
+                    className="relative overflow-hidden rounded-xl border border-border-soft bg-black"
+                  >
+                    <LiteVideo
+                      src={resolveMediaOriginalUrl(item.cdnUrl)}
+                      width={item.width}
+                      height={item.height}
+                      registerRef={registerVideoRef}
+                      lite={lite}
+                      resumeTime={resumeTimes[item.id]}
+                      onOpenViewer={(time) => openViewer(item, time)}
+                    />
+                  </div>
+                );
+              }
+              const resolved = resolveMediaUrl(item.cdnUrl);
+              return (
                 <button
+                  key={item.id}
                   type="button"
+                  onClick={() => openViewer(item)}
                   aria-label={messages.openImage}
                   className="cursor-zoom-in overflow-hidden rounded-xl border border-border-soft bg-surface-1 text-left"
                 >
                   <img
-                    src={resolveMediaUrl(m.cdnUrl)}
+                    src={resolved}
                     alt=""
                     loading="lazy"
-                    {...reservedSize(m, resolveMediaUrl(m.cdnUrl), items.length === 1)}
+                    {...reservedSize(item, resolved, single)}
                     className={
-                      items.length === 1
+                      single
                         ? `h-auto w-full object-contain ${compact ? "max-h-[280px]" : "max-h-[36rem]"}`
                         : "aspect-square w-full object-contain"
                     }
                   />
                 </button>
-              </ImageLightbox>
-            ))}
+              );
+            })}
           </div>
         )}
       </SpoilerMedia>
+
+      <MediaViewer
+        open={viewer !== null}
+        onOpenChange={(open) => {
+          if (!open) setViewer(null);
+        }}
+        items={viewerItems}
+        initialIndex={viewer?.index ?? 0}
+        initialVideoTime={viewer?.time ?? 0}
+        labels={viewerLabels}
+        onVideoTime={(id, time) =>
+          setResumeTimes((current) => (current[id] === time ? current : { ...current, [id]: time }))
+        }
+      />
     </>
   );
 }
