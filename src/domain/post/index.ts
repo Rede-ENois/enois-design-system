@@ -34,6 +34,7 @@ export { InlineMedia } from "./media/inline-media.js";
 export { LinkPreviews } from "./media/link-previews.js";
 export { LiteVideo } from "./media/lite-video.js";
 export { MediaGrid } from "./media/media-grid.js";
+export { MediaViewer } from "./media/media-viewer.js";
 export { MediaStage } from "./media/media-stage.js";
 export { PostPage } from "./media/post-page.js";
 export { SpoilerMedia } from "./media/spoiler-media.js";
@@ -85,6 +86,9 @@ export type { LinkPreviewsProps } from "../../types/domain/post/link-previews-pr
 export type { LiteVideoProps } from "../../types/domain/post/lite-video-props.js";
 export type { MediaGridProps } from "../../types/domain/post/media-grid-props.js";
 export type { MediaItemData } from "../../types/domain/post/media-item-data.js";
+export type { MediaViewerItem } from "../../types/domain/post/media-viewer-item.js";
+export type { MediaViewerLabels } from "../../types/domain/post/media-viewer-labels.js";
+export type { MediaViewerProps } from "../../types/domain/post/media-viewer-props.js";
 export type { MediaStageProps } from "../../types/domain/post/media-stage-props.js";
 export type { MentionTextareaProps } from "../../types/domain/post/mention-textarea-props.js";
 export type { EditorSticker } from "../../types/domain/post/editor-sticker.js";
