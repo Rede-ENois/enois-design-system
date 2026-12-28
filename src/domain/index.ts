@@ -3,6 +3,7 @@ export * from "./auth/index.js";
 export * from "./avatar/index.js";
 export * from "./badges/index.js";
 export * from "./communities/index.js";
+export * from "./community-projects/index.js";
 export * from "./legal/index.js";
 export * from "./name/index.js";
 export * from "./notifications/index.js";

@@ -8,6 +8,7 @@ import type { CalendarMessages } from "./calendar-messages.js";
 import type { ColagemMessages } from "./colagem-messages.js";
 import type { ColecoesMessages } from "./colecoes-messages.js";
 import type { CommunitiesMessages } from "./communities-messages.js";
+import type { CommunityProjectsMessages } from "./community-projects-messages.js";
 import type { CompaniesMessages } from "./companies-messages.js";
 import type { ConfessionarioMessages } from "./confessionario-messages.js";
 import type { ConversationsMessages } from "./conversations-messages.js";
@@ -74,6 +75,7 @@ export type Messages = SanctionsMessages &
   AvatarMessages &
   DoacoesMessages &
   CommunitiesMessages &
+  CommunityProjectsMessages &
   PatternsMessages &
   ShellMessages &
   AuthMessages &

@@ -10,6 +10,7 @@ import { calendarMessages } from "./defaults/calendar.js";
 import { colagemMessages } from "./defaults/colagem.js";
 import { colecoesMessages } from "./defaults/colecoes.js";
 import { communitiesMessages } from "./defaults/communities.js";
+import { communityProjectsMessages } from "./defaults/community-projects.js";
 import { companiesMessages } from "./defaults/companies.js";
 import { confessionarioMessages } from "./defaults/confessionario.js";
 import { conversationsMessages } from "./defaults/conversations.js";
@@ -72,6 +73,7 @@ export const defaultMessages: Messages = {
   ...avatarMessages,
   ...doacoesMessages,
   ...communitiesMessages,
+  ...communityProjectsMessages,
   ...patternsMessages,
   ...shellMessages,
   ...authMessages,
