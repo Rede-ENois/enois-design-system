@@ -84,8 +84,10 @@ Computed from the real light and dark theme tokens in `styles.css` and asserted 
 The packed tarball (`npm pack`) was installed into the `enois-frontend` worktree for
 this issue to check the front integration: painel link, owner edit/delete on the
 detail page, cover upload through the media pipeline, and the desktop feed featured
-card (hidden while loading/error/empty and when the module is disabled or lite mode
-is on). Front lint, typecheck, tests and build results are recorded in the front PR
+card. The card renders its skeleton while loading, its discreet error with retry on
+failure, nothing when there is no eligible project, and is not queried at all when
+the module is disabled, lite mode is on, the viewport is mobile or there is no
+session. Front lint, typecheck, tests and build results are recorded in the front PR
 for Rede-ENois/enois-frontend#1522.
 
 The screenshots are Storybook evidence, not full-app captures. They do not include
