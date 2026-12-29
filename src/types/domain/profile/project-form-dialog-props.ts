@@ -8,4 +8,6 @@ export type ProjectFormDialogProps = {
   project?: ProjectFormData | null;
   savePending?: boolean;
   onSave: (values: ProjectFormValues) => void;
+  /** Sobe a capa e devolve o endereço salvo; `null` quando falhou (o app já avisou). */
+  onUploadImage?: (file: File) => Promise<string | null>;
 };

@@ -2,6 +2,7 @@ import { useState } from "react";
 
 import type { Meta, StoryObj } from "@storybook/react-vite";
 
+import { EnoisProvider } from "../../messages/enois-provider.js";
 import type { ProfileGardenStyle } from "../../types/domain/profile/profile-garden-style.js";
 import type { ProfileHtmlFrameProps } from "../../types/domain/profile/profile-html-frame-props.js";
 import { Button } from "../../ui/button.js";
@@ -38,6 +39,30 @@ export default meta;
 function frame({ html, title, className }: ProfileHtmlFrameProps) {
   return <iframe srcDoc={html} title={title} className={className} sandbox="" />;
 }
+
+const projectCoverUrl = "https://cdn.exemplo/capa-projeto.png";
+const projectUploadedCoverUrl = "https://cdn.exemplo/capa-projeto-v2.png";
+const projectCoverSvg =
+  "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0ODAiIGhlaWdodD0iMjcwIiB2aWV3Qm94PSIwIDAgNDgwIDI3MCI+CjxkZWZzPjxsaW5lYXJHcmFkaWVudCBpZD0iZyIgeDE9IjAiIHkxPSIwIiB4Mj0iMSIgeTI9IjEiPjxzdG9wIHN0b3AtY29sb3I9IiM2NzQ2ZjUiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNhNzhiZmEiLz48L2xpbmVhckdyYWRpZW50PjwvZGVmcz4KPHJlY3Qgd2lkdGg9IjQ4MCIgaGVpZ2h0PSIyNzAiIGZpbGw9InVybCgjZykiLz4KPGNpcmNsZSBjeD0iMzgwIiBjeT0iNzAiIHI9IjkwIiBmaWxsPSIjZmZmZmZmIiBmaWxsLW9wYWNpdHk9Ii4xOCIvPgo8Y2lyY2xlIGN4PSIxMDAiIGN5PSIyMzAiIHI9IjEyMCIgZmlsbD0iIzAwMDAwMCIgZmlsbC1vcGFjaXR5PSIuMTIiLz4KPHJlY3QgeD0iMTkwIiB5PSI5NSIgd2lkdGg9IjEwMCIgaGVpZ2h0PSI4MCIgcng9IjEyIiBmaWxsPSIjZmZmZmZmIiBmaWxsLW9wYWNpdHk9Ii44NSIvPgo8cmVjdCB4PSIyMTAiIHk9IjExNSIgd2lkdGg9IjYwIiBoZWlnaHQ9IjgiIHJ4PSI0IiBmaWxsPSIjNjc0NmY1Ii8+CjxyZWN0IHg9IjIxMCIgeT0iMTMzIiB3aWR0aD0iNDAiIGhlaWdodD0iOCIgcng9IjQiIGZpbGw9IiM2NzQ2ZjUiIGZpbGwtb3BhY2l0eT0iLjYiLz4KPC9zdmc+";
+const projectUploadedCoverSvg =
+  "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0ODAiIGhlaWdodD0iMjcwIiB2aWV3Qm94PSIwIDAgNDgwIDI3MCI+CjxkZWZzPjxsaW5lYXJHcmFkaWVudCBpZD0iZyIgeDE9IjAiIHkxPSIwIiB4Mj0iMSIgeTI9IjEiPjxzdG9wIHN0b3AtY29sb3I9IiMwZWE1ZTkiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiMyMmM1NWUiLz48L2xpbmVhckdyYWRpZW50PjwvZGVmcz4KPHJlY3Qgd2lkdGg9IjQ4MCIgaGVpZ2h0PSIyNzAiIGZpbGw9InVybCgjZykiLz4KPGNpcmNsZSBjeD0iMzYwIiBjeT0iODAiIHI9IjEwMCIgZmlsbD0iI2ZmZmZmZiIgZmlsbC1vcGFjaXR5PSIuMTgiLz4KPHJlY3QgeD0iMTkwIiB5PSI5NSIgd2lkdGg9IjEwMCIgaGVpZ2h0PSI4MCIgcng9IjEyIiBmaWxsPSIjZmZmZmZmIiBmaWxsLW9wYWNpdHk9Ii44NSIvPgo8L3N2Zz4=";
+const resolveProjectMedia = (url: string | null | undefined) =>
+  url === projectCoverUrl
+    ? projectCoverSvg
+    : url === projectUploadedCoverUrl
+      ? projectUploadedCoverSvg
+      : (url ?? undefined);
+const projectFormProject = {
+  title: "RetroWikiOS",
+  shortDescription: "Temas retrô para a Wikipédia.",
+  description: "Coleção de temas visuais inspirados em interfaces antigas.",
+  url: "https://exemplo.test/retrowikios",
+  repoUrl: "https://github.com/exemplo/retrowikios",
+  tags: "css, web",
+  category: "WEB",
+  slug: "retrowikios",
+  cover: projectCoverUrl,
+};
 
 const projects = [
   {
@@ -284,14 +309,32 @@ export const Dialogs: StoryObj = {
 
         <Button onClick={() => setOpen("project")}>Enviar projeto</Button>
 
-        <ProjectFormDialog
-          open={open === "project"}
-          onOpenChange={toggle("project")}
-          onSave={() => setOpen(null)}
-        />
+        <EnoisProvider resolveMediaUrl={resolveProjectMedia}>
+          <ProjectFormDialog
+            open={open === "project"}
+            onOpenChange={toggle("project")}
+            project={projectFormProject}
+            onUploadImage={async () => projectUploadedCoverUrl}
+            onSave={() => setOpen(null)}
+          />
+        </EnoisProvider>
       </div>
     );
   },
+};
+
+export const ProjectFormCover: StoryObj = {
+  render: () => (
+    <EnoisProvider resolveMediaUrl={resolveProjectMedia}>
+      <ProjectFormDialog
+        open
+        onOpenChange={() => undefined}
+        project={projectFormProject}
+        onUploadImage={async () => projectUploadedCoverUrl}
+        onSave={() => undefined}
+      />
+    </EnoisProvider>
+  ),
 };
 
 export const StackChips: StoryObj = {

@@ -311,6 +311,10 @@ export type ProfileMessages = {
     tags: string;
     category: string;
     cover: string;
+    coverImage: string;
+    uploadCover: string;
+    uploadingCover: string;
+    removeCover: string;
     slug: string;
     save: string;
     saving: string;

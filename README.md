@@ -35,6 +35,30 @@ pt-BR project defaults. `NEW_COMMUNITY_PROJECT` uses the existing project icon v
 See the [verification evidence](docs/evidence/community-project-notifications/README.md) for
 responsive captures, accessibility measurements and consumer validation limits.
 
+## Community projects: featured card, owner actions and cover upload
+
+`FeaturedProjectCard` (`domain`) draws the "Projeto em destaque" rail card. Pass the drawn
+project (`title`, `summary`, `author`, `cover`, `category`, `href`) and `projectsHref` for the
+catalog link. `project: null` renders nothing; `loading` shows an accessible status skeleton and
+`error` shows a short message with an optional `onRetry`. Covers go through
+`useAdapters().resolveMediaUrl`; a missing or broken cover falls back to the primary gradient.
+The app decides when to query (desktop rail, module enabled, not lite mode).
+
+`ProjectOwnerActions` (`domain`) is the owner-only edit/delete section: `onEdit` and `onDelete`
+are app callbacks. The app renders it only when the API marks the project as `owned` and owns
+the confirmation dialog and invalidation after deletion.
+
+`ProjectFormDialog` now accepts optional `onUploadImage?: (file: File) => Promise<string | null>`.
+With the callback, the form shows a cover preview (`resolveMediaUrl`), a remove button and an
+upload button with pending copy while the promise is open. A returned string replaces the cover,
+`null` or a rejection keeps the previous value (the app shows its own error), and a stale upload
+from a closed or switched dialog is ignored. Without the callback only the existing cover URL
+field is shown. The Save button stays disabled while an upload is pending. New message keys:
+`projectFormDialog.coverImage`, `uploadCover`, `uploadingCover`, `removeCover`,
+`featuredProjectCard.*` and `projectOwnerActions.*` (all with pt-BR defaults).
+
+See the [verification evidence](docs/evidence/community-projects-1522/README.md).
+
 ## Notifications page: load more per tab
 
 On the full page (`variant="page"`), `NotificationsPanel` can tell "Novas" and "Histórico"
