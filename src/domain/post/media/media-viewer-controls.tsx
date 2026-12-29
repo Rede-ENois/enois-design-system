@@ -21,7 +21,7 @@ const STEP_CLASS =
   "grid size-11 place-items-center rounded-full bg-black/70 text-white backdrop-blur transition hover:bg-black/90 active:scale-95 focus-visible:outline focus-visible:outline-2 focus-visible:outline-white disabled:opacity-40";
 
 const CONTROL_CLASS =
-  "grid size-9 place-items-center rounded-full text-white transition hover:bg-white/20 active:scale-95 focus-visible:outline focus-visible:outline-2 focus-visible:outline-white";
+  "pointer-events-auto grid size-9 place-items-center rounded-full text-white transition hover:bg-white/20 active:scale-95 focus-visible:outline focus-visible:outline-2 focus-visible:outline-white";
 
 export function MediaViewerControls({
   labels,

@@ -88,7 +88,9 @@ export function MediaViewer({
     if (!document.fullscreenElement) return;
     try {
       const result = document.exitFullscreen();
-      if (result && typeof result.catch === "function") result.catch(() => undefined);
+      if (result && typeof result.catch === "function") {
+        result.catch(() => setNativeFullscreen(false));
+      }
     } catch {
       setNativeFullscreen(false);
     }
@@ -299,7 +301,10 @@ export function MediaViewer({
             event.stopPropagation();
             if (event.target === event.currentTarget) close();
           }}
-          className="flex h-dvh w-screen max-w-none max-h-none grid-cols-1 items-center justify-center gap-0 overflow-hidden overflow-y-hidden border-0 bg-black p-0 shadow-none duration-0 sm:rounded-none"
+          className={cn(
+            "flex h-dvh w-screen max-w-none max-h-none grid-cols-1 items-center justify-center gap-0 overflow-hidden overflow-y-hidden border-0 bg-black p-0 shadow-none duration-0 sm:rounded-none",
+            isFullscreen && "left-0 top-0 translate-x-0 translate-y-0",
+          )}
         >
           <DialogTitle className="sr-only">{labels.title}</DialogTitle>
 
@@ -308,7 +313,7 @@ export function MediaViewer({
               data-testid="media-viewer-surface"
               className={cn(
                 "flex h-full w-full min-h-0 min-w-0 items-center justify-center",
-                landscape ? "p-0" : "px-1 pb-20 pt-14 sm:px-4",
+                landscape || isFullscreen ? "p-0" : "px-1 pb-20 pt-14 sm:px-4",
               )}
             >
               {active.kind === "image" ? (

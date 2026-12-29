@@ -374,6 +374,66 @@ describe("MediaViewer: tela cheia", () => {
     click(button(labels.close)!);
     expect(dialog()).toBeNull();
   });
+
+  it("mantém o botão de fechar clicável fora da faixa decorativa sem ponteiro", () => {
+    render(<ViewerHarness items={[image("a")]} />);
+    const close = button(labels.close)!;
+    expect(close.className).toContain("pointer-events-auto");
+  });
+
+  it("tira o translate de centralização em tela cheia nativa e restaura ao sair", async () => {
+    const request = vi.fn(function (this: HTMLElement) {
+      Object.defineProperty(document, "fullscreenElement", { configurable: true, value: this });
+      document.dispatchEvent(new Event("fullscreenchange"));
+      return Promise.resolve();
+    });
+    const exit = vi.fn(() => {
+      Object.defineProperty(document, "fullscreenElement", { configurable: true, value: null });
+      document.dispatchEvent(new Event("fullscreenchange"));
+      return Promise.resolve();
+    });
+    Object.defineProperty(HTMLElement.prototype, "requestFullscreen", {
+      configurable: true,
+      value: request,
+    });
+    Object.defineProperty(document, "exitFullscreen", { configurable: true, value: exit });
+
+    render(<ViewerHarness items={[image("a")]} />);
+    click(button(labels.fullscreen)!);
+
+    expect(dialog()!.className).toContain("translate-x-0");
+    expect(dialog()!.className).toContain("translate-y-0");
+    expect(dialog()!.className).not.toContain("translate-x-[-50%]");
+    expect(dialog()!.className).not.toContain("translate-y-[-50%]");
+
+    click(button(labels.exitFullscreen)!);
+    expect(dialog()!.className).toContain("translate-x-[-50%]");
+    expect(dialog()!.className).toContain("translate-y-[-50%]");
+  });
+
+  it("no fallback visual de tela cheia o palco ocupa a tela inteira e volta ao sair", () => {
+    render(<ViewerHarness items={[image("a")]} />);
+    const surface = () => document.querySelector('[data-testid="media-viewer-surface"]')!;
+    expect(surface().className).toContain("pb-20");
+
+    click(button(labels.fullscreen)!);
+    expect(dialog()!.dataset.fullscreen).toBe("true");
+    expect(surface().className).toContain("p-0");
+    expect(surface().className).not.toContain("pb-20");
+
+    click(button(labels.exitFullscreen)!);
+    expect(dialog()!.dataset.fullscreen).toBe("false");
+    expect(surface().className).toContain("pb-20");
+  });
+
+  it("fecha pelo botão mesmo saindo do fallback de tela cheia", () => {
+    render(<ViewerHarness items={[image("a")]} />);
+    click(button(labels.fullscreen)!);
+    expect(dialog()!.dataset.fullscreen).toBe("true");
+
+    click(button(labels.close)!);
+    expect(dialog()).toBeNull();
+  });
 });
 
 describe("MediaViewer: modo landscape", () => {
