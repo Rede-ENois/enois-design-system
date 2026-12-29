@@ -8,8 +8,43 @@ import {
   rgbToOklch,
 } from "../../lib/theme/color.js";
 import type { CardTheme } from "../../types/domain/cosmetics/card-theme.js";
+import type { RgbColor } from "../../types/lib/theme/rgb-color.js";
 
 const AA_TEXT = 4.5;
+
+/** Mistura canais em sRGB (mesma conta de `color-mix(in srgb, ...)`). */
+function mixRgb(foreground: RgbColor, background: RgbColor, amount: number): RgbColor {
+  return {
+    r: foreground.r * amount + background.r * (1 - amount),
+    g: foreground.g * amount + background.g * (1 - amount),
+    b: foreground.b * amount + background.b * (1 - amount),
+  };
+}
+
+/** Texto do destaque no cartão claro: escurece o acento até passar AA nos fundos reais. */
+function accentTextOnLight(accent: RgbColor, backgrounds: RgbColor[]): string {
+  const worst = (color: RgbColor) =>
+    Math.min(...backgrounds.map((background) => contrastRatio(color, background)));
+  if (worst(accent) >= AA_TEXT) return rgbToHex(accent);
+  let low = 0;
+  let high = 1;
+  let best: RgbColor = { r: 0, g: 0, b: 0 };
+  for (let i = 0; i < 12; i += 1) {
+    const amount = (low + high) / 2;
+    const mixed = {
+      r: accent.r * (1 - amount),
+      g: accent.g * (1 - amount),
+      b: accent.b * (1 - amount),
+    };
+    if (worst(mixed) >= AA_TEXT) {
+      best = mixed;
+      high = amount;
+    } else {
+      low = amount;
+    }
+  }
+  return rgbToHex(best);
+}
 
 /**
  * Ink that reads on the accent. The accent is the theme's own `--primary`, and the appearance
@@ -53,6 +88,12 @@ function dark(top: string, bottom: string, accent: string): CardTheme {
       "--primary-foreground": inkOn(accent),
       "--primary-text": `color-mix(in srgb, ${accent} 30%, #fff)`,
       // The dark palette values of styles.css, whatever mode the page is in.
+      "--destructive": "oklch(0.89 0.08 25)",
+      "--destructive-foreground": "oklch(0.2 0.03 25)",
+      "--growth": "oklch(0.9 0.08 155)",
+      "--growth-foreground": "oklch(0.18 0.03 155)",
+      "--signal-love": "#ffd1dc",
+      "--opportunity": "oklch(0.75 0.18 55)",
       "--opportunity-foreground": "oklch(0.94 0.05 60)",
     },
   };
@@ -60,6 +101,17 @@ function dark(top: string, bottom: string, accent: string): CardTheme {
 
 /** Light card: dark text on pale theme colors. */
 function light(top: string, bottom: string, accent: string): CardTheme {
+  const accentRgb = hexToRgb(accent);
+  const topRgb = hexToRgb(top);
+  const bottomRgb = hexToRgb(bottom);
+  const surfaceRgb = { r: 28 / 255, g: 25 / 255, b: 23 / 255 };
+  const primaryText = accentTextOnLight(accentRgb, [
+    topRgb,
+    bottomRgb,
+    mixRgb(surfaceRgb, topRgb, 0.07),
+    mixRgb(surfaceRgb, bottomRgb, 0.07),
+    mixRgb(accentRgb, bottomRgb, 0.14),
+  ]);
   return {
     top,
     bottom,
@@ -67,8 +119,19 @@ function light(top: string, bottom: string, accent: string): CardTheme {
     fg: "#1c1917",
     muted: "rgba(28,25,23,.62)",
     surface: "rgba(28,25,23,.07)",
-    // The light palette values of styles.css, whatever mode the page is in.
-    tokens: { "--primary-text": "#5736db", "--opportunity-foreground": "oklch(0.2 0.05 60)" },
+    tokens: {
+      "--primary": accent,
+      "--primary-foreground": inkOn(accent),
+      "--primary-text": primaryText,
+      // The light palette values of styles.css, whatever mode the page is in.
+      "--destructive": "#9f1239",
+      "--destructive-foreground": "#ffffff",
+      "--growth": "oklch(0.45 0.13 155)",
+      "--growth-foreground": "#ffffff",
+      "--signal-love": "#9f1239",
+      "--opportunity": "oklch(0.72 0.18 55)",
+      "--opportunity-foreground": "oklch(0.2 0.05 60)",
+    },
   };
 }
 
