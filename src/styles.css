@@ -4257,15 +4257,33 @@ html:not(.dark) .frame-shop-price {
 /* A themed card repaints the app tokens inside it: the slots (bio, actions, children) come from the
    app with page classes (text-text-subtle, bg-surface-1...) made for the page background. */
 .cos-card--themed {
+  --background: var(--p-bottom);
   --foreground: var(--p-fg);
+  --card: var(--p-surface);
+  --card-foreground: var(--p-fg);
+  --popover: var(--p-surface);
+  --popover-foreground: var(--p-fg);
+  --on-foreground: var(--p-bottom);
+  --primary-soft: color-mix(in srgb, var(--p-accent) 14%, var(--p-bottom));
+  --secondary: var(--p-surface);
+  --secondary-foreground: var(--p-fg);
+  --accent: var(--p-surface);
+  --accent-foreground: var(--p-fg);
+  --muted: var(--p-surface);
+  --muted-foreground: var(--p-muted);
+  --surface-card: var(--p-surface);
+  --surface-1: var(--p-surface);
+  --surface-2: var(--p-surface);
+  --surface-3: var(--p-surface);
+  --border: color-mix(in srgb, var(--p-fg) 22%, transparent);
+  --input: color-mix(in srgb, var(--p-fg) 22%, transparent);
+  --border-soft: color-mix(in srgb, var(--p-fg) 18%, transparent);
+  --border-strong: color-mix(in srgb, var(--p-fg) 45%, transparent);
+  --ring: var(--p-accent);
   --text-strong: var(--p-fg);
   --text-subtle: var(--p-muted);
   --text-date: var(--p-muted);
-  --muted-foreground: var(--p-muted);
-  --surface-1: var(--p-surface);
-  --surface-2: var(--p-surface);
-  --muted: var(--p-surface);
-  --border-soft: color-mix(in srgb, var(--p-fg) 18%, transparent);
+  --placeholder-color: var(--p-muted);
 }
 .cos-card::after {
   content: "";

@@ -17,7 +17,35 @@ describe("cosmetics styles", () => {
 
   it("repaints the page tokens on a themed card so app slots stay readable", () => {
     const themed = rule(".cos-card--themed");
-    for (const token of ["--text-strong", "--text-subtle", "--surface-1", "--border-soft"]) {
+    for (const token of [
+      "--background",
+      "--foreground",
+      "--card",
+      "--card-foreground",
+      "--popover",
+      "--popover-foreground",
+      "--on-foreground",
+      "--primary-soft",
+      "--secondary",
+      "--secondary-foreground",
+      "--accent",
+      "--accent-foreground",
+      "--muted",
+      "--muted-foreground",
+      "--surface-card",
+      "--surface-1",
+      "--surface-2",
+      "--surface-3",
+      "--border",
+      "--input",
+      "--border-soft",
+      "--border-strong",
+      "--ring",
+      "--text-strong",
+      "--text-subtle",
+      "--text-date",
+      "--placeholder-color",
+    ]) {
       expect(themed).toContain(`${token}:`);
     }
     // The primary depends on the theme tone, so it comes inline from cardThemeStyle.
