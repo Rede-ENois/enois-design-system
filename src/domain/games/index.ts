@@ -3,6 +3,7 @@ export { DailyGamesPanel } from "./daily/daily-games-panel.js";
 export { DailyMaze } from "./daily/daily-maze.js";
 export { DailyRanking } from "./daily/daily-ranking.js";
 export { DailyWord } from "./daily/daily-word.js";
+export { NaMosca } from "./na-mosca/na-mosca.js";
 export { GameAnalyticsCard } from "./game-analytics-card.js";
 export { GameBanner } from "./game-banner.js";
 export { GameCommentsSection } from "./game-comments-section.js";
@@ -25,6 +26,17 @@ export {
   stepGame as stepBlocksGame,
 } from "../../lib/games/blocks-engine.js";
 export { buildDailyShareText } from "../../lib/games/daily-share.js";
+export {
+  NA_MOSCA_DURATION_MS,
+  NA_MOSCA_MAX_SCORE,
+  accuracyOfNaMosca,
+  createNaMoscaRng,
+  idleNaMosca,
+  resultOfNaMosca,
+  startNaMosca,
+  swatNaMosca,
+  tickNaMosca,
+} from "../../lib/games/na-mosca.js";
 export { MAX_GUESSES as WORD_MAX_GUESSES, WORD_LENGTH } from "../../lib/games/daily-word.js";
 export {
   SLOW_LOADING_MS,
@@ -73,3 +85,7 @@ export type { GameUpdateDialogProps } from "../../types/domain/games/game-update
 export type { GameUpdateValues } from "../../types/domain/games/game-update-values.js";
 export type { TodayGamesCardProps } from "../../types/domain/games/today-games-card-props.js";
 export type { UserWordStats } from "../../types/domain/games/user-word-stats.js";
+export type { NaMoscaFlyKind } from "../../types/domain/games/na-mosca-fly-kind.js";
+export type { NaMoscaProps } from "../../types/domain/games/na-mosca-props.js";
+export type { NaMoscaRewardStatus } from "../../types/domain/games/na-mosca-reward-status.js";
+export type { NaMoscaRunResult } from "../../types/domain/games/na-mosca-run-result.js";
