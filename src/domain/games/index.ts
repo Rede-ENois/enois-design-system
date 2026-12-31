@@ -45,9 +45,9 @@ export {
 } from "../../lib/games/eco.js";
 export {
   NA_MOSCA_MAX_SCORE,
-  NA_MOSCA_START_LIVES,
   accuracyOfNaMosca,
   createNaMoscaRng,
+  finishNaMosca,
   idleNaMosca,
   resultOfNaMosca,
   startNaMosca,

@@ -111,7 +111,7 @@ describe("view do Na Mosca", () => {
     expect(onRunStarted).toHaveBeenCalledTimes(1);
     expect(byTestId("na-mosca-arena")?.dataset.status).toBe("playing");
     expect(byTestId("na-mosca-fly")?.dataset.kind).toBe("fly");
-    expect(byTestId("na-mosca-lives")?.dataset.lives).toBe("3");
+    expect(byTestId("na-mosca-finish-button")).not.toBeNull();
   });
 
   it("acertar a mosca soma pontos e o segundo acerto mostra o combo", () => {
@@ -147,14 +147,11 @@ describe("view do Na Mosca", () => {
     act(() => byTestId("na-mosca-start")!.click());
     expect(pendingFrame).not.toBeNull();
 
-    for (let escape = 0; escape < 3; escape += 1) {
-      now += 5_000;
-      act(() => pendingFrame!(now));
-      if (escape === 0) expect(byTestId("na-mosca-lives")?.dataset.lives).toBe("2");
-    }
+    now += 5_000;
+    act(() => byTestId("na-mosca-finish-button")!.click());
     expect(onRunFinished).toHaveBeenCalledTimes(1);
     expect(onRunFinished).toHaveBeenCalledWith(
-      expect.objectContaining({ score: 0, durationMs: 15_000, hits: 0, escaped: 3 }),
+      expect.objectContaining({ score: 0, durationMs: 5_000, hits: 0 }),
     );
     expect(byTestId("na-mosca-arena")?.dataset.status).toBe("finished");
     expect(byTestId("na-mosca-finish")).not.toBeNull();
@@ -178,10 +175,8 @@ describe("view do Na Mosca", () => {
     const onRetryReward = vi.fn();
     render(baseProps({ reward: "error", onRetryReward }));
     act(() => byTestId("na-mosca-start")!.click());
-    for (let escape = 0; escape < 3; escape += 1) {
-      now += 5_000;
-      act(() => pendingFrame!(now));
-    }
+    now += 5_000;
+    act(() => byTestId("na-mosca-finish-button")!.click());
     expect(byTestId("na-mosca-reward")?.dataset.rewardStatus).toBe("error");
     expect(byTestId("na-mosca-reward")?.textContent).toContain(messages.rewardError);
     act(() => byTestId("na-mosca-reward-retry")!.click());
