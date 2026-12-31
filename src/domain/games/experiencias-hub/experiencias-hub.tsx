@@ -1,4 +1,4 @@
-import { Music, Play, Sparkles, Target, Trophy } from "lucide-react";
+import { Layers, Music, Play, Sparkles, Target, Trophy } from "lucide-react";
 
 import { cn } from "../../../lib/utils.js";
 import { useMessages } from "../../../messages/messages-context.js";
@@ -13,6 +13,10 @@ const TONES = {
   memory: {
     Icon: Music,
     badge: "bg-fuchsia-500/15 text-fuchsia-600 dark:text-fuchsia-400",
+  },
+  timing: {
+    Icon: Layers,
+    badge: "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400",
   },
 } as const;
 
