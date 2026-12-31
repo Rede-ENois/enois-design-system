@@ -8,6 +8,7 @@ import {
   Music,
   Play,
   RotateCcw,
+  Share2,
   Sparkles,
   Timer,
   Trophy,
@@ -92,6 +93,10 @@ export function Eco({
   const [gain, setGain] = useState<{ id: number; points: number } | null>(null);
   const gainIdRef = useRef(1);
   const gainTimeoutRef = useRef<number | null>(null);
+  const [starting, setStarting] = useState(false);
+  const startingRef = useRef(false);
+  const [startError, setStartError] = useState(false);
+  const [shareStatus, setShareStatus] = useState<"idle" | "copied" | "shared" | "error">("idle");
 
   useEffect(() => {
     soundEnabledRef.current = soundEnabled;
@@ -222,21 +227,65 @@ export function Eco({
   }, [state.status, applyResult]);
 
   const startRun = useCallback(() => {
-    clearTimers();
-    setLitPad(null);
-    setWrongPad(null);
-    setShaking(false);
-    setGain(null);
-    finishReportedRef.current = false;
-    bestAtStartRef.current = bestScore;
-    if (soundEnabledRef.current) sound.start();
-    callbacksRef.current.onRunStarted();
-    const now = performance.now();
-    rngRef.current = Math.random;
-    const next = startEco(now, rngRef.current);
-    stateRef.current = next;
-    setState(next);
+    if (startingRef.current) return;
+    const launch = () => {
+      clearTimers();
+      setLitPad(null);
+      setWrongPad(null);
+      setShaking(false);
+      setGain(null);
+      setShareStatus("idle");
+      finishReportedRef.current = false;
+      bestAtStartRef.current = bestScore;
+      if (soundEnabledRef.current) sound.start();
+      const now = performance.now();
+      rngRef.current = Math.random;
+      const next = startEco(now, rngRef.current);
+      stateRef.current = next;
+      setState(next);
+    };
+    const begin = callbacksRef.current.onRunStarted();
+    if (begin && typeof begin.then === "function") {
+      startingRef.current = true;
+      setStarting(true);
+      setStartError(false);
+      void begin
+        .then(() => {
+          startingRef.current = false;
+          setStarting(false);
+          launch();
+        })
+        .catch(() => {
+          startingRef.current = false;
+          setStarting(false);
+          setStartError(true);
+        });
+      return;
+    }
+    setStartError(false);
+    launch();
   }, [bestScore, clearTimers, sound]);
+
+  const shareRun = useCallback(async () => {
+    const text = messages.shareText(stateRef.current.score);
+    try {
+      if (typeof navigator !== "undefined" && typeof navigator.share === "function") {
+        await navigator.share({ title: messages.title, text });
+        setShareStatus("shared");
+      } else if (typeof navigator !== "undefined" && navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(text);
+        setShareStatus("copied");
+      } else {
+        setShareStatus("error");
+      }
+    } catch (error) {
+      if (error instanceof DOMException && error.name === "AbortError") {
+        setShareStatus("idle");
+        return;
+      }
+      setShareStatus("error");
+    }
+  }, [messages]);
 
   const pressPad = useCallback(
     (pad: EcoPad) => {
@@ -510,12 +559,19 @@ export function Eco({
                     type="button"
                     size="lg"
                     className="mt-1 gap-2"
+                    disabled={starting}
                     onClick={startRun}
                     data-testid="eco-start"
                   >
                     <Play className="h-4 w-4" />
-                    {messages.startButton}
+                    {starting ? messages.starting : messages.startButton}
                   </Button>
+
+                  {startError ? (
+                    <p role="alert" className="max-w-xs text-xs text-destructive">
+                      {messages.startError}
+                    </p>
+                  ) : null}
                 </div>
               ) : null}
 
@@ -641,15 +697,42 @@ export function Eco({
                     ) : null}
                   </div>
 
-                  <Button
-                    type="button"
-                    className="mt-1 gap-2"
-                    onClick={startRun}
-                    data-testid="eco-again"
-                  >
-                    <RotateCcw className="h-4 w-4" />
-                    {messages.playAgain}
-                  </Button>
+                  <div className="mt-1 flex flex-wrap items-center justify-center gap-2">
+                    <Button
+                      type="button"
+                      className="gap-2"
+                      onClick={startRun}
+                      data-testid="eco-again"
+                    >
+                      <RotateCcw className="h-4 w-4" />
+                      {messages.playAgain}
+                    </Button>
+
+                    <Button
+                      type="button"
+                      variant="outline"
+                      className="gap-2"
+                      onClick={() => void shareRun()}
+                      data-testid="eco-share"
+                    >
+                      <Share2 className="h-4 w-4" />
+                      {messages.shareButton}
+                    </Button>
+                  </div>
+
+                  {shareStatus !== "idle" ? (
+                    <p
+                      aria-live="polite"
+                      className="text-[10px] text-muted-foreground"
+                      data-testid="eco-share-status"
+                    >
+                      {shareStatus === "copied"
+                        ? messages.shareCopied
+                        : shareStatus === "shared"
+                          ? messages.shareShared
+                          : messages.shareError}
+                    </p>
+                  ) : null}
                 </div>
               ) : null}
             </div>

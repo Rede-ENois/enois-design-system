@@ -17,7 +17,7 @@ export type EcoProps = {
   loginHref: string;
   backHref?: string;
   onToggleSound: () => void;
-  onRunStarted: () => void;
+  onRunStarted: () => void | Promise<void>;
   onRunFinished: (result: EcoRunResult) => void;
   onRetryReward: () => void;
 };

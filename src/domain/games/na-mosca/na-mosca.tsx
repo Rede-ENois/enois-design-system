@@ -14,6 +14,7 @@ import {
   Heart,
   Play,
   RotateCcw,
+  Share2,
   Sparkles,
   Target,
   Timer,
@@ -102,6 +103,10 @@ export function NaMosca({
   const [aim, setAim] = useState({ x: 0.5, y: 0.5 });
   const aimRef = useRef(aim);
   const [keyboardAim, setKeyboardAim] = useState(false);
+  const [starting, setStarting] = useState(false);
+  const startingRef = useRef(false);
+  const [startError, setStartError] = useState(false);
+  const [shareStatus, setShareStatus] = useState<"idle" | "copied" | "shared" | "error">("idle");
 
   useEffect(() => {
     soundEnabledRef.current = soundEnabled;
@@ -230,21 +235,65 @@ export function NaMosca({
   }, [state.status, applyResult]);
 
   const startRun = useCallback(() => {
-    if (soundEnabledRef.current) sound.start();
-    finishReportedRef.current = false;
-    bestAtStartRef.current = bestScore;
-    rngRef.current = Math.random;
-    const now = performance.now();
-    setEffects([]);
-    setShaking(false);
-    setKeyboardAim(false);
-    moveAim({ x: 0.5, y: 0.5 });
-    callbacksRef.current.onRunStarted();
-    const next = startNaMosca(now, rngRef.current);
-    stateRef.current = next;
-    setState(next);
-    arenaRef.current?.focus({ preventScroll: true });
+    if (startingRef.current) return;
+    const launch = () => {
+      if (soundEnabledRef.current) sound.start();
+      finishReportedRef.current = false;
+      bestAtStartRef.current = bestScore;
+      rngRef.current = Math.random;
+      const now = performance.now();
+      setEffects([]);
+      setShaking(false);
+      setKeyboardAim(false);
+      setShareStatus("idle");
+      moveAim({ x: 0.5, y: 0.5 });
+      const next = startNaMosca(now, rngRef.current);
+      stateRef.current = next;
+      setState(next);
+      arenaRef.current?.focus({ preventScroll: true });
+    };
+    const begin = callbacksRef.current.onRunStarted();
+    if (begin && typeof begin.then === "function") {
+      startingRef.current = true;
+      setStarting(true);
+      setStartError(false);
+      void begin
+        .then(() => {
+          startingRef.current = false;
+          setStarting(false);
+          launch();
+        })
+        .catch(() => {
+          startingRef.current = false;
+          setStarting(false);
+          setStartError(true);
+        });
+      return;
+    }
+    setStartError(false);
+    launch();
   }, [bestScore, moveAim, sound]);
+
+  const shareRun = useCallback(async () => {
+    const text = messages.shareText(stateRef.current.score);
+    try {
+      if (typeof navigator !== "undefined" && typeof navigator.share === "function") {
+        await navigator.share({ title: messages.title, text });
+        setShareStatus("shared");
+      } else if (typeof navigator !== "undefined" && navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(text);
+        setShareStatus("copied");
+      } else {
+        setShareStatus("error");
+      }
+    } catch (error) {
+      if (error instanceof DOMException && error.name === "AbortError") {
+        setShareStatus("idle");
+        return;
+      }
+      setShareStatus("error");
+    }
+  }, [messages]);
 
   const onPointerDown = (event: PointerEvent<HTMLDivElement>) => {
     if (stateRef.current.status !== "playing") return;
@@ -552,12 +601,19 @@ export function NaMosca({
                     type="button"
                     size="lg"
                     className="mt-1 gap-2"
+                    disabled={starting}
                     onClick={startRun}
                     data-testid="na-mosca-start"
                   >
                     <Play className="h-4 w-4" />
-                    {messages.startButton}
+                    {starting ? messages.starting : messages.startButton}
                   </Button>
+
+                  {startError ? (
+                    <p role="alert" className="max-w-xs text-xs text-destructive">
+                      {messages.startError}
+                    </p>
+                  ) : null}
                 </div>
               ) : null}
 
@@ -675,15 +731,42 @@ export function NaMosca({
                     {reward === "idle" ? <p>{messages.goal(goal)}</p> : null}
                   </div>
 
-                  <Button
-                    type="button"
-                    className="mt-1 gap-2"
-                    onClick={startRun}
-                    data-testid="na-mosca-again"
-                  >
-                    <RotateCcw className="h-4 w-4" />
-                    {messages.playAgain}
-                  </Button>
+                  <div className="mt-1 flex flex-wrap items-center justify-center gap-2">
+                    <Button
+                      type="button"
+                      className="gap-2"
+                      onClick={startRun}
+                      data-testid="na-mosca-again"
+                    >
+                      <RotateCcw className="h-4 w-4" />
+                      {messages.playAgain}
+                    </Button>
+
+                    <Button
+                      type="button"
+                      variant="outline"
+                      className="gap-2"
+                      onClick={() => void shareRun()}
+                      data-testid="na-mosca-share"
+                    >
+                      <Share2 className="h-4 w-4" />
+                      {messages.shareButton}
+                    </Button>
+                  </div>
+
+                  {shareStatus !== "idle" ? (
+                    <p
+                      aria-live="polite"
+                      className="text-[10px] text-muted-foreground"
+                      data-testid="na-mosca-share-status"
+                    >
+                      {shareStatus === "copied"
+                        ? messages.shareCopied
+                        : shareStatus === "shared"
+                          ? messages.shareShared
+                          : messages.shareError}
+                    </p>
+                  ) : null}
                 </div>
               ) : null}
             </div>

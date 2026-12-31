@@ -25,6 +25,13 @@ export type NaMoscaMessages = {
     startDescription: string;
     keyboardHint: string;
     startButton: string;
+    starting: string;
+    startError: string;
+    shareButton: string;
+    shareText: (score: number) => string;
+    shareCopied: string;
+    shareShared: string;
+    shareError: string;
     arenaLabel: string;
     finishTitle: string;
     finalScore: (score: number, goal: number) => string;
