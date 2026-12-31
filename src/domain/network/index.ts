@@ -25,3 +25,16 @@ export type { NetworkDashboardData } from "../../types/domain/network/network-da
 export type { NetworkDashboardStripProps } from "../../types/domain/network/network-dashboard-strip-props.js";
 export type { NetworkRequest } from "../../types/domain/network/network-request.js";
 export type { NetworkRequestsProps } from "../../types/domain/network/network-requests-props.js";
+export {
+  RedeConnectionsSection,
+  RedeLayout,
+  RedeStats,
+  RedeSuggestionsSection,
+} from "./network-rede.js";
+export type { NetworkRedeInviteState } from "../../types/domain/network/network-rede-invite-state.js";
+export type { NetworkRedeUser } from "../../types/domain/network/network-rede-user.js";
+export type { RedeConnectionsSectionProps } from "../../types/domain/network/rede-connections-props.js";
+export type { RedeLayoutProps } from "../../types/domain/network/rede-layout-props.js";
+export type { RedeProfileRenderer } from "../../types/domain/network/rede-profile-renderer.js";
+export type { RedeStatsProps } from "../../types/domain/network/rede-stats-props.js";
+export type { RedeSuggestionsSectionProps } from "../../types/domain/network/rede-suggestions-props.js";

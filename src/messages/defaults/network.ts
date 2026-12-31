@@ -6,6 +6,29 @@ function formatVolume(mb: number): string {
 }
 
 export const networkMessages: NetworkMessages = {
+  rede: {
+    stats: {
+      connections: "Conexões",
+      requests: "Convites",
+    },
+    suggestionsTitle: "Pessoas que você pode conhecer",
+    suggestionsDescription: "Quem tem mais conexões em comum com você aparece primeiro.",
+    suggestionsEmpty: "Nenhuma sugestão por agora. Volte quando a sua rede crescer.",
+    mutual: (count) => `${count} ${count === 1 ? "conexão" : "conexões"} em comum`,
+    connect: "Conectar",
+    requested: "Convite enviado",
+    connectFailed: "Não deu certo. Tente de novo.",
+    connectionsTitle: (count) => `Suas conexões (${count})`,
+    connectionsEmpty: "Você ainda não tem conexões. Comece pelos convites e pelas sugestões acima.",
+    searchPlaceholder: "Buscar por nome ou @usuário",
+    searchCount: (count) =>
+      `${count} ${count === 1 ? "conexão encontrada" : "conexões encontradas"}`,
+    searchEmptyTitle: "Nenhuma conexão encontrada",
+    searchEmptyDescription: "Tente buscar por outro nome ou @usuário.",
+    showing: (shown, total) => `Mostrando ${shown} de ${total}`,
+    loadMore: "Carregar mais conexões",
+    remove: "Remover",
+  },
   networkRequests: {
     title: "Convites de conexão",
     summary: (incoming) =>
