@@ -2,7 +2,7 @@ import type { NaMoscaFly } from "./na-mosca-fly.js";
 
 /**
  * Estado de uma partida infinita de Na Mosca. Puro: sem DOM, sem timers, sem relógio global.
- * A partida acaba quando as vidas chegam a zero (mosca que escapa ou vespa acertada).
+ * A partida é infinita: só termina quando a pessoa encerra (finishNaMosca).
  */
 export type NaMoscaState = {
   status: "idle" | "playing" | "finished";
@@ -13,7 +13,6 @@ export type NaMoscaState = {
   misses: number;
   escaped: number;
   stings: number;
-  lives: number;
   startedAt: number;
   finishedAt: number;
   lastTickAt: number;

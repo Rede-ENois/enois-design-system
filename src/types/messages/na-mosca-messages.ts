@@ -17,7 +17,7 @@ export type NaMoscaMessages = {
     score: string;
     combo: (count: number) => string;
     time: (clock: string) => string;
-    livesLabel: (count: number) => string;
+    finishButton: string;
     goal: (goal: number) => string;
     goalProgress: (score: number, goal: number) => string;
     goalReached: string;

@@ -4,9 +4,9 @@ import type { NaMoscaRng } from "../../types/domain/games/na-mosca-rng.js";
 
 import {
   NA_MOSCA_MAX_SCORE,
-  NA_MOSCA_START_LIVES,
   accuracyOfNaMosca,
   createNaMoscaRng,
+  finishNaMosca,
   idleNaMosca,
   resultOfNaMosca,
   startNaMosca,
@@ -22,11 +22,10 @@ function queueRng(values: number[]): NaMoscaRng {
 describe("motor do Na Mosca", () => {
   const NOW = 1_000_000;
 
-  it("começa com três vidas, mosca comum dentro da arena e sem tempo limite", () => {
+  it("começa sem tempo limite e sem vidas: só encerra quando a pessoa manda", () => {
     const rng = createNaMoscaRng(7);
     const state = startNaMosca(NOW, rng);
     expect(state.status).toBe("playing");
-    expect(state.lives).toBe(NA_MOSCA_START_LIVES);
     expect(state.finishedAt).toBe(0);
     const fly = state.fly!;
     expect(fly.kind).toBe("fly");
@@ -39,6 +38,7 @@ describe("motor do Na Mosca", () => {
     expect(later.state.status).toBe("playing");
     expect(later.state.fly).not.toBeNull();
     expect(resultOfNaMosca(later.state).durationMs).toBe(0);
+    expect("lives" in state).toBe(false);
   });
 
   it("a mosca se move e quica dentro da arena", () => {
@@ -70,7 +70,6 @@ describe("motor do Na Mosca", () => {
     expect(hit.state.hits).toBe(1);
     expect(hit.state.combo).toBe(1);
     expect(hit.state.fly!.id).not.toBe(fly.id);
-    expect(hit.state.lastSpawnX).toBe(hit.state.fly!.x);
 
     const second = swatNaMosca(hit.state, hit.state.fly!.x, hit.state.fly!.y, NOW + 200, rng);
     expect(second.state.combo).toBe(2);
@@ -78,7 +77,7 @@ describe("motor do Na Mosca", () => {
     expect(second.state.score).toBeGreaterThan(hit.state.score + 100);
   });
 
-  it("clique fora zera o combo, conta erro de mira e não tira vida", () => {
+  it("clique fora zera o combo e conta erro de mira, sem encerrar", () => {
     const rng = createNaMoscaRng(5);
     let state = startNaMosca(NOW, rng);
     const first = state.fly!;
@@ -90,44 +89,43 @@ describe("motor do Na Mosca", () => {
     expect(miss.state.combo).toBe(0);
     expect(miss.state.misses).toBe(1);
     expect(miss.state.hits).toBe(1);
-    expect(miss.state.lives).toBe(NA_MOSCA_START_LIVES);
     expect(miss.state.fly!.id).toBe(fly.id);
+    expect(miss.state.status).toBe("playing");
     expect(accuracyOfNaMosca(miss.state)).toBe(50);
   });
 
-  it("mosca que escapa custa uma vida; a terceira fuga encerra com duração real", () => {
+  it("mosca que escapa zera o combo mas a partida continua para sempre", () => {
     const rng = createNaMoscaRng(13);
     let state = startNaMosca(NOW, rng);
-    const first = state.fly!;
-    state = swatNaMosca(state, first.x, first.y, NOW + 40, rng).state;
+    state = swatNaMosca(state, state.fly!.x, state.fly!.y, NOW + 40, rng).state;
     expect(state.combo).toBe(1);
+    for (let escape = 0; escape < 5; escape += 1) {
+      const flyId = state.fly!.id;
+      const flight = state.fly!;
+      const escaped = tickNaMosca(state, flight.expiresAt + 1, rng);
+      expect(escaped.events.map((event) => event.type)).toEqual(["escape"]);
+      expect(escaped.state.status).toBe("playing");
+      expect(escaped.state.combo).toBe(0);
+      expect(escaped.state.escaped).toBe(escape + 1);
+      expect(escaped.state.fly!.id).not.toBe(flyId);
+      state = escaped.state;
+    }
+    expect(resultOfNaMosca(state).durationMs).toBe(0);
+  });
 
-    const escape1 = tickNaMosca(state, state.fly!.expiresAt + 1, rng);
-    expect(escape1.events).toEqual([
-      { type: "escape", kind: state.fly!.kind, x: expect.any(Number), y: expect.any(Number) },
-    ]);
-    expect(escape1.state.lives).toBe(2);
-    expect(escape1.state.combo).toBe(0);
-    expect(escape1.state.escaped).toBe(1);
-    expect(escape1.state.fly!.id).not.toBe(state.fly!.id);
-
-    const escape2 = tickNaMosca(escape1.state, escape1.state.fly!.expiresAt + 1, rng);
-    expect(escape2.state.lives).toBe(1);
-    expect(escape2.state.status).toBe("playing");
-
-    const lastAt = escape2.state.fly!.expiresAt + 1;
-    const escape3 = tickNaMosca(escape2.state, lastAt, rng);
-    expect(escape3.state.lives).toBe(0);
-    expect(escape3.state.status).toBe("finished");
-    expect(escape3.state.fly).toBeNull();
-    expect(escape3.state.finishedAt).toBe(lastAt);
-    expect(escape3.events.map((event) => event.type)).toEqual(["escape", "finish"]);
-    expect(resultOfNaMosca(escape3.state)).toMatchObject({
-      hits: 1,
-      escaped: 3,
-      durationMs: lastAt - NOW,
-    });
-    expect(swatNaMosca(escape3.state, 0.5, 0.5, lastAt + 10, rng).events).toEqual([]);
+  it("encerrar manualmente congela o placar e devolve a duração real", () => {
+    const rng = createNaMoscaRng(14);
+    let state = startNaMosca(NOW, rng);
+    state = swatNaMosca(state, state.fly!.x, state.fly!.y, NOW + 200, rng).state;
+    const finish = finishNaMosca(state, NOW + 12_345);
+    expect(finish.events).toEqual([{ type: "finish" }]);
+    expect(finish.state.status).toBe("finished");
+    expect(finish.state.fly).toBeNull();
+    expect(finish.state.finishedAt).toBe(NOW + 12_345);
+    expect(resultOfNaMosca(finish.state)).toMatchObject({ hits: 1, durationMs: 12_345 });
+    expect(swatNaMosca(finish.state, 0.5, 0.5, NOW + 13_000, rng).events).toEqual([]);
+    expect(finishNaMosca(finish.state, NOW + 20_000).state).toBe(finish.state);
+    expect(resultOfNaMosca(idleNaMosca()).durationMs).toBe(0);
   });
 
   it("mosca de ouro vale o triplo", () => {
@@ -147,7 +145,7 @@ describe("motor do Na Mosca", () => {
     }
   });
 
-  it("vespa tira pontos e uma vida; com a última vida encerra o jogo", () => {
+  it("vespa tira pontos e zera o combo, mas não encerra a partida", () => {
     const rng = createNaMoscaRng(9);
     let state = startNaMosca(NOW, rng);
     state = swatNaMosca(state, state.fly!.x, state.fly!.y, NOW + 30, rng).state;
@@ -160,31 +158,19 @@ describe("motor do Na Mosca", () => {
     expect(sting.state.score).toBe(state.score - 100);
     expect(sting.state.combo).toBe(0);
     expect(sting.state.stings).toBe(1);
-    expect(sting.state.lives).toBe(2);
-    expect(sting.state.hits).toBe(2);
     expect(sting.state.status).toBe("playing");
-
-    const lastLife = { ...withWasp, lives: 1 };
-    const fatal = swatNaMosca(lastLife, wasp.x, wasp.y, NOW + 120, rng);
-    expect(fatal.events.map((event) => event.type)).toEqual(["sting", "finish"]);
-    expect(fatal.state.status).toBe("finished");
-    expect(fatal.state.lives).toBe(0);
-    expect(fatal.state.fly).toBeNull();
-    expect(fatal.state.finishedAt).toBe(NOW + 120);
+    expect(sting.state.hits).toBe(2);
+    expect(sting.state.fly!.id).not.toBe(wasp.id);
 
     const empty = { ...withWasp, score: 40 };
     const cheap = swatNaMosca(empty, wasp.x, wasp.y, NOW + 90, rng);
     expect(cheap.state.score).toBe(0);
+    expect(cheap.state.status).toBe("playing");
   });
 
   it("depois de 8s podem nascer vespas e moscas de ouro, nunca duas vespas seguidas", () => {
     const base = startNaMosca(NOW, createNaMoscaRng(2));
-    const atTenSeconds = {
-      ...base,
-      startedAt: NOW - 10_000,
-      lastSpawnX: 0.5,
-      lastSpawnY: 0.5,
-    };
+    const atTenSeconds = { ...base, startedAt: NOW - 10_000, lastSpawnX: 0.5, lastSpawnY: 0.5 };
     const first = atTenSeconds.fly!;
 
     const waspHit = swatNaMosca(
@@ -216,12 +202,7 @@ describe("motor do Na Mosca", () => {
     );
     expect(goldHit.state.fly!.kind).toBe("gold");
 
-    const early = {
-      ...base,
-      startedAt: NOW - 4_000,
-      lastSpawnX: 0.5,
-      lastSpawnY: 0.5,
-    };
+    const early = { ...base, startedAt: NOW - 4_000, lastSpawnX: 0.5, lastSpawnY: 0.5 };
     const earlyHit = swatNaMosca(
       early,
       early.fly!.x,
@@ -232,18 +213,16 @@ describe("motor do Na Mosca", () => {
     expect(earlyHit.state.fly!.kind).toBe("fly");
   });
 
-  it("a dificuldade sobe com o tempo: moscas mais rápidas, menores e com menos tempo", () => {
+  it("a dificuldade sobe com o tempo: moscas bem mais rápidas, menores e com menos tempo", () => {
     const rng = createNaMoscaRng(15);
     const start = startNaMosca(NOW, rng);
     const first = start.fly!;
     const firstSpeed = Math.hypot(first.vx, first.vy);
+    expect(firstSpeed).toBeGreaterThan(0.23);
     const firstTtl = first.expiresAt - first.bornAt;
 
     const old = { ...start, startedAt: NOW - 60_000, lastTickAt: NOW - 60_000 };
-    const forcedEscape = {
-      ...old,
-      fly: { ...first, expiresAt: NOW - 1 },
-    };
+    const forcedEscape = { ...old, fly: { ...first, expiresAt: NOW - 1 } };
     const later = tickNaMosca(forcedEscape, NOW, rng);
     const late = later.state.fly!;
     expect(Math.hypot(late.vx, late.vy)).toBeGreaterThan(firstSpeed * 1.8);
@@ -270,23 +249,17 @@ describe("motor do Na Mosca", () => {
     expect(tickNaMosca(idle, NOW, rng).state).toBe(idle);
 
     let state = startNaMosca(NOW, rng);
-    for (let i = 0; i < 3; i += 1) {
+    for (let i = 0; i < 2; i += 1) {
       state = swatNaMosca(state, state.fly!.x, state.fly!.y, NOW + 100 + i * 100, rng).state;
     }
-    const finish = swatNaMosca(
-      { ...state, lives: 1, fly: { ...state.fly!, kind: "wasp" } },
-      state.fly!.x,
-      state.fly!.y,
-      NOW + 500,
-      rng,
-    );
+    const finish = finishNaMosca(state, NOW + 500);
     expect(finish.state.status).toBe("finished");
     expect(resultOfNaMosca(finish.state)).toMatchObject({
-      hits: 3,
+      hits: 2,
       misses: 0,
       escaped: 0,
-      stings: 1,
-      bestCombo: 3,
+      stings: 0,
+      bestCombo: 2,
       durationMs: 500,
     });
     expect(accuracyOfNaMosca({ hits: 0, misses: 0 })).toBe(0);
