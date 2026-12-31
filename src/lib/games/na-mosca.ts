@@ -5,9 +5,13 @@ import type { NaMoscaRng } from "../../types/domain/games/na-mosca-rng.js";
 import type { NaMoscaRunResult } from "../../types/domain/games/na-mosca-run-result.js";
 import type { NaMoscaState } from "../../types/domain/games/na-mosca-state.js";
 
-/** A partida dura 20 segundos e o placar nunca passa de 20.000 (o mesmo teto do servidor). */
-export const NA_MOSCA_DURATION_MS = 20_000;
-export const NA_MOSCA_MAX_SCORE = 20_000;
+/** Partida sem tempo limite: 3 vidas e o placar nunca passa de 50.000 (o mesmo teto do servidor). */
+export const NA_MOSCA_MAX_SCORE = 50_000;
+export const NA_MOSCA_START_LIVES = 3;
+
+/** A partir daqui aparecem vespas; a dificuldade sobe de forma assintótica ao longo do tempo. */
+const WASP_START_MS = 8_000;
+const RAMP_MS = 35_000;
 
 /** Tolerância de toque em volta do bicho, em coordenadas normalizadas (facilita no dedo). */
 const SWAT_FORGIVENESS = 0.025;
@@ -36,8 +40,9 @@ export function idleNaMosca(): NaMoscaState {
     misses: 0,
     escaped: 0,
     stings: 0,
+    lives: NA_MOSCA_START_LIVES,
     startedAt: 0,
-    endsAt: 0,
+    finishedAt: 0,
     lastTickAt: 0,
     fly: null,
     nextFlyId: 1,
@@ -50,6 +55,16 @@ function clamp(value: number, min: number, max: number): number {
   return Math.min(max, Math.max(min, value));
 }
 
+/** 0 no início, tende a 1 com o tempo (em ~35 s já passou de 63%; em 60 s, ~82%). */
+function difficultyAt(now: number, startedAt: number): number {
+  return 1 - Math.exp(-Math.max(0, now - startedAt) / RAMP_MS);
+}
+
+function waspChanceAt(now: number, startedAt: number): number {
+  if (now - startedAt < WASP_START_MS) return 0;
+  return Math.min(0.26, 0.14 + 0.14 * difficultyAt(now, startedAt));
+}
+
 function pickKind(
   now: number,
   startedAt: number,
@@ -58,7 +73,8 @@ function pickKind(
 ): NaMoscaFlyKind {
   const elapsed = now - startedAt;
   const roll = rng();
-  if (elapsed >= 5_000 && previousKind !== "wasp" && roll < 0.16) return "wasp";
+  const waspChance = waspChanceAt(now, startedAt);
+  if (waspChance > 0 && previousKind !== "wasp" && roll < waspChance) return "wasp";
   if (elapsed >= 3_000 && roll > 0.9) return "gold";
   return "fly";
 }
@@ -66,7 +82,6 @@ function pickKind(
 function spawnFly(input: {
   now: number;
   startedAt: number;
-  endsAt: number;
   nextId: number;
   lastX: number;
   lastY: number;
@@ -74,11 +89,15 @@ function spawnFly(input: {
   previousKind: NaMoscaFlyKind | null;
   forcedKind?: NaMoscaFlyKind;
 }): NaMoscaFly {
-  const total = input.endsAt - input.startedAt;
-  const difficulty = total > 0 ? clamp((input.now - input.startedAt) / total, 0, 1) : 0;
+  const difficulty = difficultyAt(input.now, input.startedAt);
   const kind =
     input.forcedKind ?? pickKind(input.now, input.startedAt, input.previousKind, input.rng);
-  const radius = kind === "wasp" ? 0.085 : kind === "gold" ? 0.065 : 0.075;
+  const radius =
+    kind === "wasp"
+      ? 0.085 - 0.018 * difficulty
+      : kind === "gold"
+        ? 0.062 - 0.016 * difficulty
+        : 0.075 - 0.019 * difficulty;
   const margin = radius + 0.045;
   let x = 0.5;
   let y = 0.5;
@@ -87,11 +106,15 @@ function spawnFly(input: {
     y = margin + input.rng() * (1 - margin * 2);
     if (Math.hypot(x - input.lastX, y - input.lastY) >= MIN_SPAWN_DISTANCE) break;
   }
-  const baseSpeed = 0.14 + 0.17 * difficulty;
+  const baseSpeed = 0.16 + 0.34 * difficulty;
   const speed = kind === "gold" ? baseSpeed * 1.45 : kind === "wasp" ? baseSpeed * 0.75 : baseSpeed;
   const angle = input.rng() * Math.PI * 2;
   const ttl =
-    kind === "wasp" ? 1_900 : kind === "gold" ? 1_100 - 300 * difficulty : 1_500 - 500 * difficulty;
+    kind === "wasp"
+      ? 1_750 - 550 * difficulty
+      : kind === "gold"
+        ? 1_100 - 420 * difficulty
+        : 1_500 - 800 * difficulty;
   return {
     id: input.nextId,
     kind,
@@ -102,16 +125,14 @@ function spawnFly(input: {
     radius,
     bornAt: input.now,
     expiresAt: input.now + ttl,
-    turnAt: input.now + 260 + input.rng() * 320,
+    turnAt: input.now + 240 + input.rng() * 260,
   };
 }
 
 export function startNaMosca(now: number, rng: NaMoscaRng): NaMoscaState {
-  const endsAt = now + NA_MOSCA_DURATION_MS;
   const fly = spawnFly({
     now,
     startedAt: now,
-    endsAt,
     nextId: 1,
     lastX: 0.5,
     lastY: 0.5,
@@ -128,8 +149,9 @@ export function startNaMosca(now: number, rng: NaMoscaRng): NaMoscaState {
     misses: 0,
     escaped: 0,
     stings: 0,
+    lives: NA_MOSCA_START_LIVES,
     startedAt: now,
-    endsAt,
+    finishedAt: 0,
     lastTickAt: now,
     fly,
     nextFlyId: 2,
@@ -143,14 +165,14 @@ function moveFly(fly: NaMoscaFly, dtMs: number, now: number, rng: NaMoscaRng): N
   let vy = fly.vy;
   let turnAt = fly.turnAt;
   if (now >= turnAt) {
-    const delta = (rng() - 0.5) * 1.1;
+    const delta = (rng() - 0.5) * 1.3;
     const cos = Math.cos(delta);
     const sin = Math.sin(delta);
     const nx = vx * cos - vy * sin;
     const ny = vx * sin + vy * cos;
     vx = nx;
     vy = ny;
-    turnAt = now + 260 + rng() * 320;
+    turnAt = now + 240 + rng() * 260;
   }
   let x = fly.x + (vx * dtMs) / 1_000;
   let y = fly.y + (vy * dtMs) / 1_000;
@@ -170,14 +192,7 @@ function moveFly(fly: NaMoscaFly, dtMs: number, now: number, rng: NaMoscaRng): N
     y = max - (y - max);
     vy = -Math.abs(vy);
   }
-  return {
-    ...fly,
-    x: clamp(x, min, max),
-    y: clamp(y, min, max),
-    vx,
-    vy,
-    turnAt,
-  };
+  return { ...fly, x: clamp(x, min, max), y: clamp(y, min, max), vx, vy, turnAt };
 }
 
 function spawnNext(
@@ -189,7 +204,6 @@ function spawnNext(
   const fly = spawnFly({
     now,
     startedAt: state.startedAt,
-    endsAt: state.endsAt,
     nextId: state.nextFlyId,
     lastX: state.lastSpawnX,
     lastY: state.lastSpawnY,
@@ -205,8 +219,8 @@ function spawnNext(
 }
 
 /**
- * Avança o relógio da partida. Sempre devolve um estado novo enquanto joga (a mosca se move);
- * o objeto é o mesmo quando idle/finished, o que permite à view parar o loop.
+ * Avança o relógio da partida infinita. Sempre devolve um estado novo enquanto joga (a mosca se
+ * move); quando a mosca escapa, custa uma vida e nasce outra; a terceira perda encerra o jogo.
  */
 export function tickNaMosca(
   state: NaMoscaState,
@@ -214,16 +228,30 @@ export function tickNaMosca(
   rng: NaMoscaRng,
 ): { state: NaMoscaState; events: NaMoscaEvent[] } {
   if (state.status !== "playing") return { state, events: [] };
-  if (now >= state.endsAt) {
-    return {
-      state: { ...state, status: "finished", fly: null, lastTickAt: state.endsAt },
-      events: [{ type: "finish" }],
-    };
-  }
   const dtMs = clamp(now - state.lastTickAt, 0, 120);
   const fly = state.fly ? moveFly(state.fly, dtMs, now, rng) : null;
   if (fly && now >= fly.expiresAt) {
     const escaped = fly;
+    const lives = state.lives - 1;
+    const events: NaMoscaEvent[] = [
+      { type: "escape", kind: escaped.kind, x: escaped.x, y: escaped.y },
+    ];
+    if (lives <= 0) {
+      events.push({ type: "finish" });
+      return {
+        state: {
+          ...state,
+          status: "finished",
+          fly: null,
+          combo: 0,
+          escaped: state.escaped + 1,
+          lives: 0,
+          finishedAt: now,
+          lastTickAt: now,
+        },
+        events,
+      };
+    }
     const next = spawnNext(state, now, escaped.kind, rng);
     return {
       state: {
@@ -231,9 +259,10 @@ export function tickNaMosca(
         ...next,
         combo: 0,
         escaped: state.escaped + 1,
+        lives,
         lastTickAt: now,
       },
-      events: [{ type: "escape", kind: escaped.kind, x: escaped.x, y: escaped.y }],
+      events,
     };
   }
   return { state: { ...state, fly, lastTickAt: now }, events: [] };
@@ -262,20 +291,43 @@ export function swatNaMosca(
     return { state: current, events };
   }
 
-  const next = spawnNext(current, now, fly.kind, rng);
   if (fly.kind === "wasp") {
     const penalty = Math.min(current.score, 100);
-    current = {
-      ...current,
-      ...next,
-      score: current.score - penalty,
-      combo: 0,
-      stings: current.stings + 1,
-    };
+    const lives = current.lives - 1;
     events.push({ type: "sting", x: fly.x, y: fly.y, points: penalty });
-    return { state: current, events };
+    if (lives <= 0) {
+      events.push({ type: "finish" });
+      return {
+        state: {
+          ...current,
+          score: current.score - penalty,
+          combo: 0,
+          stings: current.stings + 1,
+          lives: 0,
+          status: "finished",
+          fly: null,
+          finishedAt: now,
+          lastTickAt: now,
+        },
+        events,
+      };
+    }
+    const next = spawnNext(current, now, "wasp", rng);
+    return {
+      state: {
+        ...current,
+        ...next,
+        score: current.score - penalty,
+        combo: 0,
+        stings: current.stings + 1,
+        lives,
+        lastTickAt: now,
+      },
+      events,
+    };
   }
 
+  const next = spawnNext(current, now, fly.kind, rng);
   const lifetime = Math.max(1, fly.expiresAt - fly.bornAt);
   const remaining = clamp((fly.expiresAt - now) / lifetime, 0, 1);
   const combo = current.combo + 1;
@@ -288,6 +340,7 @@ export function swatNaMosca(
     combo,
     bestCombo: Math.max(current.bestCombo, combo),
     hits: current.hits + 1,
+    lastTickAt: now,
   };
   events.push({ type: "hit", kind: fly.kind, x: fly.x, y: fly.y, points, combo });
   return { state: current, events };
@@ -301,7 +354,7 @@ export function resultOfNaMosca(state: NaMoscaState): NaMoscaRunResult {
     escaped: state.escaped,
     stings: state.stings,
     bestCombo: state.bestCombo,
-    durationMs: Math.max(0, state.endsAt - state.startedAt),
+    durationMs: state.finishedAt > state.startedAt ? state.finishedAt - state.startedAt : 0,
   };
 }
 

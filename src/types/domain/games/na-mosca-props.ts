@@ -12,6 +12,7 @@ export type NaMoscaProps = {
   soundEnabled: boolean;
   reward: NaMoscaRewardStatus;
   loginHref: string;
+  backHref?: string;
   onToggleSound: () => void;
   onRunStarted: () => void;
   onRunFinished: (result: NaMoscaRunResult) => void;

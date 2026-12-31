@@ -9,13 +9,15 @@ export type NaMoscaMessages = {
     retry: string;
     soundOn: string;
     soundOff: string;
+    backToHub: string;
     best: (score: number) => string;
     bestLabel: string;
     noBest: string;
     rewardToday: (reward: string) => string;
     score: string;
     combo: (count: number) => string;
-    timeLeft: (seconds: number) => string;
+    time: (clock: string) => string;
+    livesLabel: (count: number) => string;
     goal: (goal: number) => string;
     goalProgress: (score: number, goal: number) => string;
     goalReached: string;
