@@ -1,0 +1,68 @@
+// @vitest-environment jsdom
+import { act } from "react";
+
+import { type Root, createRoot } from "react-dom/client";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
+
+import { defaultMessages } from "../../../messages/default-messages.js";
+import type { ExperienciasHubProps } from "../../../types/domain/games/experiencias-hub-props.js";
+
+import { ExperienciasHub } from "./experiencias-hub.js";
+
+(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
+const messages = defaultMessages.experienciasHub;
+
+let host: HTMLDivElement;
+let root: Root;
+
+const ITEMS: ExperienciasHubProps["items"] = [
+  {
+    id: "na_mosca",
+    title: "Na Mosca",
+    category: "Precisão",
+    tagline: "Moscas sem tempo limite",
+    description: "Acerte moscas e sobreviva com três vidas.",
+    href: "/experiencias/na_mosca",
+    tone: "aim",
+    bestScore: 420,
+  },
+  {
+    id: "eco",
+    title: "Eco",
+    category: "Memória",
+    tagline: "Repita a sequência",
+    description: "Cada erro devolve faíscas ao cofre.",
+    href: "/experiencias/eco",
+    tone: "memory",
+    bestScore: 0,
+  },
+];
+
+beforeEach(() => {
+  host = document.createElement("div");
+  document.body.appendChild(host);
+  root = createRoot(host);
+  act(() => root.render(<ExperienciasHub items={ITEMS} />));
+});
+
+afterEach(() => {
+  act(() => root.unmount());
+  host.remove();
+});
+
+describe("hub de Experiências", () => {
+  it("mostra título, cartões com links, recordes e chamada para jogar", () => {
+    expect(host.textContent).toContain(messages.title);
+    expect(host.textContent).toContain(messages.dailyNote);
+    const first = host.querySelector('[data-testid="experiencias-card-na_mosca"]');
+    const second = host.querySelector('[data-testid="experiencias-card-eco"]');
+    expect(first?.getAttribute("href")).toBe("/experiencias/na_mosca");
+    expect(second?.getAttribute("href")).toBe("/experiencias/eco");
+    expect(first?.textContent).toContain("Na Mosca");
+    expect(first?.textContent).toContain(messages.best(420));
+    expect(second?.textContent).toContain("Eco");
+    expect(second?.textContent).toContain(messages.noBest);
+    expect(first?.textContent).toContain(messages.play);
+    expect(first?.querySelectorAll("svg").length).toBeGreaterThan(0);
+  });
+});

@@ -1,0 +1,11 @@
+/** Cartão do hub de Experiências: conteúdo vem do app; a view só desenha. */
+export type ExperienciasHubItem = {
+  id: string;
+  title: string;
+  category: string;
+  tagline: string;
+  description: string;
+  href: string;
+  tone: "aim" | "memory";
+  bestScore: number;
+};

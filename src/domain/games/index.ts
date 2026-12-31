@@ -4,6 +4,8 @@ export { DailyMaze } from "./daily/daily-maze.js";
 export { DailyRanking } from "./daily/daily-ranking.js";
 export { DailyWord } from "./daily/daily-word.js";
 export { NaMosca } from "./na-mosca/na-mosca.js";
+export { Eco } from "./eco/eco.js";
+export { ExperienciasHub } from "./experiencias-hub/experiencias-hub.js";
 export { GameAnalyticsCard } from "./game-analytics-card.js";
 export { GameBanner } from "./game-banner.js";
 export { GameCommentsSection } from "./game-comments-section.js";
@@ -27,8 +29,22 @@ export {
 } from "../../lib/games/blocks-engine.js";
 export { buildDailyShareText } from "../../lib/games/daily-share.js";
 export {
-  NA_MOSCA_DURATION_MS,
+  ECO_MAX_LEVEL,
+  ECO_MAX_SCORE,
+  ECO_START_LENGTH,
+  ECO_START_LIVES,
+  accuracyOfEco,
+  createEcoRng,
+  ecoShowInterval,
+  idleEco,
+  pressEco,
+  resultOfEco,
+  startEco,
+  tickEco,
+} from "../../lib/games/eco.js";
+export {
   NA_MOSCA_MAX_SCORE,
+  NA_MOSCA_START_LIVES,
   accuracyOfNaMosca,
   createNaMoscaRng,
   idleNaMosca,
@@ -89,3 +105,11 @@ export type { NaMoscaFlyKind } from "../../types/domain/games/na-mosca-fly-kind.
 export type { NaMoscaProps } from "../../types/domain/games/na-mosca-props.js";
 export type { NaMoscaRewardStatus } from "../../types/domain/games/na-mosca-reward-status.js";
 export type { NaMoscaRunResult } from "../../types/domain/games/na-mosca-run-result.js";
+export type { EcoEvent } from "../../types/domain/games/eco-event.js";
+export type { EcoLossState } from "../../types/domain/games/eco-loss-state.js";
+export type { EcoPad } from "../../types/domain/games/eco-pad.js";
+export type { EcoProps } from "../../types/domain/games/eco-props.js";
+export type { EcoRewardStatus } from "../../types/domain/games/eco-reward-status.js";
+export type { EcoRunResult } from "../../types/domain/games/eco-run-result.js";
+export type { ExperienciasHubItem } from "../../types/domain/games/experiencias-hub-item.js";
+export type { ExperienciasHubProps } from "../../types/domain/games/experiencias-hub-props.js";

@@ -9,7 +9,9 @@ import {
 } from "react";
 
 import {
+  ChevronLeft,
   Flame,
+  Heart,
   Play,
   RotateCcw,
   Sparkles,
@@ -22,7 +24,7 @@ import {
 
 import { createNaMoscaSound } from "../../../lib/games/na-mosca-sound.js";
 import {
-  NA_MOSCA_DURATION_MS,
+  NA_MOSCA_START_LIVES,
   accuracyOfNaMosca,
   idleNaMosca,
   resultOfNaMosca,
@@ -76,6 +78,7 @@ export function NaMosca({
   soundEnabled,
   reward,
   loginHref,
+  backHref,
   onToggleSound,
   onRunStarted,
   onRunFinished,
@@ -291,14 +294,14 @@ export function NaMosca({
     }
   };
 
-  const remainingMs =
+  const elapsedMs =
     state.status === "playing"
-      ? Math.max(0, state.endsAt - state.lastTickAt)
-      : state.status === "idle"
-        ? NA_MOSCA_DURATION_MS
+      ? state.lastTickAt - state.startedAt
+      : state.status === "finished"
+        ? state.finishedAt - state.startedAt
         : 0;
-  const timeRatio = remainingMs / NA_MOSCA_DURATION_MS;
-  const secondsLeft = Math.ceil(remainingMs / 1000);
+  const elapsedSeconds = Math.max(0, Math.floor(elapsedMs / 1_000));
+  const elapsedLabel = `${Math.floor(elapsedSeconds / 60)}:${String(elapsedSeconds % 60).padStart(2, "0")}`;
   const shownBest = Math.max(bestScore, state.score);
   const isNewRecord =
     state.status === "finished" && state.score > 0 && state.score > bestAtStartRef.current;
@@ -310,6 +313,16 @@ export function NaMosca({
       className="surface-card mx-auto w-full max-w-2xl p-4 sm:p-6"
       aria-labelledby="na-mosca-title"
     >
+      {backHref ? (
+        <AppLink
+          href={backHref}
+          className="mb-3 inline-flex items-center gap-1 text-xs font-semibold text-primary underline-offset-2 hover:underline"
+        >
+          <ChevronLeft className="h-3.5 w-3.5" />
+          {messages.backToHub}
+        </AppLink>
+      ) : null}
+
       <header className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <p className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-primary">
@@ -399,7 +412,7 @@ export function NaMosca({
                 <p className="flex items-center justify-end gap-1 text-xs font-semibold text-foreground">
                   <Timer className="h-3.5 w-3.5 text-primary" />
 
-                  <span data-testid="na-mosca-time">{messages.timeLeft(secondsLeft)}</span>
+                  <span data-testid="na-mosca-time">{messages.time(elapsedLabel)}</span>
                 </p>
 
                 <p className="mt-0.5 text-xs text-muted-foreground" data-testid="na-mosca-best">
@@ -408,20 +421,35 @@ export function NaMosca({
               </div>
             </div>
 
-            <div className="h-2 w-full overflow-hidden rounded-full bg-muted">
-              <div
-                className="na-mosca-time-fill h-full rounded-full bg-primary"
-                style={{ "--na-mosca-time": String(timeRatio) }}
-              />
-            </div>
-
             <div className="flex items-center justify-between gap-2 text-xs text-muted-foreground">
-              <span>{messages.goalProgress(state.score, goal)}</span>
-              {state.score >= goal ? (
-                <span className="font-semibold text-emerald-600 dark:text-emerald-400">
-                  {messages.goalReached}
-                </span>
-              ) : null}
+              <span className="flex flex-wrap items-center gap-x-2">
+                <span>{messages.goalProgress(state.score, goal)}</span>
+                {state.score >= goal ? (
+                  <span className="font-semibold text-emerald-600 dark:text-emerald-400">
+                    {messages.goalReached}
+                  </span>
+                ) : null}
+              </span>
+
+              <span
+                className="flex items-center gap-0.5"
+                data-testid="na-mosca-lives"
+                data-lives={state.lives}
+                aria-label={messages.livesLabel(state.lives)}
+              >
+                {Array.from({ length: NA_MOSCA_START_LIVES }, (_, index) => (
+                  <Heart
+                    key={index}
+                    aria-hidden="true"
+                    className={cn(
+                      "h-4 w-4",
+                      index < state.lives
+                        ? "fill-rose-500 text-rose-500"
+                        : "text-muted-foreground/35",
+                    )}
+                  />
+                ))}
+              </span>
             </div>
           </div>
 
