@@ -1,4 +1,27 @@
 export type NetworkMessages = {
+  /** Microcopy da página /rede (sugestões e conexões). */
+  rede: {
+    stats: {
+      connections: string;
+      requests: string;
+    };
+    suggestionsTitle: string;
+    suggestionsDescription: string;
+    suggestionsEmpty: string;
+    mutual: (count: number) => string;
+    connect: string;
+    requested: string;
+    connectFailed: string;
+    connectionsTitle: (count: number) => string;
+    connectionsEmpty: string;
+    searchPlaceholder: string;
+    searchCount: (count: number) => string;
+    searchEmptyTitle: string;
+    searchEmptyDescription: string;
+    showing: (shown: number, total: number) => string;
+    loadMore: string;
+    remove: string;
+  };
   networkRequests: {
     title: string;
     summary: (incoming: number) => string;
