@@ -309,8 +309,10 @@
 }
 
 /* A table top: warm surface, soft corners and a soft offset shadow instead of a hard border. */
+/* Reads --surface-card (scoped) like the inline utilities do: --color-surface-card resolves at
+   :root and would keep the page surface inside a profile theme or a themed card. */
 @utility surface-card {
-  background-color: var(--color-surface-card);
+  background-color: var(--surface-card);
   border-radius: var(--radius-2xl);
   box-shadow: var(--shadow-table);
 }
