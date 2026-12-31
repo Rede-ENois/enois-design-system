@@ -11,11 +11,11 @@ import {
 import {
   ChevronLeft,
   Flame,
-  Heart,
   Play,
   RotateCcw,
   Share2,
   Sparkles,
+  Square,
   Target,
   Timer,
   Trophy,
@@ -25,8 +25,8 @@ import {
 
 import { createNaMoscaSound } from "../../../lib/games/na-mosca-sound.js";
 import {
-  NA_MOSCA_START_LIVES,
   accuracyOfNaMosca,
+  finishNaMosca,
   idleNaMosca,
   resultOfNaMosca,
   startNaMosca,
@@ -295,6 +295,12 @@ export function NaMosca({
     }
   }, [messages]);
 
+  const finishRun = useCallback(() => {
+    if (stateRef.current.status !== "playing") return;
+    const now = performance.now();
+    applyResult(finishNaMosca(stateRef.current, now), now);
+  }, [applyResult]);
+
   const onPointerDown = (event: PointerEvent<HTMLDivElement>) => {
     if (stateRef.current.status !== "playing") return;
     const rect = event.currentTarget.getBoundingClientRect();
@@ -390,7 +396,21 @@ export function NaMosca({
           <p className="mt-1 max-w-lg text-sm text-muted-foreground">{messages.subtitle}</p>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center justify-end gap-2">
+          {state.status === "playing" ? (
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              className="gap-1.5"
+              onClick={finishRun}
+              data-testid="na-mosca-finish-button"
+            >
+              <Square className="h-3.5 w-3.5" />
+              {messages.finishButton}
+            </Button>
+          ) : null}
+
           <span className="flex items-center gap-1.5 rounded-full border border-border/60 bg-muted/40 px-3 py-1.5 text-xs font-semibold text-foreground">
             <Sparkles className="h-3.5 w-3.5 text-amber-500" />
             {messages.rewardToday(rewardLabel)}
@@ -470,35 +490,13 @@ export function NaMosca({
               </div>
             </div>
 
-            <div className="flex items-center justify-between gap-2 text-xs text-muted-foreground">
-              <span className="flex flex-wrap items-center gap-x-2">
-                <span>{messages.goalProgress(state.score, goal)}</span>
-                {state.score >= goal ? (
-                  <span className="font-semibold text-emerald-600 dark:text-emerald-400">
-                    {messages.goalReached}
-                  </span>
-                ) : null}
-              </span>
-
-              <span
-                className="flex items-center gap-0.5"
-                data-testid="na-mosca-lives"
-                data-lives={state.lives}
-                aria-label={messages.livesLabel(state.lives)}
-              >
-                {Array.from({ length: NA_MOSCA_START_LIVES }, (_, index) => (
-                  <Heart
-                    key={index}
-                    aria-hidden="true"
-                    className={cn(
-                      "h-4 w-4",
-                      index < state.lives
-                        ? "fill-rose-500 text-rose-500"
-                        : "text-muted-foreground/35",
-                    )}
-                  />
-                ))}
-              </span>
+            <div className="flex flex-wrap items-center gap-x-2 text-xs text-muted-foreground">
+              <span>{messages.goalProgress(state.score, goal)}</span>
+              {state.score >= goal ? (
+                <span className="font-semibold text-emerald-600 dark:text-emerald-400">
+                  {messages.goalReached}
+                </span>
+              ) : null}
             </div>
           </div>
 

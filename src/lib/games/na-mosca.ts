@@ -5,9 +5,8 @@ import type { NaMoscaRng } from "../../types/domain/games/na-mosca-rng.js";
 import type { NaMoscaRunResult } from "../../types/domain/games/na-mosca-run-result.js";
 import type { NaMoscaState } from "../../types/domain/games/na-mosca-state.js";
 
-/** Partida sem tempo limite: 3 vidas e o placar nunca passa de 50.000 (o mesmo teto do servidor). */
+/** Partida infinita: sem tempo limite, sem vidas; só encerra quando a pessoa manda. */
 export const NA_MOSCA_MAX_SCORE = 50_000;
-export const NA_MOSCA_START_LIVES = 3;
 
 /** A partir daqui aparecem vespas; a dificuldade sobe de forma assintótica ao longo do tempo. */
 const WASP_START_MS = 8_000;
@@ -40,7 +39,6 @@ export function idleNaMosca(): NaMoscaState {
     misses: 0,
     escaped: 0,
     stings: 0,
-    lives: NA_MOSCA_START_LIVES,
     startedAt: 0,
     finishedAt: 0,
     lastTickAt: 0,
@@ -106,7 +104,7 @@ function spawnFly(input: {
     y = margin + input.rng() * (1 - margin * 2);
     if (Math.hypot(x - input.lastX, y - input.lastY) >= MIN_SPAWN_DISTANCE) break;
   }
-  const baseSpeed = 0.16 + 0.34 * difficulty;
+  const baseSpeed = 0.24 + 0.55 * difficulty;
   const speed = kind === "gold" ? baseSpeed * 1.45 : kind === "wasp" ? baseSpeed * 0.75 : baseSpeed;
   const angle = input.rng() * Math.PI * 2;
   const ttl =
@@ -149,7 +147,6 @@ export function startNaMosca(now: number, rng: NaMoscaRng): NaMoscaState {
     misses: 0,
     escaped: 0,
     stings: 0,
-    lives: NA_MOSCA_START_LIVES,
     startedAt: now,
     finishedAt: 0,
     lastTickAt: now,
@@ -232,26 +229,6 @@ export function tickNaMosca(
   const fly = state.fly ? moveFly(state.fly, dtMs, now, rng) : null;
   if (fly && now >= fly.expiresAt) {
     const escaped = fly;
-    const lives = state.lives - 1;
-    const events: NaMoscaEvent[] = [
-      { type: "escape", kind: escaped.kind, x: escaped.x, y: escaped.y },
-    ];
-    if (lives <= 0) {
-      events.push({ type: "finish" });
-      return {
-        state: {
-          ...state,
-          status: "finished",
-          fly: null,
-          combo: 0,
-          escaped: state.escaped + 1,
-          lives: 0,
-          finishedAt: now,
-          lastTickAt: now,
-        },
-        events,
-      };
-    }
     const next = spawnNext(state, now, escaped.kind, rng);
     return {
       state: {
@@ -259,10 +236,9 @@ export function tickNaMosca(
         ...next,
         combo: 0,
         escaped: state.escaped + 1,
-        lives,
         lastTickAt: now,
       },
-      events,
+      events: [{ type: "escape", kind: escaped.kind, x: escaped.x, y: escaped.y }],
     };
   }
   return { state: { ...state, fly, lastTickAt: now }, events: [] };
@@ -293,25 +269,7 @@ export function swatNaMosca(
 
   if (fly.kind === "wasp") {
     const penalty = Math.min(current.score, 100);
-    const lives = current.lives - 1;
     events.push({ type: "sting", x: fly.x, y: fly.y, points: penalty });
-    if (lives <= 0) {
-      events.push({ type: "finish" });
-      return {
-        state: {
-          ...current,
-          score: current.score - penalty,
-          combo: 0,
-          stings: current.stings + 1,
-          lives: 0,
-          status: "finished",
-          fly: null,
-          finishedAt: now,
-          lastTickAt: now,
-        },
-        events,
-      };
-    }
     const next = spawnNext(current, now, "wasp", rng);
     return {
       state: {
@@ -320,7 +278,6 @@ export function swatNaMosca(
         score: current.score - penalty,
         combo: 0,
         stings: current.stings + 1,
-        lives,
         lastTickAt: now,
       },
       events,
@@ -344,6 +301,18 @@ export function swatNaMosca(
   };
   events.push({ type: "hit", kind: fly.kind, x: fly.x, y: fly.y, points, combo });
   return { state: current, events };
+}
+
+/** Encerra a partida infinita quando a pessoa quer: congela o placar e devolve o resultado. */
+export function finishNaMosca(
+  state: NaMoscaState,
+  now: number,
+): { state: NaMoscaState; events: NaMoscaEvent[] } {
+  if (state.status !== "playing") return { state, events: [] };
+  return {
+    state: { ...state, status: "finished", fly: null, finishedAt: now, lastTickAt: now },
+    events: [{ type: "finish" }],
+  };
 }
 
 export function resultOfNaMosca(state: NaMoscaState): NaMoscaRunResult {
