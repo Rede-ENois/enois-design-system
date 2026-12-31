@@ -120,7 +120,7 @@ describe("view do Empilha", () => {
 
     expect(onRunFinished).toHaveBeenCalledTimes(1);
     expect(onRunFinished).toHaveBeenCalledWith(
-      expect.objectContaining({ score: placedScore, placed: 1, misses: 3, durationMs: 2_500 }),
+      expect.objectContaining({ score: placedScore, placed: 1, mistakes: 3, durationMs: 2_500 }),
     );
     expect(byTestId("empilha-board")?.dataset.status).toBe("finished");
     expect(byTestId("empilha-finish")).not.toBeNull();

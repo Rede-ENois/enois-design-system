@@ -136,7 +136,7 @@ describe("motor do Empilha", () => {
     expect(third.state.finishedAt).toBe(NOW + 300);
     expect(resultOfEmpilha(third.state)).toMatchObject({
       score: 0,
-      misses: EMPILHA_MAX_MISTAKES,
+      mistakes: EMPILHA_MAX_MISTAKES,
       durationMs: 300,
     });
     expect(dropEmpilha(third.state, NOW + 500, rng).events).toEqual([]);

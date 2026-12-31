@@ -229,7 +229,7 @@ export function resultOfEmpilha(state: EmpilhaState): EmpilhaRunResult {
     score: state.score,
     placed: state.placed,
     perfects: state.perfects,
-    misses: state.misses,
+    mistakes: state.misses,
     bestCombo: state.bestCombo,
     durationMs: state.finishedAt > state.startedAt ? state.finishedAt - state.startedAt : 0,
   };

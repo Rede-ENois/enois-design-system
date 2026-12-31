@@ -3,7 +3,7 @@ export type EmpilhaRunResult = {
   score: number;
   placed: number;
   perfects: number;
-  misses: number;
+  mistakes: number;
   bestCombo: number;
   durationMs: number;
 };
