@@ -33,6 +33,7 @@ import { marketplaceMessages } from "./defaults/marketplace.js";
 import { moderationMessages } from "./defaults/moderation.js";
 import { moderatorWorkspaceMessages } from "./defaults/moderator-workspace.js";
 import { muraisMessages } from "./defaults/murais.js";
+import { naMoscaMessages } from "./defaults/na-mosca.js";
 import { networkMessages } from "./defaults/network.js";
 import { noticesMessages } from "./defaults/notices.js";
 import { notificationsMessages } from "./defaults/notifications.js";
@@ -134,4 +135,5 @@ export const defaultMessages: Messages = {
   ...portfolioExploreMessages,
   ...portfolioMessages,
   ...forgotPasswordMessages,
+  ...naMoscaMessages,
 };

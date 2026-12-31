@@ -31,6 +31,7 @@ import type { MarketplaceMessages } from "./marketplace-messages.js";
 import type { ModerationMessages } from "./moderation-messages.js";
 import type { ModeratorWorkspaceMessages } from "./moderator-workspace-messages.js";
 import type { MuraisMessages } from "./murais-messages.js";
+import type { NaMoscaMessages } from "./na-mosca-messages.js";
 import type { NetworkMessages } from "./network-messages.js";
 import type { NoticesMessages } from "./notices-messages.js";
 import type { NotificationsMessages } from "./notifications-messages.js";
@@ -137,4 +138,5 @@ export type Messages = SanctionsMessages &
   PaporetoMessages &
   ProfilePortfolioLinkMessages &
   PortfolioExploreMessages &
-  PortfolioMessages;
+  PortfolioMessages &
+  NaMoscaMessages;
