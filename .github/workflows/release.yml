@@ -73,8 +73,10 @@ jobs:
 
           echo "## Release automática" >> "$GITHUB_STEP_SUMMARY"
 
-          # A tag mais alta (por versão, não por data): é ela que foi publicada.
-          ultima="$(git tag --list 'v[0-9]*' --sort=-v:refname | head -1)"
+          # A tag mais alta (por versão, não por data): é ela que foi publicada. Tags prerelease
+          # (`vX.Y.Z-rc.N`) são só o canal `next` de PRs empilhados e não contam como última versão
+          # estável — contá-las quebrava o parser x.y.z e travava a release automática da main.
+          ultima="$(git tag --list 'v[0-9]*' --sort=-v:refname | sed '/-/d' | head -1)"
           ultima="${ultima#v}"
           # Sem tag nenhuma (primeira execução): parte da referência.
           atual="${ultima:-$VERSAO_DE_REFERENCIA}"
