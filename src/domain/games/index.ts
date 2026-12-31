@@ -5,6 +5,7 @@ export { DailyRanking } from "./daily/daily-ranking.js";
 export { DailyWord } from "./daily/daily-word.js";
 export { NaMosca } from "./na-mosca/na-mosca.js";
 export { Eco } from "./eco/eco.js";
+export { Empilha } from "./empilha/empilha.js";
 export { ExperienciasHub } from "./experiencias-hub/experiencias-hub.js";
 export { ExperienciasRanking } from "./experiencias-ranking/experiencias-ranking.js";
 export { GameAnalyticsCard } from "./game-analytics-card.js";
@@ -29,6 +30,26 @@ export {
   stepGame as stepBlocksGame,
 } from "../../lib/games/blocks-engine.js";
 export { buildDailyShareText } from "../../lib/games/daily-share.js";
+export {
+  EMPILHA_COLORS,
+  EMPILHA_MAX_MISTAKES,
+  EMPILHA_MAX_SCORE,
+  EMPILHA_MAX_SPEED,
+  EMPILHA_MIN_WIDTH,
+  EMPILHA_PERFECT_TOLERANCE,
+  EMPILHA_SPEED_STEP,
+  EMPILHA_START_SPEED,
+  EMPILHA_START_WIDTH,
+  accuracyOfEmpilha,
+  createEmpilhaRng,
+  dropEmpilha,
+  empilhaSpeed,
+  finishEmpilha,
+  idleEmpilha,
+  resultOfEmpilha,
+  startEmpilha,
+  tickEmpilha,
+} from "../../lib/games/empilha.js";
 export {
   ECO_MAX_LEVEL,
   ECO_MAX_SCORE,
@@ -116,3 +137,9 @@ export type { ExperienciasHubItem } from "../../types/domain/games/experiencias-
 export type { ExperienciasHubProps } from "../../types/domain/games/experiencias-hub-props.js";
 export type { ExperienciasRankingEntry } from "../../types/domain/games/experiencias-ranking-entry.js";
 export type { ExperienciasRankingProps } from "../../types/domain/games/experiencias-ranking-props.js";
+export type { EmpilhaBlock } from "../../types/domain/games/empilha-block.js";
+export type { EmpilhaEvent } from "../../types/domain/games/empilha-event.js";
+export type { EmpilhaLossState } from "../../types/domain/games/empilha-loss-state.js";
+export type { EmpilhaProps } from "../../types/domain/games/empilha-props.js";
+export type { EmpilhaRewardStatus } from "../../types/domain/games/empilha-reward-status.js";
+export type { EmpilhaRunResult } from "../../types/domain/games/empilha-run-result.js";
