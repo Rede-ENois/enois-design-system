@@ -6,6 +6,7 @@ export { DailyWord } from "./daily/daily-word.js";
 export { NaMosca } from "./na-mosca/na-mosca.js";
 export { Eco } from "./eco/eco.js";
 export { ExperienciasHub } from "./experiencias-hub/experiencias-hub.js";
+export { ExperienciasRanking } from "./experiencias-ranking/experiencias-ranking.js";
 export { GameAnalyticsCard } from "./game-analytics-card.js";
 export { GameBanner } from "./game-banner.js";
 export { GameCommentsSection } from "./game-comments-section.js";
@@ -113,3 +114,5 @@ export type { EcoRewardStatus } from "../../types/domain/games/eco-reward-status
 export type { EcoRunResult } from "../../types/domain/games/eco-run-result.js";
 export type { ExperienciasHubItem } from "../../types/domain/games/experiencias-hub-item.js";
 export type { ExperienciasHubProps } from "../../types/domain/games/experiencias-hub-props.js";
+export type { ExperienciasRankingEntry } from "../../types/domain/games/experiencias-ranking-entry.js";
+export type { ExperienciasRankingProps } from "../../types/domain/games/experiencias-ranking-props.js";

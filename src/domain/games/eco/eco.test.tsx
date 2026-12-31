@@ -90,7 +90,7 @@ describe("view do Eco", () => {
     expect(byTestId("eco-pad-0")?.hasAttribute("disabled")).toBe(true);
   });
 
-  it("mostra a sequência, aceita a repetição, erra três vezes e exibe recompensa e perda", () => {
+  it("mostra a sequência, aceita a repetição, erra três vezes e exibe recompensa e perda", async () => {
     let now = 1_000;
     vi.spyOn(performance, "now").mockImplementation(() => now);
     let pendingFrame: FrameRequestCallback | null = null;
@@ -99,6 +99,8 @@ describe("view do Eco", () => {
       return 1;
     });
     const onRunFinished = vi.fn();
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    Object.defineProperty(navigator, "clipboard", { value: { writeText }, configurable: true });
     render(
       baseProps({
         reward: "granted",
@@ -153,6 +155,13 @@ describe("view do Eco", () => {
     expect(byTestId("eco-loss")?.dataset.lossStatus).toBe("charged");
     expect(byTestId("eco-loss")?.textContent).toContain("Perdeu 4 faíscas");
 
+    await act(async () => {
+      byTestId("eco-share")!.click();
+      await Promise.resolve();
+    });
+    expect(writeText).toHaveBeenCalledWith("Fiz 100 pontos no Eco do Énóis!");
+    expect(byTestId("eco-share-status")?.textContent).toContain(messages.shareCopied);
+
     const onRetryReward = vi.fn();
     render(baseProps({ reward: "error", loss: { status: "error" }, onRetryReward }));
     expect(byTestId("eco-reward")?.textContent).toContain(messages.rewardError);
@@ -163,5 +172,35 @@ describe("view do Eco", () => {
     render(baseProps({ reward: "login", loss: { status: "idle" } }));
     expect(byTestId("eco-reward")?.textContent).toContain(messages.rewardLogin);
     expect(byTestId("eco-loss")).toBeNull();
+  });
+
+  it("espera a rodada do servidor antes de começar e mostra erro se falhar", async () => {
+    let rejectFailing: (error: Error) => void = () => {};
+    const failing = new Promise<void>((_resolve, reject) => {
+      rejectFailing = reject;
+    });
+    render(baseProps({ onRunStarted: () => failing }));
+    act(() => byTestId("eco-start")!.click());
+    await act(async () => {
+      rejectFailing(new Error("falhou"));
+      await failing.catch(() => undefined);
+    });
+    expect(byTestId("eco-board")?.dataset.phase).toBe("idle");
+    expect(host.textContent).toContain(messages.startError);
+
+    let resolvePending: () => void = () => {};
+    const pending = new Promise<void>((resolve) => {
+      resolvePending = resolve;
+    });
+    render(baseProps({ onRunStarted: () => pending }));
+    act(() => byTestId("eco-start")!.click());
+    expect(byTestId("eco-start")?.textContent).toContain(messages.starting);
+    expect(byTestId("eco-start")?.hasAttribute("disabled")).toBe(true);
+    expect(byTestId("eco-board")?.dataset.phase).toBe("idle");
+    await act(async () => {
+      resolvePending();
+      await pending;
+    });
+    expect(byTestId("eco-board")?.dataset.phase).toBe("show");
   });
 });

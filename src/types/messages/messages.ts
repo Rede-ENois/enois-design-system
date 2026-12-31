@@ -24,6 +24,7 @@ import type { EmotesMessages } from "./emotes-messages.js";
 import type { EnquetesMessages } from "./enquetes-messages.js";
 import type { EventsMessages } from "./events-messages.js";
 import type { ExperienciasHubMessages } from "./experiencias-hub-messages.js";
+import type { ExperienciasRankingMessages } from "./experiencias-ranking-messages.js";
 import type { ForgotPasswordMessages } from "./forgot-password-messages.js";
 import type { GamesMessages } from "./games-messages.js";
 import type { GroupAdminMessages } from "./group-admin-messages.js";
@@ -143,4 +144,5 @@ export type Messages = SanctionsMessages &
   PortfolioMessages &
   NaMoscaMessages &
   EcoMessages &
-  ExperienciasHubMessages;
+  ExperienciasHubMessages &
+  ExperienciasRankingMessages;

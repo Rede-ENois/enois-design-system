@@ -10,6 +10,7 @@ export type { Messages } from "./types/messages/messages.js";
 export type { NaMoscaMessages } from "./types/messages/na-mosca-messages.js";
 export type { EcoMessages } from "./types/messages/eco-messages.js";
 export type { ExperienciasHubMessages } from "./types/messages/experiencias-hub-messages.js";
+export type { ExperienciasRankingMessages } from "./types/messages/experiencias-ranking-messages.js";
 export type { MessagesOverride } from "./types/messages/messages-override.js";
 export type { EnoisProviderProps } from "./types/messages/enois-provider-props.js";
 export type { Adapters } from "./types/adapters/adapters.js";

@@ -32,6 +32,13 @@ export const ecoMessages: EcoMessages = {
     startDescription: (loss) =>
       `Veja os pads acenderem na ordem e repita. Acertar o nível todo soma pontos; cada erro custa uma vida e ${loss} do seu saldo, que voltam para o cofre.`,
     startButton: "Jogar",
+    starting: "Preparando…",
+    startError: "Não foi possível preparar a rodada agora. Tente de novo.",
+    shareButton: "Compartilhar",
+    shareText: (score) => `Fiz ${score} pontos no Eco do Énóis!`,
+    shareCopied: "Resultado copiado!",
+    shareShared: "Resultado compartilhado!",
+    shareError: "Não foi possível compartilhar agora.",
     boardLabel: "Tabuleiro do Eco",
     finishTitle: "Fim de jogo!",
     finalScore: (score, goal) => `${score} pontos · meta de ${goal}`,

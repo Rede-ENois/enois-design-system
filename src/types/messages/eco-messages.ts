@@ -29,6 +29,13 @@ export type EcoMessages = {
     startTitle: string;
     startDescription: (loss: string) => string;
     startButton: string;
+    starting: string;
+    startError: string;
+    shareButton: string;
+    shareText: (score: number) => string;
+    shareCopied: string;
+    shareShared: string;
+    shareError: string;
     boardLabel: string;
     finishTitle: string;
     finalScore: (score: number, goal: number) => string;
