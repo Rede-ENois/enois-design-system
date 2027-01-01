@@ -6,6 +6,7 @@ import type { AvatarMessages } from "./avatar-messages.js";
 import type { BlogDraftsMessages } from "./blog-drafts-messages.js";
 import type { BlogMessages } from "./blog-messages.js";
 import type { CalendarMessages } from "./calendar-messages.js";
+import type { CallsMessages } from "./calls-messages.js";
 import type { ColagemMessages } from "./colagem-messages.js";
 import type { ColecoesMessages } from "./colecoes-messages.js";
 import type { CommunitiesMessages } from "./communities-messages.js";
@@ -131,6 +132,7 @@ export type Messages = SanctionsMessages &
   ReleaseNotesMessages &
   ReportsMessages &
   CalendarMessages &
+  CallsMessages &
   ReportsMessages &
   RoleplayMessages &
   ColagemMessages &
