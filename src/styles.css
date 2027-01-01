@@ -6176,6 +6176,195 @@ html[data-batata] .profile-scope {
   animation: labirinto-float-up 720ms ease-out forwards;
 }
 
+/* ── Experiências: Balança ──────────────────────────────────────────────────── */
+.balanca-arena {
+  background:
+    radial-gradient(
+      circle at 50% 62%,
+      color-mix(in oklab, var(--primary) 14%, transparent),
+      transparent 55%
+    ),
+    linear-gradient(
+      180deg,
+      color-mix(in oklab, var(--primary) 10%, var(--card)) 0%,
+      color-mix(in oklab, var(--primary) 4%, var(--card)) 100%
+    );
+  box-shadow: inset 0 2px 18px color-mix(in oklab, var(--foreground) 14%, transparent);
+  transition:
+    box-shadow 120ms ease,
+    border-color 120ms ease;
+}
+
+.balanca-arena-good {
+  box-shadow:
+    inset 0 0 0 2px color-mix(in oklab, #10b981 75%, transparent),
+    0 0 18px color-mix(in oklab, #10b981 35%, transparent);
+}
+
+.balanca-arena-bad {
+  box-shadow:
+    inset 0 0 0 2px color-mix(in oklab, var(--destructive) 75%, transparent),
+    0 0 18px color-mix(in oklab, var(--destructive) 35%, transparent);
+}
+
+.balanca-progress-fill {
+  width: calc(var(--balanca-progress, 0) * 100%);
+  transition: width 120ms linear;
+}
+
+.balanca-sky-glow {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    circle at 50% 0%,
+    color-mix(in oklab, var(--primary) 16%, transparent),
+    transparent 55%
+  );
+  pointer-events: none;
+}
+
+.balanca-floor {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 16%;
+  background: linear-gradient(
+    180deg,
+    color-mix(in oklab, var(--foreground) 14%, var(--card)) 0%,
+    color-mix(in oklab, var(--foreground) 22%, var(--card)) 100%
+  );
+  border-top: 1px solid color-mix(in oklab, var(--foreground) 22%, transparent);
+  pointer-events: none;
+}
+
+.balanca-beam {
+  position: absolute;
+  left: 6%;
+  right: 6%;
+  top: 58%;
+  height: 9px;
+  transform: translateY(-80%) rotate(calc(var(--balanca-tilt, 0) * 1deg));
+  transform-origin: 50% 50%;
+  border-radius: 9999px;
+  background: linear-gradient(
+    180deg,
+    color-mix(in oklab, #d97706 85%, #fde68a),
+    color-mix(in oklab, #92400e 85%, var(--card))
+  );
+  box-shadow: 0 2px 5px color-mix(in oklab, #000 30%, transparent);
+  transition: transform 80ms linear;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.balanca-beam-danger {
+  box-shadow:
+    0 2px 5px color-mix(in oklab, #000 30%, transparent),
+    0 0 12px color-mix(in oklab, var(--destructive) 65%, transparent);
+}
+
+.balanca-fulcrum {
+  position: absolute;
+  left: var(--balanca-x, 50%);
+  top: 58%;
+  width: 11%;
+  height: 24%;
+  transform: translate(-50%, -2%);
+  background: linear-gradient(
+    180deg,
+    color-mix(in oklab, var(--primary) 85%, var(--card)),
+    color-mix(in oklab, var(--primary) 55%, var(--foreground))
+  );
+  clip-path: polygon(50% 0, 100% 100%, 0 100%);
+  pointer-events: none;
+  z-index: 1;
+  transition: left 60ms linear;
+}
+
+.balanca-fulcrum-danger {
+  background: linear-gradient(
+    180deg,
+    color-mix(in oklab, var(--destructive) 90%, #fff),
+    color-mix(in oklab, var(--destructive) 65%, var(--foreground))
+  );
+}
+
+.balanca-weight {
+  position: absolute;
+  left: var(--balanca-x, 50%);
+  top: var(--balanca-y, 58%);
+  transform: translate(-50%, -85%);
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  border-radius: 22%;
+  font-size: clamp(10px, 3.2vw, 14px);
+  font-weight: 900;
+  color: #fff;
+  text-shadow: 0 1px 1px color-mix(in oklab, #000 45%, transparent);
+  box-shadow:
+    inset 0 2px 0 color-mix(in oklab, #fff 28%, transparent),
+    inset 0 -3px 0 color-mix(in oklab, #000 18%, transparent),
+    0 3px 6px color-mix(in oklab, #000 28%, transparent);
+  pointer-events: none;
+  z-index: 3;
+}
+
+.balanca-weight-1 {
+  width: 6.2%;
+  background: linear-gradient(
+    180deg,
+    color-mix(in oklab, #38bdf8 80%, var(--card)),
+    color-mix(in oklab, #0369a1 85%, var(--card))
+  );
+}
+
+.balanca-weight-2 {
+  width: 7.6%;
+  background: linear-gradient(
+    180deg,
+    color-mix(in oklab, #fbbf24 85%, var(--card)),
+    color-mix(in oklab, #b45309 85%, var(--card))
+  );
+}
+
+.balanca-weight-3 {
+  width: 9%;
+  background: linear-gradient(
+    180deg,
+    color-mix(in oklab, #fb7185 85%, var(--card)),
+    color-mix(in oklab, #9f1239 85%, var(--card))
+  );
+}
+
+.balanca-weight-landed {
+  box-shadow:
+    inset 0 2px 0 color-mix(in oklab, #fff 28%, transparent),
+    inset 0 -3px 0 color-mix(in oklab, #000 18%, transparent),
+    0 2px 3px color-mix(in oklab, #000 30%, transparent);
+}
+
+.balanca-float {
+  left: var(--balanca-x, 50%);
+  top: var(--balanca-y, 54%);
+  transform: translate(-50%, -120%);
+  pointer-events: none;
+  z-index: 6;
+  animation: balanca-float-up 720ms ease-out forwards;
+}
+
+@keyframes balanca-float-up {
+  from {
+    opacity: 1;
+    transform: translate(-50%, -120%);
+  }
+  to {
+    opacity: 0;
+    transform: translate(-50%, -220%);
+  }
+}
+
 /* ── Experiências: Pula ─────────────────────────────────────────────────────── */
 .pula-arena {
   background: linear-gradient(
@@ -6840,6 +7029,15 @@ html[data-batata] .profile-scope {
   html:not([data-force-motion]) .pula-runner-invulnerable,
   html:not([data-force-motion]) .pula-float {
     animation: none;
+  }
+  html:not([data-force-motion]) .balanca-float {
+    animation: none;
+  }
+  html:not([data-force-motion]) .balanca-progress-fill,
+  html:not([data-force-motion]) .balanca-arena,
+  html:not([data-force-motion]) .balanca-beam,
+  html:not([data-force-motion]) .balanca-fulcrum {
+    transition: none;
   }
   html:not([data-force-motion]) .pula-progress-fill,
   html:not([data-force-motion]) .pula-arena {

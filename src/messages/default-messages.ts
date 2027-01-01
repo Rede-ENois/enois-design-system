@@ -5,6 +5,7 @@ import { anzolMessages } from "./defaults/anzol.js";
 import { appearanceMessages } from "./defaults/appearance.js";
 import { authMessages } from "./defaults/auth.js";
 import { avatarMessages } from "./defaults/avatar.js";
+import { balancaMessages } from "./defaults/balanca.js";
 import { blogDraftsMessages } from "./defaults/blog-drafts.js";
 import { blogMessages } from "./defaults/blog.js";
 import { calendarMessages } from "./defaults/calendar.js";
@@ -164,6 +165,7 @@ export const defaultMessages: Messages = {
   ...circuitoMessages,
   ...cestaMessages,
   ...pulaMessages,
+  ...balancaMessages,
   ...paresMessages,
   ...gatosMessages,
 };

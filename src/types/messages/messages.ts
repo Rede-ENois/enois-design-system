@@ -3,6 +3,7 @@ import type { AnzolMessages } from "./anzol-messages.js";
 import type { AppearanceMessages } from "./appearance-messages.js";
 import type { AuthMessages } from "./auth-messages.js";
 import type { AvatarMessages } from "./avatar-messages.js";
+import type { BalancaMessages } from "./balanca-messages.js";
 import type { BlogDraftsMessages } from "./blog-drafts-messages.js";
 import type { BlogMessages } from "./blog-messages.js";
 import type { CalendarMessages } from "./calendar-messages.js";
@@ -168,5 +169,6 @@ export type Messages = SanctionsMessages &
   CircuitoMessages &
   CestaMessages &
   PulaMessages &
+  BalancaMessages &
   ParesMessages &
   GatosMessages;
