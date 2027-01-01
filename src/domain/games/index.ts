@@ -16,6 +16,7 @@ export { Circuito } from "./circuito/circuito.js";
 export { Cesta } from "./cesta/cesta.js";
 export { Pula } from "./pula/pula.js";
 export { Balanca } from "./balanca/balanca.js";
+export { Traco } from "./traco/traco.js";
 export { ExperienciasHub } from "./experiencias-hub/experiencias-hub.js";
 export { ExperienciasPerfil } from "./experiencias-perfil/experiencias-perfil.js";
 export { ExperienciasRanking } from "./experiencias-ranking/experiencias-ranking.js";
@@ -311,6 +312,43 @@ export type { BalancaRng } from "../../types/domain/games/balanca-rng.js";
 export type { BalancaRunResult } from "../../types/domain/games/balanca-run-result.js";
 export type { BalancaState } from "../../types/domain/games/balanca-state.js";
 export type { BalancaWeight } from "../../types/domain/games/balanca-weight.js";
+export type { TracoEvent } from "../../types/domain/games/traco-event.js";
+export type { TracoFinishReason } from "../../types/domain/games/traco-finish-reason.js";
+export type { TracoLossState } from "../../types/domain/games/traco-loss-state.js";
+export type { TracoObstacle } from "../../types/domain/games/traco-obstacle.js";
+export type { TracoPoint } from "../../types/domain/games/traco-point.js";
+export type { TracoProps } from "../../types/domain/games/traco-props.js";
+export type { TracoRewardStatus } from "../../types/domain/games/traco-reward-status.js";
+export type { TracoRng } from "../../types/domain/games/traco-rng.js";
+export type { TracoRunResult } from "../../types/domain/games/traco-run-result.js";
+export type { TracoState } from "../../types/domain/games/traco-state.js";
+export {
+  TRACO_BALL_RADIUS,
+  TRACO_CUP_RADIUS,
+  TRACO_DURATION_MS,
+  TRACO_GRAVITY,
+  TRACO_MAX_MISTAKES,
+  TRACO_MAX_SCORE,
+  TRACO_MAX_SPEED,
+  TRACO_REST_MS,
+  TRACO_REST_SPEED,
+  TRACO_ROOM_POINTS,
+  TRACO_STROKE_HALF_WIDTH,
+  TRACO_STROKE_MAX_POINTS,
+  TRACO_STROKE_MIN_STEP,
+  TRACO_WALL_RESTITUTION,
+  beginTracoStroke,
+  clearTracoStroke,
+  createTracoRng,
+  extendTracoStroke,
+  finishTraco,
+  generateTracoRoom,
+  idleTraco,
+  launchTraco,
+  resultOfTraco,
+  startTraco,
+  tickTraco,
+} from "../../lib/games/traco.js";
 export {
   BALANCA_DISTANCE_POINTS_PER_SEC,
   BALANCA_DURATION_MS,
