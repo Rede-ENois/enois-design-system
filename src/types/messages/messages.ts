@@ -35,6 +35,7 @@ import type { GamesMessages } from "./games-messages.js";
 import type { GatosMessages } from "./gatos-messages.js";
 import type { GroupAdminMessages } from "./group-admin-messages.js";
 import type { JobsMessages } from "./jobs-messages.js";
+import type { LabirintoMessages } from "./labirinto-messages.js";
 import type { LegalMessages } from "./legal-messages.js";
 import type { MarketplaceMessages } from "./marketplace-messages.js";
 import type { ModerationMessages } from "./moderation-messages.js";
@@ -160,5 +161,6 @@ export type Messages = SanctionsMessages &
   RitmoMessages &
   AnzolMessages &
   DesviaMessages &
+  LabirintoMessages &
   ParesMessages &
   GatosMessages;

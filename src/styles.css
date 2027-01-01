@@ -6031,12 +6031,191 @@ html[data-batata] .profile-scope {
   }
 }
 
+/* ── Experiências: Labirinto ────────────────────────────────────────────────── */
+.labirinto-board {
+  background: repeating-linear-gradient(
+    45deg,
+    color-mix(in oklab, var(--foreground) 8%, var(--card)) 0 10px,
+    color-mix(in oklab, var(--foreground) 4%, var(--card)) 10px 20px
+  );
+  box-shadow: inset 0 2px 22px color-mix(in oklab, var(--foreground) 18%, transparent);
+  transition:
+    box-shadow 120ms ease,
+    border-color 120ms ease;
+}
+
+.labirinto-board-good {
+  box-shadow:
+    inset 0 0 0 2px color-mix(in oklab, var(--primary) 70%, transparent),
+    inset 0 2px 22px color-mix(in oklab, var(--primary) 25%, transparent);
+}
+
+.labirinto-board-bad {
+  box-shadow:
+    inset 0 0 0 2px color-mix(in oklab, var(--destructive) 70%, transparent),
+    inset 0 2px 22px color-mix(in oklab, var(--destructive) 28%, transparent);
+}
+
+.labirinto-progress-fill {
+  width: calc(var(--labirinto-progress, 0) * 100%);
+  transition: width 120ms linear;
+}
+
+.labirinto-cell {
+  position: absolute;
+  left: calc(var(--labirinto-col, 0) * 100% / 9);
+  top: calc(var(--labirinto-row, 0) * 100% / 13);
+  width: calc(100% / 9);
+  height: calc(100% / 13);
+  border-radius: 5px;
+  pointer-events: none;
+}
+
+.labirinto-cell-floor {
+  background: color-mix(in oklab, var(--card) 88%, var(--primary) 2%);
+  box-shadow: inset 0 1px 0 color-mix(in oklab, var(--foreground) 6%, transparent);
+}
+
+.labirinto-cell-hole {
+  background: color-mix(in oklab, var(--foreground) 82%, var(--card));
+  box-shadow: inset 0 3px 6px color-mix(in oklab, #000 55%, transparent);
+}
+
+.labirinto-cell-hole::after {
+  content: "";
+  position: absolute;
+  inset: 20%;
+  border-radius: 9999px;
+  background: radial-gradient(
+    circle at 50% 35%,
+    #050505,
+    color-mix(in oklab, var(--foreground) 90%, #000) 70%
+  );
+}
+
+.labirinto-cell-exit {
+  background: color-mix(in oklab, var(--primary) 18%, var(--card));
+  box-shadow: inset 0 0 0 2px color-mix(in oklab, var(--primary) 55%, transparent);
+}
+
+.labirinto-exit-marker {
+  position: absolute;
+  left: var(--labirinto-x, 50%);
+  top: var(--labirinto-y, 50%);
+  transform: translate(-50%, -50%);
+  display: grid;
+  place-items: center;
+  width: 6.5%;
+  aspect-ratio: 1;
+  border-radius: 9999px;
+  color: var(--primary-foreground);
+  background: var(--primary);
+  box-shadow: 0 0 10px color-mix(in oklab, var(--primary) 60%, transparent);
+  pointer-events: none;
+  z-index: 2;
+}
+
+.labirinto-exit-marker svg {
+  width: 62%;
+  height: 62%;
+}
+
+.labirinto-star {
+  position: absolute;
+  left: var(--labirinto-x, 50%);
+  top: var(--labirinto-y, 50%);
+  transform: translate(-50%, -50%);
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  z-index: 3;
+  animation: labirinto-twirl 2.2s ease-in-out infinite alternate;
+}
+
+.labirinto-star svg {
+  width: clamp(12px, 4vw, 18px);
+  height: clamp(12px, 4vw, 18px);
+}
+
+.labirinto-ball {
+  position: absolute;
+  left: calc(var(--labirinto-ball-x, 0.1667) * 100%);
+  top: calc(var(--labirinto-ball-y, 0.1154) * 100%);
+  width: 6.7%;
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  border-radius: 9999px;
+  background: radial-gradient(
+    circle at 34% 28%,
+    color-mix(in oklab, var(--card) 72%, var(--primary)),
+    var(--primary) 58%,
+    color-mix(in oklab, var(--primary) 55%, var(--foreground)) 100%
+  );
+  box-shadow:
+    0 2px 5px color-mix(in oklab, #000 35%, transparent),
+    0 0 0 2px color-mix(in oklab, var(--primary) 25%, transparent);
+  pointer-events: none;
+  z-index: 4;
+}
+
+.labirinto-ball-respawn {
+  opacity: 0.45;
+  animation: labirinto-blink 360ms ease-in-out infinite alternate;
+}
+
+.labirinto-ball-hit {
+  filter: drop-shadow(0 0 8px color-mix(in oklab, var(--destructive) 80%, transparent));
+}
+
+.labirinto-float {
+  left: var(--labirinto-x, 50%);
+  top: var(--labirinto-y, 50%);
+  pointer-events: none;
+  z-index: 6;
+  transform: translate(-50%, -120%);
+  animation: labirinto-float-up 720ms ease-out forwards;
+}
+
+@keyframes labirinto-twirl {
+  from {
+    transform: translate(-50%, -50%) scale(0.9) rotate(-8deg);
+  }
+  to {
+    transform: translate(-50%, -50%) scale(1.08) rotate(8deg);
+  }
+}
+
+@keyframes labirinto-blink {
+  from {
+    opacity: 0.3;
+  }
+  to {
+    opacity: 0.9;
+  }
+}
+
+@keyframes labirinto-float-up {
+  from {
+    opacity: 1;
+    transform: translate(-50%, -120%);
+  }
+  to {
+    opacity: 0;
+    transform: translate(-50%, -230%);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html:not([data-force-motion]) .desvia-dot,
   html:not([data-force-motion]) .desvia-thruster,
   html:not([data-force-motion]) .desvia-ship-shield,
   html:not([data-force-motion]) .desvia-star svg,
   html:not([data-force-motion]) .desvia-float {
+    animation: none;
+  }
+  html:not([data-force-motion]) .labirinto-star,
+  html:not([data-force-motion]) .labirinto-ball-respawn,
+  html:not([data-force-motion]) .labirinto-float {
     animation: none;
   }
 
