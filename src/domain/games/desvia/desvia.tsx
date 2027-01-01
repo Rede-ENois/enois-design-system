@@ -546,6 +546,8 @@ export function Desvia({
               data-testid="desvia-board"
               data-status={state.status}
               data-mistakes={state.mistakes}
+              data-stars={state.stars}
+              data-near-misses={state.nearMisses}
               data-ship-x={state.shipX.toFixed(3)}
               data-finish-reason={state.finishReason ?? ""}
               onPointerDown={(event) => moveShipTo(event.clientX, event.currentTarget)}
