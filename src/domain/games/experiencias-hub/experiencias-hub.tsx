@@ -1,5 +1,6 @@
 import {
   Activity,
+  Cat,
   Fish,
   Grid2X2,
   Layers,
@@ -44,6 +45,10 @@ const TONES = {
   pairs: {
     Icon: Grid2X2,
     badge: "bg-cyan-500/15 text-cyan-600 dark:text-cyan-400",
+  },
+  cats: {
+    Icon: Cat,
+    badge: "bg-amber-500/15 text-amber-700 dark:text-amber-300",
   },
 } as const;
 

@@ -6083,3 +6083,241 @@ html[data-batata] .profile-scope {
     animation: none;
   }
 }
+
+/* ── Experiências: Gatos ───────────────────────────────────────────────────── */
+.gatos-board {
+  display: grid;
+  grid-template-columns: repeat(10, minmax(0, 1fr));
+  grid-template-rows: repeat(15, minmax(0, 1fr));
+  aspect-ratio: 2 / 3;
+}
+
+.gatos-cell {
+  background: color-mix(in srgb, var(--muted) 32%, transparent);
+  border: 1px solid color-mix(in srgb, var(--border) 45%, transparent);
+}
+
+.gatos-cell-active {
+  background: color-mix(in srgb, var(--primary) 12%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--primary) 45%, transparent);
+}
+
+.gatos-cat {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.gatos-svg-ear,
+.gatos-svg-head {
+  fill: var(--gatos-bg);
+  stroke: rgb(15 23 42 / 0.24);
+  stroke-width: 0.7;
+}
+
+.gatos-svg-ear {
+  fill: var(--gatos-ear, var(--gatos-bg));
+}
+
+.gatos-svg-patch {
+  fill: var(--gatos-patch, transparent);
+}
+
+.gatos-svg-patch2 {
+  fill: var(--gatos-patch2, transparent);
+}
+
+.gatos-svg-mask {
+  fill: var(--gatos-mask, transparent);
+}
+
+.gatos-svg-eye {
+  fill: var(--gatos-eye);
+}
+
+.gatos-svg-pupil {
+  fill: var(--gatos-pupil);
+}
+
+.gatos-svg-nose {
+  fill: var(--gatos-nose);
+}
+
+.gatos-svg-whisker {
+  stroke: var(--gatos-whisker, rgb(255 255 255 / 0.7));
+  stroke-width: 1.1;
+  stroke-linecap: round;
+}
+
+.gatos-cat-0 {
+  --gatos-bg: #18181b;
+  --gatos-ear: #18181b;
+  --gatos-eye: #fde047;
+  --gatos-pupil: #09090b;
+  --gatos-nose: #f9a8d4;
+  --gatos-patch: transparent;
+  --gatos-patch2: transparent;
+  --gatos-mask: transparent;
+  --gatos-whisker: rgb(255 255 255 / 0.65);
+}
+
+.gatos-cat-1 {
+  --gatos-bg: #fb923c;
+  --gatos-ear: #f97316;
+  --gatos-eye: #86efac;
+  --gatos-pupil: #052e16;
+  --gatos-nose: #fda4af;
+  --gatos-patch: transparent;
+  --gatos-patch2: transparent;
+  --gatos-mask: transparent;
+  --gatos-whisker: rgb(255 255 255 / 0.75);
+}
+
+.gatos-cat-2 {
+  --gatos-bg: #f8fafc;
+  --gatos-ear: #e2e8f0;
+  --gatos-eye: #60a5fa;
+  --gatos-pupil: #0f172a;
+  --gatos-nose: #f9a8d4;
+  --gatos-patch: transparent;
+  --gatos-patch2: transparent;
+  --gatos-mask: transparent;
+  --gatos-whisker: rgb(100 116 139 / 0.85);
+}
+
+.gatos-cat-3 {
+  --gatos-bg: #94a3b8;
+  --gatos-ear: #64748b;
+  --gatos-eye: #fcd34d;
+  --gatos-pupil: #1e293b;
+  --gatos-nose: #fbcfe8;
+  --gatos-patch: transparent;
+  --gatos-patch2: transparent;
+  --gatos-mask: transparent;
+  --gatos-whisker: rgb(255 255 255 / 0.7);
+}
+
+.gatos-cat-4 {
+  --gatos-bg: #18181b;
+  --gatos-ear: #18181b;
+  --gatos-eye: #34d399;
+  --gatos-pupil: #022c22;
+  --gatos-nose: #f9a8d4;
+  --gatos-patch: #f8fafc;
+  --gatos-patch2: transparent;
+  --gatos-mask: transparent;
+  --gatos-whisker: rgb(255 255 255 / 0.7);
+}
+
+.gatos-cat-5 {
+  --gatos-bg: #fff7ed;
+  --gatos-ear: #fda4af;
+  --gatos-eye: #f59e0b;
+  --gatos-pupil: #451a03;
+  --gatos-nose: #fb7185;
+  --gatos-patch: transparent;
+  --gatos-patch2: #fb923c;
+  --gatos-mask: transparent;
+  --gatos-whisker: rgb(120 113 108 / 0.9);
+}
+
+.gatos-cat-6 {
+  --gatos-bg: #fef3c7;
+  --gatos-ear: #78350f;
+  --gatos-eye: #38bdf8;
+  --gatos-pupil: #082f49;
+  --gatos-nose: #fda4af;
+  --gatos-patch: transparent;
+  --gatos-patch2: transparent;
+  --gatos-mask: #78350f;
+  --gatos-whisker: rgb(255 255 255 / 0.85);
+}
+
+.gatos-bubble {
+  position: absolute;
+  left: var(--gatos-bubble-x, 50%);
+  top: var(--gatos-bubble-y, 35%);
+  width: max-content;
+  max-width: 170px;
+  transform: translate(-50%, -125%);
+  pointer-events: none;
+  border-radius: 0.75rem;
+  border: 1px solid color-mix(in srgb, var(--primary) 45%, var(--border));
+  background: var(--card, var(--background));
+  padding: 0.35rem 0.55rem;
+  text-align: left;
+  box-shadow: 0 6px 18px rgb(0 0 0 / 0.18);
+  animation: gatos-bubble-pop 220ms ease-out;
+}
+
+.gatos-bubble::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 100%;
+  transform: translateX(-50%);
+  border: 6px solid transparent;
+  border-top-color: var(--card, var(--background));
+}
+
+@keyframes gatos-bubble-pop {
+  0% {
+    transform: translate(-50%, -105%) scale(0.85);
+    opacity: 0;
+  }
+  100% {
+    transform: translate(-50%, -125%) scale(1);
+    opacity: 1;
+  }
+}
+
+.gatos-float {
+  left: var(--gatos-x, 50%);
+  top: var(--gatos-y, 50%);
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  animation: gatos-float 850ms ease-out forwards;
+}
+
+@keyframes gatos-float {
+  0% {
+    transform: translate(-50%, -50%) scale(0.8);
+    opacity: 0;
+  }
+  20% {
+    transform: translate(-50%, -90%) scale(1.06);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(-50%, -200%) scale(1);
+    opacity: 0;
+  }
+}
+
+.gatos-shake {
+  animation: gatos-shake 360ms ease-in-out;
+}
+
+@keyframes gatos-shake {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  25% {
+    transform: translateX(-4px) rotate(-0.4deg);
+  }
+  50% {
+    transform: translateX(4px) rotate(0.4deg);
+  }
+  75% {
+    transform: translateX(-3px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html:not([data-force-motion]) .gatos-bubble,
+  html:not([data-force-motion]) .gatos-float,
+  html:not([data-force-motion]) .gatos-shake {
+    animation: none;
+  }
+}

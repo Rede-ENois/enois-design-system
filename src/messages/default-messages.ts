@@ -33,6 +33,7 @@ import { experienciasPerfilMessages } from "./defaults/experiencias-perfil.js";
 import { experienciasRankingMessages } from "./defaults/experiencias-ranking.js";
 import { forgotPasswordMessages } from "./defaults/forgot-password.js";
 import { gamesMessages } from "./defaults/games.js";
+import { gatosMessages } from "./defaults/gatos.js";
 import { groupAdminMessages } from "./defaults/group-admin.js";
 import { jobsMessages } from "./defaults/jobs.js";
 import { legalMessages } from "./defaults/legal.js";
@@ -154,4 +155,5 @@ export const defaultMessages: Messages = {
   ...anzolMessages,
   ...desviaMessages,
   ...paresMessages,
+  ...gatosMessages,
 };
