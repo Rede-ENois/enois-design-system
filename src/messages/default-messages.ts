@@ -32,6 +32,7 @@ import { emotesMessages } from "./defaults/emotes.js";
 import { empilhaMessages } from "./defaults/empilha.js";
 import { enquetesMessages } from "./defaults/enquetes.js";
 import { eventsMessages } from "./defaults/events.js";
+import { experienciasFichaMessages } from "./defaults/experiencias-ficha.js";
 import { experienciasHubMessages } from "./defaults/experiencias-hub.js";
 import { experienciasPerfilMessages } from "./defaults/experiencias-perfil.js";
 import { experienciasRankingMessages } from "./defaults/experiencias-ranking.js";
@@ -156,6 +157,7 @@ export const defaultMessages: Messages = {
   ...forgotPasswordMessages,
   ...naMoscaMessages,
   ...ecoMessages,
+  ...experienciasFichaMessages,
   ...experienciasHubMessages,
   ...experienciasPerfilMessages,
   ...experienciasRankingMessages,
