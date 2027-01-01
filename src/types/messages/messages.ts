@@ -75,6 +75,7 @@ import type { SupportMessages } from "./support-messages.js";
 import type { SupportUsMessages } from "./support-us-messages.js";
 import type { TalentBankMessages } from "./talent-bank-messages.js";
 import type { TermometroMessages } from "./termometro-messages.js";
+import type { TracoMessages } from "./traco-messages.js";
 import type { UiMessages } from "./ui-messages.js";
 import type { WalletEconomyMessages } from "./wallet-economy-messages.js";
 import type { WalletMessages } from "./wallet-messages.js";
@@ -170,5 +171,6 @@ export type Messages = SanctionsMessages &
   CestaMessages &
   PulaMessages &
   BalancaMessages &
+  TracoMessages &
   ParesMessages &
   GatosMessages;

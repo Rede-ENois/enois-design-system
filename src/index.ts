@@ -20,6 +20,7 @@ export type { CircuitoMessages } from "./types/messages/circuito-messages.js";
 export type { CestaMessages } from "./types/messages/cesta-messages.js";
 export type { PulaMessages } from "./types/messages/pula-messages.js";
 export type { BalancaMessages } from "./types/messages/balanca-messages.js";
+export type { TracoMessages } from "./types/messages/traco-messages.js";
 export type { ExperienciasHubMessages } from "./types/messages/experiencias-hub-messages.js";
 export type { ExperienciasPerfilMessages } from "./types/messages/experiencias-perfil-messages.js";
 export type { ExperienciasRankingMessages } from "./types/messages/experiencias-ranking-messages.js";

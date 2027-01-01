@@ -77,6 +77,7 @@ import { supportUsMessages } from "./defaults/support-us.js";
 import { supportMessages } from "./defaults/support.js";
 import { talentBankMessages } from "./defaults/talent-bank.js";
 import { termometroMessages } from "./defaults/termometro.js";
+import { tracoMessages } from "./defaults/traco.js";
 import { uiMessages } from "./defaults/ui.js";
 import { walletEconomyMessages } from "./defaults/wallet-economy.js";
 import { walletMessages } from "./defaults/wallet.js";
@@ -166,6 +167,7 @@ export const defaultMessages: Messages = {
   ...cestaMessages,
   ...pulaMessages,
   ...balancaMessages,
+  ...tracoMessages,
   ...paresMessages,
   ...gatosMessages,
 };
