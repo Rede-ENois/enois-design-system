@@ -9,6 +9,7 @@ export { Empilha } from "./empilha/empilha.js";
 export { Ritmo } from "./ritmo/ritmo.js";
 export { Anzol } from "./anzol/anzol.js";
 export { ExperienciasHub } from "./experiencias-hub/experiencias-hub.js";
+export { ExperienciasPerfil } from "./experiencias-perfil/experiencias-perfil.js";
 export { ExperienciasRanking } from "./experiencias-ranking/experiencias-ranking.js";
 export { GameAnalyticsCard } from "./game-analytics-card.js";
 export { GameBanner } from "./game-banner.js";
@@ -174,6 +175,7 @@ export type { EcoRewardStatus } from "../../types/domain/games/eco-reward-status
 export type { EcoRunResult } from "../../types/domain/games/eco-run-result.js";
 export type { ExperienciasHubItem } from "../../types/domain/games/experiencias-hub-item.js";
 export type { ExperienciasHubProps } from "../../types/domain/games/experiencias-hub-props.js";
+export type { ExperienciasPerfilProps } from "../../types/domain/games/experiencias-perfil-props.js";
 export type { ExperienciasRankingEntry } from "../../types/domain/games/experiencias-ranking-entry.js";
 export type { ExperienciasRankingProps } from "../../types/domain/games/experiencias-ranking-props.js";
 export type { EmpilhaBlock } from "../../types/domain/games/empilha-block.js";
