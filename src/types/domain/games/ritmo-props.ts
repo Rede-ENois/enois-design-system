@@ -12,6 +12,7 @@ export type RitmoProps = {
   bestScore: number;
   soundEnabled: boolean;
   reward: RitmoRewardStatus;
+  recordBonusLabel?: string | null;
   loss: RitmoLossState;
   loginHref: string;
   backHref?: string;

@@ -57,6 +57,7 @@ export const naMoscaMessages: NaMoscaMessages = {
       "Para ganhar faíscas, a conta precisa estar verificada e ter pelo menos 7 dias.",
     rewardLogin: "Entre na sua conta para ganhar a faíscas por partida.",
     rewardLoginAction: "Entrar",
+    recordBonus: (bonus) => `Bônus de recorde: ${bonus}!`,
     scoreFloat: (points) => `+${points}`,
     stingFloat: (points) => `-${points}`,
     missFloat: "Errou",

@@ -13,6 +13,7 @@ export type EmpilhaProps = {
   bestScore: number;
   soundEnabled: boolean;
   reward: EmpilhaRewardStatus;
+  recordBonusLabel?: string | null;
   loss: EmpilhaLossState;
   loginHref: string;
   backHref?: string;

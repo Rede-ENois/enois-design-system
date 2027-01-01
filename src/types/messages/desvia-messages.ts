@@ -54,11 +54,13 @@ export type DesviaMessages = {
     rewardIneligible: string;
     rewardLogin: string;
     rewardLoginAction: string;
+    recordBonus: (bonus: string) => string;
     lossTitle: string;
     lossNone: string;
     lossPending: string;
     lossCharged: (loss: string) => string;
     lossEmpty: string;
+    lossWaived: string;
     lossError: string;
     scoreFloat: (points: number) => string;
     starFloat: string;

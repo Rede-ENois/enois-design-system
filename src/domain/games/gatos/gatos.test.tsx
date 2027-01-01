@@ -122,7 +122,14 @@ describe("view do Gatos", () => {
     let now = 1_000;
     vi.spyOn(performance, "now").mockImplementation(() => now);
     const onRunFinished = vi.fn();
-    render(baseProps({ reward: "granted", loss: { status: "idle" }, onRunFinished }));
+    render(
+      baseProps({
+        reward: "granted",
+        recordBonusLabel: "10 faíscas",
+        loss: { status: "idle" },
+        onRunFinished,
+      }),
+    );
     act(() => byTestId("gatos-start")!.click());
     const board = byTestId("gatos-board")!;
     const initialCat = Number(board.dataset.activeCat);
@@ -187,6 +194,10 @@ describe("view do Gatos", () => {
     expect(byTestId("gatos-reward")?.textContent).toContain("Você ganhou 5 faíscas!");
     expect(byTestId("gatos-loss")?.dataset.lossStatus).toBe("idle");
     expect(byTestId("gatos-loss")?.textContent).toContain(messages.lossNone);
+    expect(byTestId("gatos-record-bonus")?.textContent).toContain(
+      messages.recordBonus("10 faíscas"),
+    );
+    expect(byTestId("gatos-record-bonus")?.textContent).toContain("Bônus de recorde: 10 faíscas!");
     expect(byTestId("gatos-share")).not.toBeNull();
 
     act(() => byTestId("gatos-again")!.click());

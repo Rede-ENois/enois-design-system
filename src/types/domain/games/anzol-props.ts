@@ -13,6 +13,7 @@ export type AnzolProps = {
   bestScore: number;
   soundEnabled: boolean;
   reward: AnzolRewardStatus;
+  recordBonusLabel?: string | null;
   loss: AnzolLossState;
   loginHref: string;
   backHref?: string;

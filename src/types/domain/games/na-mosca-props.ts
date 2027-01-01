@@ -11,6 +11,7 @@ export type NaMoscaProps = {
   bestScore: number;
   soundEnabled: boolean;
   reward: NaMoscaRewardStatus;
+  recordBonusLabel?: string | null;
   loginHref: string;
   backHref?: string;
   onToggleSound: () => void;
