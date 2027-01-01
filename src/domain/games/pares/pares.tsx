@@ -477,14 +477,14 @@ export function Pares({
                 <span
                   key={float.id}
                   className={cn(
-                    "na-mosca-float absolute z-20 text-sm font-black drop-shadow-sm",
+                    "pares-float absolute z-20 text-sm font-black drop-shadow-sm",
                     float.kind === "match"
                       ? "text-emerald-600 dark:text-emerald-400"
                       : "text-destructive",
                   )}
                   style={{
-                    "--na-mosca-x": `${float.x}%`,
-                    "--na-mosca-y": `${float.y}%`,
+                    "--pares-x": `${float.x}%`,
+                    "--pares-y": `${float.y}%`,
                   }}
                 >
                   {float.kind === "match"

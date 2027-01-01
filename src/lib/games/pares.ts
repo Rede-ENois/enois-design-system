@@ -74,16 +74,22 @@ export function startPares(now: number, rng: ParesRng): ParesState {
   };
 }
 
-/** Esconde o par errado depois do tempo de memorização; devolve o mesmo objeto se nada mudou. */
+/** Atualiza o relógio (para o HUD) e esconde o par errado depois do tempo de memorização. */
 export function tickPares(
   state: ParesState,
   now: number,
   _rng: ParesRng,
 ): { state: ParesState; events: ParesEvent[] } {
-  if (state.status !== "playing" || state.hidingAt <= 0 || now < state.hidingAt) {
+  if (state.status !== "playing") {
     return { state, events: [] };
   }
-  return { state: { ...state, flipped: [], hidingAt: 0, lastTickAt: now }, events: [] };
+  if (state.hidingAt > 0 && now >= state.hidingAt) {
+    return { state: { ...state, flipped: [], hidingAt: 0, lastTickAt: now }, events: [] };
+  }
+  if (now - state.lastTickAt < 250) {
+    return { state, events: [] };
+  }
+  return { state: { ...state, lastTickAt: now }, events: [] };
 }
 
 export function flipPares(

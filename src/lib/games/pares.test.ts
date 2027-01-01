@@ -84,8 +84,15 @@ describe("motor do Pares", () => {
     expect(ignored.state).toBe(mismatch.state);
     expect(ignored.events).toEqual([]);
 
+    // O relógio do HUD avança a cada 250 ms mesmo sem erro escondido.
+    const ticked = tickPares(state, NOW + 500, rng);
+    expect(ticked.state.lastTickAt).toBe(NOW + 500);
+    expect(ticked.state.flipped).toEqual([a]);
+    expect(tickPares(ticked.state, NOW + 600, rng).state).toBe(ticked.state);
+
     const stillShown = tickPares(mismatch.state, NOW + 200 + PARES_MISMATCH_SHOW_MS - 1, rng);
-    expect(stillShown.state).toBe(mismatch.state);
+    expect(stillShown.state.flipped).toEqual([a, b]);
+    expect(stillShown.state.hidingAt).toBe(mismatch.state.hidingAt);
     const hidden = tickPares(mismatch.state, NOW + 200 + PARES_MISMATCH_SHOW_MS, rng);
     expect(hidden.state.flipped).toEqual([]);
     expect(hidden.state.hidingAt).toBe(0);
