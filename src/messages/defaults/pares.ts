@@ -31,10 +31,12 @@ export const paresMessages: ParesMessages = {
     shareError: "Não foi possível compartilhar agora.",
     startTitle: "Ache os pares",
     startDescription: (loss) =>
-      `Vire duas cartas por vez e encontre os oito pares. Cada par em sequência vale mais; cada par errado custa uma vida e ${loss} do seu saldo, que voltam para o cofre.`,
+      `Você tem 5 segundos para memorizar todas as cartas antes de virarem. Depois, vire duas por vez e encontre os oito pares; cada par em sequência vale mais e cada par errado custa uma vida e ${loss} do seu saldo, que voltam para o cofre.`,
     keyboardHint: "Use o mouse, o dedo ou Enter/Espaço nas cartas.",
     startButton: "Jogar",
     arenaLabel: "Tabuleiro de Pares: toque nas cartas para virá-las.",
+    preview: (seconds) =>
+      `Memorize as cartas: ${seconds} ${seconds === 1 ? "segundo" : "segundos"}`,
     symbols: ["Estrela", "Foguete", "Música", "Peixe", "Folha", "Raio", "Rosquinha", "Fantasma"],
     cardHiddenLabel: (position) => `Carta ${position} virada para baixo`,
     cardRevealedLabel: (position, symbol) => `Carta ${position}: ${symbol}`,

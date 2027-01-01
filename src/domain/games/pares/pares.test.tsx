@@ -4,6 +4,7 @@ import { act } from "react";
 import { type Root, createRoot } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import { PARES_PREVIEW_MS } from "../../../lib/games/pares.js";
 import { defaultMessages } from "../../../messages/default-messages.js";
 import type { ParesProps } from "../../../types/domain/games/pares-props.js";
 
@@ -60,7 +61,7 @@ afterEach(() => {
 });
 
 describe("view do Pares", () => {
-  it("mostra carregando, erro, convite com custo do erro e cartas viradas", () => {
+  it("mostra carregando, erro, convite com custo do erro e prévia de 5 segundos", () => {
     render(baseProps({ loading: true }));
     expect(host.textContent).toContain(messages.loading);
 
@@ -84,16 +85,34 @@ describe("view do Pares", () => {
     act(() => byTestId("pares-start")!.click());
     expect(onRunStarted).toHaveBeenCalledTimes(1);
     expect(byTestId("pares-board")?.dataset.status).toBe("playing");
+    expect(byTestId("pares-board")?.dataset.preview).toBe("true");
+    expect(byTestId("pares-preview")?.textContent).toContain("Memorize as cartas: 5 segundos");
     expect(byTestId("pares-lives")?.dataset.lives).toBe("3");
     expect(cards()).toHaveLength(16);
-    expect(cards()[0]?.getAttribute("data-state")).toBe("hidden");
+    expect(cards()[0]?.getAttribute("data-state")).toBe("flipped");
+    expect(cards()[0]?.disabled).toBe(true);
+    act(() => cards()[0]!.click());
+    expect(byTestId("pares-board")?.dataset.preview).toBe("true");
+    expect(byTestId("pares-score")?.textContent).toBe("0");
   });
 
   it("encontra os oito pares em sequência, completa com bônus e mostra recompensa", () => {
-    vi.spyOn(performance, "now").mockReturnValue(1_000);
+    let now = 1_000;
+    vi.spyOn(performance, "now").mockImplementation(() => now);
+    let pendingFrame: FrameRequestCallback | null = null;
+    vi.spyOn(window, "requestAnimationFrame").mockImplementation((callback) => {
+      pendingFrame = callback;
+      return 1;
+    });
     const onRunFinished = vi.fn();
     render(baseProps({ reward: "granted", onRunFinished }));
     act(() => byTestId("pares-start")!.click());
+    expect(byTestId("pares-board")?.dataset.preview).toBe("true");
+    now += PARES_PREVIEW_MS;
+    act(() => pendingFrame!(now));
+    expect(byTestId("pares-board")?.dataset.preview).toBe("false");
+    expect(byTestId("pares-preview")).toBeNull();
+    expect(cards()[0]?.getAttribute("data-state")).toBe("hidden");
     const symbols = cards().map((card) => card.getAttribute("data-symbol") ?? "");
     const indexesBySymbol = new Map<string, number[]>();
     symbols.forEach((symbol, index) => {
@@ -113,6 +132,7 @@ describe("view do Pares", () => {
     expect(byTestId("pares-reward")?.textContent).toContain("Você ganhou 5 faíscas!");
     act(() => byTestId("pares-again")!.click());
     expect(byTestId("pares-board")?.dataset.status).toBe("playing");
+    expect(byTestId("pares-board")?.dataset.preview).toBe("true");
     expect(byTestId("pares-score")?.textContent).toBe("0");
   });
 
@@ -133,6 +153,9 @@ describe("view do Pares", () => {
       }),
     );
     act(() => byTestId("pares-start")!.click());
+    now += PARES_PREVIEW_MS + 1;
+    act(() => pendingFrame!(now));
+    expect(byTestId("pares-board")?.dataset.preview).toBe("false");
     const hidden = cards();
     const firstSymbol = hidden[0]!.getAttribute("data-symbol");
     const a = hidden.findIndex((card) => card.getAttribute("data-symbol") === firstSymbol);
@@ -140,7 +163,7 @@ describe("view do Pares", () => {
     for (let error = 1; error <= 3; error += 1) {
       now += 1_000;
       if (error > 1) {
-        // O par anterior escondeu depois de 750 ms: roda um frame para limpar o tabuleiro.
+        // O par anterior escondeu depois de 1 s: roda um frame para limpar o tabuleiro.
         act(() => pendingFrame!(now));
       }
       act(() => cards()[a]!.click());
