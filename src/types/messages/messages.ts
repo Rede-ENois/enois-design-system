@@ -51,6 +51,7 @@ import type { ProfilePortfolioLinkMessages } from "./profile-portfolio-link-mess
 import type { PwaMessages } from "./pwa-messages.js";
 import type { ReleaseNotesMessages } from "./release-notes-messages.js";
 import type { ReportsMessages } from "./reports-messages.js";
+import type { RitmoMessages } from "./ritmo-messages.js";
 import type { RoleplayMessages } from "./roleplay-messages.js";
 import type { SanctionsMessages } from "./sanctions-messages.js";
 import type { SearchMessages } from "./search-messages.js";
@@ -147,4 +148,5 @@ export type Messages = SanctionsMessages &
   EcoMessages &
   ExperienciasHubMessages &
   ExperienciasRankingMessages &
-  EmpilhaMessages;
+  EmpilhaMessages &
+  RitmoMessages;

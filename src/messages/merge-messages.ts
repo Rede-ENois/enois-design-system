@@ -5,11 +5,13 @@ import { defaultMessages } from "./default-messages.js";
 
 /** Overrides replace single keys, so the app can change one label without restating the rest. */
 export function mergeMessages(overrides: MessagesOverride = {}): Messages {
+  // O union de mensagens de todos os componentes é grande demais para o TypeScript indexar direto
+  // em alguns pontos; tratamos como mapa de strings aqui, sem mudar o contrato público.
+  const byComponent = overrides as Record<string, Record<string, unknown> | undefined>;
   return Object.fromEntries(
-    // Entries typed as unknown: the union of every component's messages is too large to compare.
     Object.entries(defaultMessages).map(([component, messages]): [string, unknown] => [
       component,
-      { ...messages, ...overrides[component as keyof Messages] },
+      { ...(messages as Record<string, unknown>), ...byComponent[component] },
     ]),
   ) as Messages;
 }

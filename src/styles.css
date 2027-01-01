@@ -5656,3 +5656,38 @@ html[data-batata] .profile-scope {
     animation: none;
   }
 }
+
+/* ── Experiências: Ritmo ────────────────────────────────────────────────────── */
+.ritmo-hitline {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 82%;
+  height: 3px;
+  z-index: 2;
+  background: var(--primary);
+  box-shadow: 0 0 16px var(--primary);
+}
+
+.ritmo-note {
+  position: absolute;
+  left: calc(var(--ritmo-x, 0%) + 2%);
+  top: var(--ritmo-y, 0%);
+  width: calc(25% - 4%);
+  height: 5.5%;
+  z-index: 3;
+  border-radius: 9999px;
+  border-bottom-width: 4px;
+  box-shadow: 0 2px 8px color-mix(in oklab, var(--foreground) 22%, transparent);
+}
+
+.ritmo-progress-fill {
+  width: calc(var(--ritmo-remain, 1) * 100%);
+  transition: width 120ms linear;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html:not([data-force-motion]) .ritmo-progress-fill {
+    transition: none;
+  }
+}

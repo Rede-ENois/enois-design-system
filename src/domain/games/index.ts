@@ -6,6 +6,7 @@ export { DailyWord } from "./daily/daily-word.js";
 export { NaMosca } from "./na-mosca/na-mosca.js";
 export { Eco } from "./eco/eco.js";
 export { Empilha } from "./empilha/empilha.js";
+export { Ritmo } from "./ritmo/ritmo.js";
 export { ExperienciasHub } from "./experiencias-hub/experiencias-hub.js";
 export { ExperienciasRanking } from "./experiencias-ranking/experiencias-ranking.js";
 export { GameAnalyticsCard } from "./game-analytics-card.js";
@@ -30,6 +31,26 @@ export {
   stepGame as stepBlocksGame,
 } from "../../lib/games/blocks-engine.js";
 export { buildDailyShareText } from "../../lib/games/daily-share.js";
+export {
+  RITMO_APPROACH_MS,
+  RITMO_FIRST_NOTE_MS,
+  RITMO_HIT_POINTS,
+  RITMO_HIT_WINDOW_MS,
+  RITMO_MAX_MISTAKES,
+  RITMO_MAX_SCORE,
+  RITMO_PERFECT_POINTS,
+  RITMO_PERFECT_WINDOW_MS,
+  RITMO_SONG_MS,
+  accuracyOfRitmo,
+  createRitmoRng,
+  finishRitmo,
+  generateRitmoChart,
+  idleRitmo,
+  pressRitmo,
+  resultOfRitmo,
+  startRitmo,
+  tickRitmo,
+} from "../../lib/games/ritmo.js";
 export {
   EMPILHA_COLORS,
   EMPILHA_MAX_MISTAKES,
@@ -143,3 +164,10 @@ export type { EmpilhaLossState } from "../../types/domain/games/empilha-loss-sta
 export type { EmpilhaProps } from "../../types/domain/games/empilha-props.js";
 export type { EmpilhaRewardStatus } from "../../types/domain/games/empilha-reward-status.js";
 export type { EmpilhaRunResult } from "../../types/domain/games/empilha-run-result.js";
+export type { RitmoEvent } from "../../types/domain/games/ritmo-event.js";
+export type { RitmoLane } from "../../types/domain/games/ritmo-lane.js";
+export type { RitmoLossState } from "../../types/domain/games/ritmo-loss-state.js";
+export type { RitmoNote } from "../../types/domain/games/ritmo-note.js";
+export type { RitmoProps } from "../../types/domain/games/ritmo-props.js";
+export type { RitmoRewardStatus } from "../../types/domain/games/ritmo-reward-status.js";
+export type { RitmoRunResult } from "../../types/domain/games/ritmo-run-result.js";

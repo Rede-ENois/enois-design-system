@@ -53,6 +53,7 @@ import { profileMessages } from "./defaults/profile.js";
 import { pwaMessages } from "./defaults/pwa.js";
 import { releaseNotesMessages } from "./defaults/release-notes.js";
 import { reportsMessages } from "./defaults/reports.js";
+import { ritmoMessages } from "./defaults/ritmo.js";
 import { roleplayMessages } from "./defaults/roleplay.js";
 import { sanctionsMessages } from "./defaults/sanctions.js";
 import { searchMessages } from "./defaults/search.js";
@@ -144,4 +145,5 @@ export const defaultMessages: Messages = {
   ...experienciasHubMessages,
   ...experienciasRankingMessages,
   ...empilhaMessages,
+  ...ritmoMessages,
 };
