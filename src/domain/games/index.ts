@@ -7,6 +7,7 @@ export { NaMosca } from "./na-mosca/na-mosca.js";
 export { Eco } from "./eco/eco.js";
 export { Empilha } from "./empilha/empilha.js";
 export { Ritmo } from "./ritmo/ritmo.js";
+export { Pares } from "./pares/pares.js";
 export { Anzol } from "./anzol/anzol.js";
 export { Desvia } from "./desvia/desvia.js";
 export { ExperienciasHub } from "./experiencias-hub/experiencias-hub.js";
@@ -34,6 +35,24 @@ export {
   stepGame as stepBlocksGame,
 } from "../../lib/games/blocks-engine.js";
 export { buildDailyShareText } from "../../lib/games/daily-share.js";
+export {
+  PARES_CARDS,
+  PARES_COMBO_STEP,
+  PARES_COMPLETE_BONUS,
+  PARES_MAX_MISTAKES,
+  PARES_MAX_SCORE,
+  PARES_MISMATCH_SHOW_MS,
+  PARES_PAIRS,
+  PARES_PAIR_POINTS,
+  buildParesDeck,
+  createParesRng,
+  finishPares,
+  flipPares,
+  idlePares,
+  resultOfPares,
+  startPares,
+  tickPares,
+} from "../../lib/games/pares.js";
 export {
   ANZOL_FIRST_SPAWN_MS,
   ANZOL_GOOD_WINDOW,
@@ -239,3 +258,9 @@ export type { DesviaRewardStatus } from "../../types/domain/games/desvia-reward-
 export type { DesviaRng } from "../../types/domain/games/desvia-rng.js";
 export type { DesviaRunResult } from "../../types/domain/games/desvia-run-result.js";
 export type { DesviaState } from "../../types/domain/games/desvia-state.js";
+export type { ParesCard } from "../../types/domain/games/pares-card.js";
+export type { ParesEvent } from "../../types/domain/games/pares-event.js";
+export type { ParesLossState } from "../../types/domain/games/pares-loss-state.js";
+export type { ParesProps } from "../../types/domain/games/pares-props.js";
+export type { ParesRewardStatus } from "../../types/domain/games/pares-reward-status.js";
+export type { ParesRunResult } from "../../types/domain/games/pares-run-result.js";

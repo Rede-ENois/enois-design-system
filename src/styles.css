@@ -6045,3 +6045,14 @@ html[data-batata] .profile-scope {
     transition: none;
   }
 }
+
+/* ── Experiências: Pares ────────────────────────────────────────────────────── */
+.pares-card {
+  -webkit-tap-highlight-color: transparent;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html:not([data-force-motion]) .pares-card {
+    transition: none;
+  }
+}

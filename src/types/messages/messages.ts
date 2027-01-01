@@ -44,6 +44,7 @@ import type { NoticesMessages } from "./notices-messages.js";
 import type { NotificationsMessages } from "./notifications-messages.js";
 import type { OnboardingMessages } from "./onboarding-messages.js";
 import type { PaporetoMessages } from "./paporeto-messages.js";
+import type { ParesMessages } from "./pares-messages.js";
 import type { PatternsMessages } from "./patterns-messages.js";
 import type { PortfolioExploreMessages } from "./portfolio-explore-messages.js";
 import type { PortfolioMessages } from "./portfolio-messages.js";
@@ -155,4 +156,5 @@ export type Messages = SanctionsMessages &
   EmpilhaMessages &
   RitmoMessages &
   AnzolMessages &
-  DesviaMessages;
+  DesviaMessages &
+  ParesMessages;

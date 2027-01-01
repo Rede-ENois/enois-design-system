@@ -1,6 +1,7 @@
 import {
   Activity,
   Fish,
+  Grid2X2,
   Layers,
   Music,
   Play,
@@ -39,6 +40,10 @@ const TONES = {
   dodge: {
     Icon: Rocket,
     badge: "bg-indigo-500/15 text-indigo-600 dark:text-indigo-400",
+  },
+  pairs: {
+    Icon: Grid2X2,
+    badge: "bg-cyan-500/15 text-cyan-600 dark:text-cyan-400",
   },
 } as const;
 
