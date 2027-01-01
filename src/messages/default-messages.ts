@@ -62,6 +62,7 @@ import { profilePortfolioLinkMessages } from "./defaults/profile-portfolio-link.
 import { profileMessages } from "./defaults/profile.js";
 import { pulaMessages } from "./defaults/pula.js";
 import { pwaMessages } from "./defaults/pwa.js";
+import { quebraCabecaMessages } from "./defaults/quebra-cabeca.js";
 import { releaseNotesMessages } from "./defaults/release-notes.js";
 import { reportsMessages } from "./defaults/reports.js";
 import { ritmoMessages } from "./defaults/ritmo.js";
@@ -168,6 +169,7 @@ export const defaultMessages: Messages = {
   ...pulaMessages,
   ...balancaMessages,
   ...tracoMessages,
+  ...quebraCabecaMessages,
   ...paresMessages,
   ...gatosMessages,
 };

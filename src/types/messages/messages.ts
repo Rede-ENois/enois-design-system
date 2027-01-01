@@ -60,6 +60,7 @@ import type { ProfileMessages } from "./profile-messages.js";
 import type { ProfilePortfolioLinkMessages } from "./profile-portfolio-link-messages.js";
 import type { PulaMessages } from "./pula-messages.js";
 import type { PwaMessages } from "./pwa-messages.js";
+import type { QuebraCabecaMessages } from "./quebra-cabeca-messages.js";
 import type { ReleaseNotesMessages } from "./release-notes-messages.js";
 import type { ReportsMessages } from "./reports-messages.js";
 import type { RitmoMessages } from "./ritmo-messages.js";
@@ -172,5 +173,6 @@ export type Messages = SanctionsMessages &
   PulaMessages &
   BalancaMessages &
   TracoMessages &
+  QuebraCabecaMessages &
   ParesMessages &
   GatosMessages;

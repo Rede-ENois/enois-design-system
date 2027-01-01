@@ -17,6 +17,7 @@ export { Cesta } from "./cesta/cesta.js";
 export { Pula } from "./pula/pula.js";
 export { Balanca } from "./balanca/balanca.js";
 export { Traco } from "./traco/traco.js";
+export { QuebraCabeca } from "./quebra-cabeca/quebra-cabeca.js";
 export { ExperienciasHub } from "./experiencias-hub/experiencias-hub.js";
 export { ExperienciasPerfil } from "./experiencias-perfil/experiencias-perfil.js";
 export { ExperienciasRanking } from "./experiencias-ranking/experiencias-ranking.js";
@@ -322,6 +323,39 @@ export type { TracoRewardStatus } from "../../types/domain/games/traco-reward-st
 export type { TracoRng } from "../../types/domain/games/traco-rng.js";
 export type { TracoRunResult } from "../../types/domain/games/traco-run-result.js";
 export type { TracoState } from "../../types/domain/games/traco-state.js";
+export type { QuebraCabecaBoard } from "../../types/domain/games/quebra-cabeca-board.js";
+export type { QuebraCabecaDirection } from "../../types/domain/games/quebra-cabeca-direction.js";
+export type { QuebraCabecaEvent } from "../../types/domain/games/quebra-cabeca-event.js";
+export type { QuebraCabecaFinishReason } from "../../types/domain/games/quebra-cabeca-finish-reason.js";
+export type { QuebraCabecaLossState } from "../../types/domain/games/quebra-cabeca-loss-state.js";
+export type { QuebraCabecaProps } from "../../types/domain/games/quebra-cabeca-props.js";
+export type { QuebraCabecaRewardStatus } from "../../types/domain/games/quebra-cabeca-reward-status.js";
+export type { QuebraCabecaRng } from "../../types/domain/games/quebra-cabeca-rng.js";
+export type { QuebraCabecaRunResult } from "../../types/domain/games/quebra-cabeca-run-result.js";
+export type { QuebraCabecaSize } from "../../types/domain/games/quebra-cabeca-size.js";
+export type { QuebraCabecaState } from "../../types/domain/games/quebra-cabeca-state.js";
+export {
+  QUEBRA_CABECA_DURATION_MS,
+  QUEBRA_CABECA_LARGE_MOVE_LIMIT,
+  QUEBRA_CABECA_LARGE_SIZE,
+  QUEBRA_CABECA_MAX_MISTAKES,
+  QUEBRA_CABECA_MAX_SCORE,
+  QUEBRA_CABECA_POINTS_LARGE,
+  QUEBRA_CABECA_POINTS_SMALL,
+  QUEBRA_CABECA_SMALL_MOVE_LIMIT,
+  QUEBRA_CABECA_SMALL_SIZE,
+  createQuebraCabecaRng,
+  finishQuebraCabeca,
+  generateQuebraCabecaBoard,
+  idleQuebraCabeca,
+  isQuebraCabecaSolved,
+  quebraCabecaBoardSize,
+  resultOfQuebraCabeca,
+  slideQuebraCabeca,
+  slideQuebraCabecaDirection,
+  startQuebraCabeca,
+  tickQuebraCabeca,
+} from "../../lib/games/quebra-cabeca.js";
 export {
   TRACO_BALL_RADIUS,
   TRACO_CUP_RADIUS,
