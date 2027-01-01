@@ -1,3 +1,5 @@
+import { useState } from "react";
+
 import {
   Activity,
   Brush,
@@ -10,6 +12,7 @@ import {
   Play,
   Rocket,
   Sparkles,
+  Star,
   Target,
   Trophy,
   Type,
@@ -73,9 +76,38 @@ const HIGHLIGHT_TONES = {
   },
 } as const;
 
-/** Hub /experiencias: destaques no topo e a porta de entrada das brincadeiras, uma por cartão. */
-export function ExperienciasHub({ items, highlights = [] }: ExperienciasHubProps) {
+/** Hub /experiencias: destaques, filtros por categoria, favoritos e cartões das brincadeiras. */
+export function ExperienciasHub({
+  items,
+  highlights = [],
+  favorites = [],
+  onToggleFavorite,
+}: ExperienciasHubProps) {
   const messages = useMessages().experienciasHub;
+  const [filter, setFilter] = useState("all");
+  const favoriteIds = new Set(favorites);
+  const categories = [...new Set(items.map((item) => item.category))];
+  const isFavoritesFilter = filter === "favorites";
+  const activeCategory = filter.startsWith("category:") ? filter.slice("category:".length) : null;
+  const showFavorites = Boolean(onToggleFavorite) || favorites.length > 0;
+  let visibleItems = items;
+  if (isFavoritesFilter) {
+    visibleItems = items.filter((item) => favoriteIds.has(item.id));
+  } else if (activeCategory !== null) {
+    visibleItems = items.filter((item) => item.category === activeCategory);
+  } else if (favoriteIds.size > 0) {
+    visibleItems = [
+      ...items.filter((item) => favoriteIds.has(item.id)),
+      ...items.filter((item) => !favoriteIds.has(item.id)),
+    ];
+  }
+  const chipClass = (active: boolean) =>
+    cn(
+      "inline-flex h-9 items-center gap-1.5 rounded-full border px-3.5 text-xs font-semibold transition",
+      active
+        ? "border-primary bg-primary text-primary-foreground"
+        : "border-border/60 bg-muted/30 text-muted-foreground hover:bg-muted/60 hover:text-foreground",
+    );
 
   return (
     <section
@@ -168,55 +200,141 @@ export function ExperienciasHub({ items, highlights = [] }: ExperienciasHubProps
         </section>
       ) : null}
 
-      <div className="grid gap-4 sm:grid-cols-2">
-        {items.map((item) => {
-          const tone = TONES[item.tone];
-          const Icon = tone.Icon;
+      <div
+        className="flex flex-wrap items-center gap-2"
+        role="group"
+        aria-label={messages.filterLabel}
+        data-testid="experiencias-filters"
+      >
+        <button
+          type="button"
+          aria-pressed={filter === "all"}
+          onClick={() => setFilter("all")}
+          data-testid="experiencias-filter-all"
+          className={chipClass(filter === "all")}
+        >
+          {messages.allCategory}
+        </button>
+
+        {showFavorites ? (
+          <button
+            type="button"
+            aria-pressed={isFavoritesFilter}
+            onClick={() => setFilter("favorites")}
+            data-testid="experiencias-filter-favorites"
+            className={chipClass(isFavoritesFilter)}
+          >
+            <Star className="h-3.5 w-3.5" aria-hidden="true" />
+            {messages.favoritesCategory}
+          </button>
+        ) : null}
+
+        {categories.map((category) => {
+          const key = `category:${category}`;
           return (
-            <AppLink
-              key={item.id}
-              href={item.href}
-              data-testid={`experiencias-card-${item.id}`}
-              className="group surface-card flex flex-col gap-3 p-5 text-inherit no-underline transition-transform hover:-translate-y-0.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
+            <button
+              key={category}
+              type="button"
+              aria-pressed={filter === key}
+              data-category={category}
+              onClick={() => setFilter(key)}
+              className={chipClass(filter === key)}
             >
-              <div className="flex items-start justify-between gap-3">
-                <span
-                  className={cn(
-                    "grid h-11 w-11 shrink-0 place-items-center rounded-2xl",
-                    tone.badge,
-                  )}
-                >
-                  <Icon className="h-6 w-6" />
-                </span>
-
-                <span className="rounded-full border border-border/60 bg-muted/40 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
-                  {item.category}
-                </span>
-              </div>
-
-              <div>
-                <h2 className="text-xl font-black">{item.title}</h2>
-
-                <p className="text-sm font-medium text-primary">{item.tagline}</p>
-
-                <p className="mt-1.5 text-sm text-muted-foreground">{item.description}</p>
-              </div>
-
-              <div className="mt-auto flex items-center justify-between gap-3 pt-2">
-                <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
-                  <Trophy className="h-3.5 w-3.5 text-amber-500" />
-                  {item.bestScore > 0 ? messages.best(item.bestScore) : messages.noBest}
-                </span>
-
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-primary px-3 py-1.5 text-sm font-bold text-primary-foreground transition-transform group-hover:scale-105">
-                  <Play className="h-3.5 w-3.5" />
-                  {messages.play}
-                </span>
-              </div>
-            </AppLink>
+              {category}
+            </button>
           );
         })}
       </div>
+
+      {visibleItems.length === 0 ? (
+        <p
+          className="surface-card p-5 text-sm text-muted-foreground"
+          role="status"
+          data-testid="experiencias-empty"
+        >
+          {isFavoritesFilter ? messages.favoritesEmpty : messages.emptyFilter}
+        </p>
+      ) : (
+        <div className="grid gap-4 sm:grid-cols-2">
+          {visibleItems.map((item) => {
+            const tone = TONES[item.tone];
+            const Icon = tone.Icon;
+            const isFavorite = favoriteIds.has(item.id);
+            return (
+              <article key={item.id} className="relative h-full">
+                <AppLink
+                  href={item.href}
+                  data-testid={`experiencias-card-${item.id}`}
+                  className="group surface-card flex h-full flex-col gap-3 p-5 text-inherit no-underline transition-transform hover:-translate-y-0.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
+                >
+                  <div
+                    className={cn(
+                      "flex items-start justify-between gap-3",
+                      onToggleFavorite && "pr-10",
+                    )}
+                  >
+                    <span
+                      className={cn(
+                        "grid h-11 w-11 shrink-0 place-items-center rounded-2xl",
+                        tone.badge,
+                      )}
+                    >
+                      <Icon className="h-6 w-6" />
+                    </span>
+
+                    <span className="rounded-full border border-border/60 bg-muted/40 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+                      {item.category}
+                    </span>
+                  </div>
+
+                  <div>
+                    <h2 className="text-xl font-black">{item.title}</h2>
+
+                    <p className="text-sm font-medium text-primary">{item.tagline}</p>
+
+                    <p className="mt-1.5 text-sm text-muted-foreground">{item.description}</p>
+                  </div>
+
+                  <div className="mt-auto flex items-center justify-between gap-3 pt-2">
+                    <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
+                      <Trophy className="h-3.5 w-3.5 text-amber-500" />
+                      {item.bestScore > 0 ? messages.best(item.bestScore) : messages.noBest}
+                    </span>
+
+                    <span className="inline-flex items-center gap-1.5 rounded-full bg-primary px-3 py-1.5 text-sm font-bold text-primary-foreground transition-transform group-hover:scale-105">
+                      <Play className="h-3.5 w-3.5" />
+                      {messages.play}
+                    </span>
+                  </div>
+                </AppLink>
+
+                {onToggleFavorite ? (
+                  <button
+                    type="button"
+                    aria-pressed={isFavorite}
+                    aria-label={
+                      isFavorite
+                        ? messages.favoriteRemove(item.title)
+                        : messages.favoriteAdd(item.title)
+                    }
+                    data-testid={`experiencias-favorite-${item.id}`}
+                    onClick={() => onToggleFavorite(item.id)}
+                    className={cn(
+                      "absolute right-3 top-3 z-10 grid h-9 w-9 place-items-center rounded-full border border-border/60 bg-background/85 text-muted-foreground shadow-sm backdrop-blur transition hover:text-amber-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary",
+                      isFavorite && "border-amber-400/70 text-amber-500",
+                    )}
+                  >
+                    <Star
+                      className={cn("h-4 w-4", isFavorite && "fill-current")}
+                      aria-hidden="true"
+                    />
+                  </button>
+                ) : null}
+              </article>
+            );
+          })}
+        </div>
+      )}
     </section>
   );
 }

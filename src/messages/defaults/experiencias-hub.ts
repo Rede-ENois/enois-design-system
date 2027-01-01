@@ -12,5 +12,13 @@ export const experienciasHubMessages: ExperienciasHubMessages = {
     play: "Jogar",
     best: (score) => `Recorde: ${score}`,
     noBest: "Sem recorde ainda",
+    filterLabel: "Filtrar por categoria",
+    allCategory: "Todas",
+    favoritesCategory: "Favoritos",
+    favoriteAdd: (title) => `Favoritar ${title}`,
+    favoriteRemove: (title) => `Remover ${title} dos favoritos`,
+    favoritesEmpty:
+      "Nenhum jogo favoritado ainda. Toque na estrela de um cartão para guardar aqui.",
+    emptyFilter: "Nenhum jogo para mostrar aqui.",
   },
 };

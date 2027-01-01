@@ -10,5 +10,12 @@ export type ExperienciasHubMessages = {
     play: string;
     best: (score: number) => string;
     noBest: string;
+    filterLabel: string;
+    allCategory: string;
+    favoritesCategory: string;
+    favoriteAdd: (title: string) => string;
+    favoriteRemove: (title: string) => string;
+    favoritesEmpty: string;
+    emptyFilter: string;
   };
 };
