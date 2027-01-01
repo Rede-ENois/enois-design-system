@@ -8,6 +8,7 @@ export { Eco } from "./eco/eco.js";
 export { Empilha } from "./empilha/empilha.js";
 export { Ritmo } from "./ritmo/ritmo.js";
 export { Anzol } from "./anzol/anzol.js";
+export { Desvia } from "./desvia/desvia.js";
 export { ExperienciasHub } from "./experiencias-hub/experiencias-hub.js";
 export { ExperienciasPerfil } from "./experiencias-perfil/experiencias-perfil.js";
 export { ExperienciasRanking } from "./experiencias-ranking/experiencias-ranking.js";
@@ -50,6 +51,34 @@ export {
   startAnzol,
   tickAnzol,
 } from "../../lib/games/anzol.js";
+export {
+  DESVIA_COLLISION_WIDTH,
+  DESVIA_DISTANCE_POINTS_PER_SEC,
+  DESVIA_FIRST_METEOR_MS,
+  DESVIA_FIRST_STAR_MS,
+  DESVIA_HIT_INVULNERABLE_MS,
+  DESVIA_MAX_MISTAKES,
+  DESVIA_MAX_SCORE,
+  DESVIA_NEAR_MISS_POINTS,
+  DESVIA_NEAR_MISS_WIDTH,
+  DESVIA_ROUTE_MS,
+  DESVIA_SHIP_MARGIN,
+  DESVIA_SHIP_SPEED,
+  DESVIA_SHIP_Y,
+  DESVIA_STAR_CATCH_WIDTH,
+  DESVIA_STAR_POINTS,
+  createDesviaRng,
+  desviaMeteorIntervalMs,
+  desviaMeteorSpeed,
+  desviaStarSpeed,
+  finishDesvia,
+  idleDesvia,
+  pointDesvia,
+  resultOfDesvia,
+  startDesvia,
+  steerDesvia,
+  tickDesvia,
+} from "../../lib/games/desvia.js";
 export {
   RITMO_APPROACH_MS,
   RITMO_FIRST_NOTE_MS,
@@ -200,3 +229,13 @@ export type { AnzolRunResult } from "../../types/domain/games/anzol-run-result.j
 export type { AnzolRng } from "../../types/domain/games/anzol-rng.js";
 export type { AnzolSpecies } from "../../types/domain/games/anzol-species.js";
 export type { AnzolState } from "../../types/domain/games/anzol-state.js";
+export type { DesviaEntity } from "../../types/domain/games/desvia-entity.js";
+export type { DesviaEntityKind } from "../../types/domain/games/desvia-entity-kind.js";
+export type { DesviaEvent } from "../../types/domain/games/desvia-event.js";
+export type { DesviaFinishReason } from "../../types/domain/games/desvia-finish-reason.js";
+export type { DesviaLossState } from "../../types/domain/games/desvia-loss-state.js";
+export type { DesviaProps } from "../../types/domain/games/desvia-props.js";
+export type { DesviaRewardStatus } from "../../types/domain/games/desvia-reward-status.js";
+export type { DesviaRng } from "../../types/domain/games/desvia-rng.js";
+export type { DesviaRunResult } from "../../types/domain/games/desvia-run-result.js";
+export type { DesviaState } from "../../types/domain/games/desvia-state.js";

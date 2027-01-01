@@ -5818,3 +5818,230 @@ html[data-batata] .profile-scope {
     transition: none;
   }
 }
+
+/* ── Experiências: Desvia ───────────────────────────────────────────────────── */
+.desvia-arena {
+  background-image:
+    radial-gradient(
+      circle at 50% 88%,
+      color-mix(in oklab, var(--primary) 26%, transparent),
+      transparent 44%
+    ),
+    linear-gradient(
+      180deg,
+      color-mix(in oklab, var(--primary) 8%, var(--card)) 0%,
+      color-mix(in oklab, var(--primary) 26%, var(--card)) 100%
+    );
+  box-shadow: inset 0 2px 26px color-mix(in oklab, var(--foreground) 14%, transparent);
+  transition:
+    box-shadow 120ms ease,
+    border-color 120ms ease;
+}
+
+.desvia-arena-good {
+  box-shadow:
+    inset 0 0 0 2px color-mix(in oklab, var(--primary) 70%, transparent),
+    inset 0 2px 26px color-mix(in oklab, var(--primary) 25%, transparent);
+}
+
+.desvia-arena-bad {
+  box-shadow:
+    inset 0 0 0 2px color-mix(in oklab, var(--destructive) 70%, transparent),
+    inset 0 2px 26px color-mix(in oklab, var(--destructive) 25%, transparent);
+}
+
+.desvia-progress-fill {
+  width: calc(var(--desvia-progress, 0) * 100%);
+  transition: width 120ms linear;
+}
+
+.desvia-dot {
+  position: absolute;
+  left: var(--desvia-dot-x, 50%);
+  top: var(--desvia-dot-y, 50%);
+  width: var(--desvia-dot-size, 2px);
+  height: var(--desvia-dot-size, 2px);
+  border-radius: 9999px;
+  background: color-mix(in oklab, var(--foreground) 55%, transparent);
+  pointer-events: none;
+  animation: desvia-twinkle 2.8s ease-in-out infinite alternate;
+  animation-delay: var(--desvia-dot-delay, 0s);
+}
+
+.desvia-ship,
+.desvia-star,
+.desvia-meteor {
+  position: absolute;
+  left: var(--desvia-x, 50%);
+  top: var(--desvia-y, 50%);
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  z-index: 3;
+}
+
+.desvia-ship {
+  z-index: 4;
+  display: grid;
+  place-items: center;
+}
+
+.desvia-thruster {
+  position: absolute;
+  bottom: -11px;
+  width: 8px;
+  height: 18px;
+  border-radius: 9999px;
+  background: linear-gradient(
+    180deg,
+    color-mix(in oklab, var(--primary) 85%, transparent),
+    transparent
+  );
+  filter: blur(1px);
+  animation: desvia-flame 160ms ease-in-out infinite alternate;
+}
+
+.desvia-ship-shield {
+  animation: desvia-shield 360ms ease-in-out infinite alternate;
+}
+
+.desvia-ship-hit {
+  filter: drop-shadow(0 0 10px color-mix(in oklab, var(--destructive) 80%, transparent));
+}
+
+.desvia-meteor {
+  width: 30px;
+  height: 30px;
+}
+
+.desvia-meteor::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: -14px;
+  width: 8px;
+  height: 26px;
+  transform: translateX(-50%);
+  border-radius: 9999px;
+  background: linear-gradient(
+    180deg,
+    transparent,
+    color-mix(in oklab, var(--destructive) 55%, transparent)
+  );
+}
+
+.desvia-meteor-core {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 9999px;
+  background: radial-gradient(
+    circle at 34% 30%,
+    color-mix(in oklab, var(--card) 58%, var(--destructive)),
+    var(--destructive) 56%,
+    color-mix(in oklab, var(--destructive) 55%, var(--foreground)) 100%
+  );
+  box-shadow:
+    0 0 0 4px color-mix(in oklab, var(--destructive) 22%, transparent),
+    0 0 14px color-mix(in oklab, var(--destructive) 45%, transparent);
+}
+
+.desvia-meteor-fast {
+  width: 24px;
+  height: 24px;
+}
+
+.desvia-meteor-fast .desvia-meteor-core {
+  background: radial-gradient(
+    circle at 34% 30%,
+    color-mix(in oklab, var(--card) 50%, var(--primary)),
+    var(--primary) 54%,
+    color-mix(in oklab, var(--primary) 50%, var(--foreground)) 100%
+  );
+  box-shadow:
+    0 0 0 3px color-mix(in oklab, var(--destructive) 45%, transparent),
+    0 0 16px color-mix(in oklab, var(--primary) 50%, transparent);
+}
+
+.desvia-star svg {
+  animation: desvia-twirl 2.2s ease-in-out infinite alternate;
+}
+
+.desvia-float {
+  left: var(--desvia-x, 50%);
+  top: var(--desvia-y, 50%);
+  pointer-events: none;
+  z-index: 6;
+  transform: translate(-50%, -120%);
+  animation: desvia-float-up 720ms ease-out forwards;
+}
+
+@keyframes desvia-twinkle {
+  from {
+    opacity: 0.25;
+    transform: scale(0.85);
+  }
+  to {
+    opacity: 0.9;
+    transform: scale(1.15);
+  }
+}
+
+@keyframes desvia-flame {
+  from {
+    transform: scaleY(0.75);
+    opacity: 0.65;
+  }
+  to {
+    transform: scaleY(1.15);
+    opacity: 0.95;
+  }
+}
+
+@keyframes desvia-shield {
+  from {
+    opacity: 0.55;
+    transform: translate(-50%, -50%) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1.03);
+  }
+}
+
+@keyframes desvia-twirl {
+  from {
+    transform: rotate(-12deg) scale(0.92);
+  }
+  to {
+    transform: rotate(12deg) scale(1.08);
+  }
+}
+
+@keyframes desvia-float-up {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -60%) scale(0.85);
+  }
+  15% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -190%) scale(1.05);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html:not([data-force-motion]) .desvia-dot,
+  html:not([data-force-motion]) .desvia-thruster,
+  html:not([data-force-motion]) .desvia-ship-shield,
+  html:not([data-force-motion]) .desvia-star svg,
+  html:not([data-force-motion]) .desvia-float {
+    animation: none;
+  }
+
+  html:not([data-force-motion]) .desvia-progress-fill,
+  html:not([data-force-motion]) .desvia-arena {
+    transition: none;
+  }
+}
