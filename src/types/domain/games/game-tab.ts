@@ -1,1 +1,1 @@
-export type GameTab = "words" | "maze" | "blocks";
+export type GameTab = "words" | "maze";

@@ -2,7 +2,7 @@ import type { AnzolMessages } from "../../types/messages/anzol-messages.js";
 
 export const anzolMessages: AnzolMessages = {
   anzol: {
-    kicker: "Experiências do Énóis",
+    kicker: "Minigames do Énóis",
     title: "Anzol",
     subtitle: "Fisgue o peixe quando ele cruzar o anzol; deixe o lixo passar.",
     loading: "Carregando a brincadeira…",

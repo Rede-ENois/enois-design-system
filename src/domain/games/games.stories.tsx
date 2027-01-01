@@ -281,7 +281,6 @@ export const DailyPanel: StoryObj = {
           ranking={ranking}
         />
       }
-      blocks={null}
     />
   ),
 };

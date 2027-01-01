@@ -2,7 +2,7 @@ import type { DesviaMessages } from "../../types/messages/desvia-messages.js";
 
 export const desviaMessages: DesviaMessages = {
   desvia: {
-    kicker: "Experiências do Énóis",
+    kicker: "Minigames do Énóis",
     title: "Desvia",
     subtitle: "Desvie dos meteoros e pegue estrelas até completar a rota de 45 segundos.",
     loading: "Carregando a brincadeira…",

@@ -1,4 +1,4 @@
 export type ProfileExplorePanelProps = {
-  dailyGamesHref: string;
+  minigamesHref: string;
   appearanceHref: string;
 };

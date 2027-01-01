@@ -203,7 +203,7 @@ export type ProfileMessages = {
   profileExplorePanel: {
     exploreTitle: string;
     exploreDescription: string;
-    dailyGames: string;
+    minigames: string;
     appearance: string;
   };
   profileGarden: {

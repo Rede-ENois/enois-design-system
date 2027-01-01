@@ -2,7 +2,7 @@ import type { NaMoscaMessages } from "../../types/messages/na-mosca-messages.js"
 
 export const naMoscaMessages: NaMoscaMessages = {
   naMosca: {
-    kicker: "Experiências do Énóis",
+    kicker: "Minigames do Énóis",
     title: "Na Mosca",
     subtitle:
       "Sem tempo limite e sem fim: as moscas ficam mais rápidas, as vespas aparecem e você encerra quando quiser.",

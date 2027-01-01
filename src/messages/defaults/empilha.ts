@@ -2,7 +2,7 @@ import type { EmpilhaMessages } from "../../types/messages/empilha-messages.js";
 
 export const empilhaMessages: EmpilhaMessages = {
   empilha: {
-    kicker: "Experiências do Énóis",
+    kicker: "Minigames do Énóis",
     title: "Empilha",
     subtitle:
       "Solte o bloco em cima da torre na hora certa. O centro mantém a largura; a sobra é aparada.",

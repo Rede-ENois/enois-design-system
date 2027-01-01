@@ -2,7 +2,7 @@ import type { GatosMessages } from "../../types/messages/gatos-messages.js";
 
 export const gatosMessages: GatosMessages = {
   gatos: {
-    kicker: "Experiências do Énóis",
+    kicker: "Minigames do Énóis",
     title: "Gatos",
     subtitle:
       "Encaixe os gatos que caem e complete linhas. Cada gato tem um jeito e muito a dizer.",

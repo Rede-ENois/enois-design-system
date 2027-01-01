@@ -100,5 +100,58 @@ describe("hub de Experiências", () => {
     const desvia = host.querySelector('[data-testid="experiencias-card-desvia"]');
     expect(desvia?.getAttribute("href")).toBe("/experiencias/desvia");
     expect(desvia?.textContent).toContain("Desvia");
+    expect(host.textContent).not.toContain(messages.highlightsTitle);
+  });
+
+  it("mostra os destaques de Palavras e Édraw antes dos cartões das brincadeiras", () => {
+    act(() =>
+      root.render(
+        <ExperienciasHub
+          items={ITEMS}
+          highlights={[
+            {
+              id: "palavras",
+              title: "Palavras",
+              kicker: "Desafio diário",
+              description: "Descubra a palavra do dia.",
+              cta: "Jogar Palavras",
+              href: "/games?categoria=diarios",
+              tone: "words",
+            },
+            {
+              id: "edraw",
+              title: "Édraw",
+              kicker: "Criação coletiva",
+              description: "Desenhe no mural coletivo.",
+              cta: "Abrir Édraw",
+              href: "/games?categoria=edraw",
+              tone: "edraw",
+            },
+          ]}
+        />,
+      ),
+    );
+
+    expect(host.textContent).toContain(messages.highlightsTitle);
+    const words = host.querySelector('[data-testid="experiencias-highlight-palavras"]');
+    const edraw = host.querySelector('[data-testid="experiencias-highlight-edraw"]');
+    expect(words?.getAttribute("href")).toBe("/games?categoria=diarios");
+    expect(words?.textContent).toContain("Palavras");
+    expect(words?.textContent).toContain("Desafio diário");
+    expect(words?.textContent).toContain("Jogar Palavras");
+    expect(words?.textContent).toContain(messages.highlightBadge);
+    expect(edraw?.getAttribute("href")).toBe("/games?categoria=edraw");
+    expect(edraw?.textContent).toContain("Édraw");
+    expect(edraw?.textContent).toContain("Criação coletiva");
+    expect(edraw?.textContent).toContain("Abrir Édraw");
+
+    const firstCard = host.querySelector('[data-testid="experiencias-card-na_mosca"]');
+    expect(firstCard).not.toBeNull();
+    expect(
+      words!.compareDocumentPosition(firstCard!) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+    expect(
+      edraw!.compareDocumentPosition(firstCard!) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
   });
 });

@@ -169,7 +169,7 @@ export const Panels: StoryObj = {
           loading={false}
           communitiesHref="#"
         />
-        <ProfileExplorePanel dailyGamesHref="#" appearanceHref="#" />
+        <ProfileExplorePanel minigamesHref="/experiencias" appearanceHref="#" />
       </div>
     </div>
   ),

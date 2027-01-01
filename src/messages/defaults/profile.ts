@@ -221,7 +221,7 @@ export const profileMessages: ProfileMessages = {
     exploreTitle: "Continue explorando",
     exploreDescription:
       "Seu perfil é uma parte da experiência. O resto se constrói nas trocas da comunidade.",
-    dailyGames: "Jogos diários",
+    minigames: "Minigames",
     appearance: "Explorar aparências",
   },
   profileGarden: {
