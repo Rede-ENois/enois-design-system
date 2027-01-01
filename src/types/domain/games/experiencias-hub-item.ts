@@ -6,6 +6,6 @@ export type ExperienciasHubItem = {
   tagline: string;
   description: string;
   href: string;
-  tone: "aim" | "memory" | "timing" | "rhythm";
+  tone: "aim" | "memory" | "timing" | "rhythm" | "fishing";
   bestScore: number;
 };

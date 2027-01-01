@@ -1,4 +1,4 @@
-import { Activity, Layers, Music, Play, Sparkles, Target, Trophy } from "lucide-react";
+import { Activity, Fish, Layers, Music, Play, Sparkles, Target, Trophy } from "lucide-react";
 
 import { cn } from "../../../lib/utils.js";
 import { useMessages } from "../../../messages/messages-context.js";
@@ -21,6 +21,10 @@ const TONES = {
   rhythm: {
     Icon: Activity,
     badge: "bg-rose-500/15 text-rose-600 dark:text-rose-400",
+  },
+  fishing: {
+    Icon: Fish,
+    badge: "bg-cyan-500/15 text-cyan-700 dark:text-cyan-300",
   },
 } as const;
 

@@ -7,6 +7,7 @@ export { NaMosca } from "./na-mosca/na-mosca.js";
 export { Eco } from "./eco/eco.js";
 export { Empilha } from "./empilha/empilha.js";
 export { Ritmo } from "./ritmo/ritmo.js";
+export { Anzol } from "./anzol/anzol.js";
 export { ExperienciasHub } from "./experiencias-hub/experiencias-hub.js";
 export { ExperienciasRanking } from "./experiencias-ranking/experiencias-ranking.js";
 export { GameAnalyticsCard } from "./game-analytics-card.js";
@@ -31,6 +32,23 @@ export {
   stepGame as stepBlocksGame,
 } from "../../lib/games/blocks-engine.js";
 export { buildDailyShareText } from "../../lib/games/daily-share.js";
+export {
+  ANZOL_FIRST_SPAWN_MS,
+  ANZOL_GOOD_WINDOW,
+  ANZOL_HOOK_X,
+  ANZOL_MAX_MISTAKES,
+  ANZOL_MAX_SCORE,
+  ANZOL_PERFECT_WINDOW,
+  accuracyOfAnzol,
+  anzolSpeedScale,
+  createAnzolRng,
+  finishAnzol,
+  hookAnzol,
+  idleAnzol,
+  resultOfAnzol,
+  startAnzol,
+  tickAnzol,
+} from "../../lib/games/anzol.js";
 export {
   RITMO_APPROACH_MS,
   RITMO_FIRST_NOTE_MS,
@@ -171,3 +189,12 @@ export type { RitmoNote } from "../../types/domain/games/ritmo-note.js";
 export type { RitmoProps } from "../../types/domain/games/ritmo-props.js";
 export type { RitmoRewardStatus } from "../../types/domain/games/ritmo-reward-status.js";
 export type { RitmoRunResult } from "../../types/domain/games/ritmo-run-result.js";
+export type { AnzolEntity } from "../../types/domain/games/anzol-entity.js";
+export type { AnzolEvent } from "../../types/domain/games/anzol-event.js";
+export type { AnzolLossState } from "../../types/domain/games/anzol-loss-state.js";
+export type { AnzolProps } from "../../types/domain/games/anzol-props.js";
+export type { AnzolRewardStatus } from "../../types/domain/games/anzol-reward-status.js";
+export type { AnzolRunResult } from "../../types/domain/games/anzol-run-result.js";
+export type { AnzolRng } from "../../types/domain/games/anzol-rng.js";
+export type { AnzolSpecies } from "../../types/domain/games/anzol-species.js";
+export type { AnzolState } from "../../types/domain/games/anzol-state.js";

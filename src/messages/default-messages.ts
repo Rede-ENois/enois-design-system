@@ -1,6 +1,7 @@
 import type { Messages } from "../types/messages/messages.js";
 
 import { accountMessages } from "./defaults/account.js";
+import { anzolMessages } from "./defaults/anzol.js";
 import { appearanceMessages } from "./defaults/appearance.js";
 import { authMessages } from "./defaults/auth.js";
 import { avatarMessages } from "./defaults/avatar.js";
@@ -146,4 +147,5 @@ export const defaultMessages: Messages = {
   ...experienciasRankingMessages,
   ...empilhaMessages,
   ...ritmoMessages,
+  ...anzolMessages,
 };

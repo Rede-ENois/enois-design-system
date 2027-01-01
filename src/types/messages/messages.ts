@@ -1,4 +1,5 @@
 import type { AccountMessages } from "./account-messages.js";
+import type { AnzolMessages } from "./anzol-messages.js";
 import type { AppearanceMessages } from "./appearance-messages.js";
 import type { AuthMessages } from "./auth-messages.js";
 import type { AvatarMessages } from "./avatar-messages.js";
@@ -149,4 +150,5 @@ export type Messages = SanctionsMessages &
   ExperienciasHubMessages &
   ExperienciasRankingMessages &
   EmpilhaMessages &
-  RitmoMessages;
+  RitmoMessages &
+  AnzolMessages;

@@ -5691,3 +5691,130 @@ html[data-batata] .profile-scope {
     transition: none;
   }
 }
+
+/* ── Experiências: Anzol ────────────────────────────────────────────────────── */
+.anzol-arena {
+  background-image:
+    radial-gradient(
+      circle at 50% 52%,
+      color-mix(in oklab, var(--primary) 18%, transparent),
+      transparent 40%
+    ),
+    linear-gradient(
+      180deg,
+      color-mix(in oklab, var(--primary) 10%, var(--card)) 0%,
+      color-mix(in oklab, var(--primary) 20%, var(--card)) 100%
+    );
+  box-shadow: inset 0 2px 24px color-mix(in oklab, var(--foreground) 12%, transparent);
+}
+
+.anzol-line {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  height: 50%;
+  width: 2px;
+  z-index: 1;
+  transform: translateX(-50%);
+  background: color-mix(in oklab, var(--foreground) 35%, transparent);
+}
+
+.anzol-hook {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 22%;
+  aspect-ratio: 1;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  transform: translate(-50%, -50%);
+  border-radius: 9999px;
+  border: 2px dashed color-mix(in oklab, var(--primary) 65%, transparent);
+  transition:
+    border-color 120ms ease,
+    box-shadow 120ms ease,
+    transform 120ms ease;
+}
+
+.anzol-hook-core {
+  width: 38%;
+  aspect-ratio: 1;
+  border-radius: 9999px;
+  border: 2px solid color-mix(in oklab, var(--primary) 80%, transparent);
+  background: color-mix(in oklab, var(--primary) 10%, transparent);
+}
+
+.anzol-hook-good {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 6px color-mix(in oklab, var(--primary) 25%, transparent);
+  transform: translate(-50%, -50%) scale(1.06);
+}
+
+.anzol-hook-bad {
+  border-color: var(--destructive);
+  box-shadow: 0 0 0 6px color-mix(in oklab, var(--destructive) 22%, transparent);
+  transform: translate(-50%, -50%) scale(0.94);
+}
+
+.anzol-entity {
+  position: absolute;
+  left: var(--anzol-x, 50%);
+  top: var(--anzol-y, 50%);
+  z-index: 3;
+  pointer-events: none;
+  transform: translate(-50%, -50%) scaleX(var(--anzol-flip, 1));
+  animation: anzol-bob 820ms ease-in-out infinite alternate;
+}
+
+.anzol-entity-golden {
+  filter: drop-shadow(0 0 8px color-mix(in oklab, var(--primary) 45%, transparent));
+}
+
+.anzol-bubble {
+  position: absolute;
+  left: var(--anzol-bubble-x, 50%);
+  bottom: -16px;
+  width: var(--anzol-bubble-size, 8px);
+  height: var(--anzol-bubble-size, 8px);
+  border-radius: 9999px;
+  border: 1px solid color-mix(in oklab, var(--primary) 45%, transparent);
+  background: color-mix(in oklab, var(--foreground) 6%, transparent);
+  pointer-events: none;
+  animation: anzol-rise 5.2s linear infinite;
+  animation-delay: var(--anzol-bubble-delay, 0s);
+}
+
+@keyframes anzol-bob {
+  from {
+    transform: translate(-50%, -50%) scaleX(var(--anzol-flip, 1)) translateY(-3px);
+  }
+  100% {
+    transform: translate(-50%, -50%) scaleX(var(--anzol-flip, 1)) translateY(3px);
+  }
+}
+
+@keyframes anzol-rise {
+  0% {
+    transform: translateY(0) scale(0.8);
+    opacity: 0;
+  }
+  15% {
+    opacity: 0.8;
+  }
+  100% {
+    transform: translateY(-460px) translateX(12px) scale(1.1);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html:not([data-force-motion]) .anzol-entity,
+  html:not([data-force-motion]) .anzol-bubble {
+    animation: none;
+  }
+
+  html:not([data-force-motion]) .anzol-hook {
+    transition: none;
+  }
+}
