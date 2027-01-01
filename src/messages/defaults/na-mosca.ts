@@ -15,7 +15,7 @@ export const naMoscaMessages: NaMoscaMessages = {
     best: (score) => `Recorde: ${score}`,
     bestLabel: "Recorde",
     noBest: "Sem recorde ainda",
-    rewardToday: (reward) => `${reward} por dia`,
+    rewardToday: (reward) => `${reward} por partida`,
     score: "Pontos",
     combo: (count) => `Combo ×${count}`,
     time: (clock) => clock,

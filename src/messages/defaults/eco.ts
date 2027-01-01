@@ -14,7 +14,7 @@ export const ecoMessages: EcoMessages = {
     backToHub: "Todas as brincadeiras",
     best: (score) => `Recorde: ${score}`,
     noBest: "Sem recorde ainda",
-    rewardToday: (reward) => `${reward} por dia`,
+    rewardToday: (reward) => `${reward} por partida`,
     score: "Pontos",
     goal: (goal) => `Meta: ${goal} pontos`,
     time: (clock) => clock,

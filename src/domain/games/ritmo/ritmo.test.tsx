@@ -74,7 +74,7 @@ describe("view do Ritmo", () => {
     const onToggleSound = vi.fn();
     render(baseProps({ onRunStarted, onToggleSound, backHref: "/experiencias" }));
     expect(host.textContent).toContain(messages.title);
-    expect(host.textContent).toContain("5 faíscas por dia");
+    expect(host.textContent).toContain("5 faíscas por partida");
     expect(host.textContent).toContain("1 faísca");
     expect(host.querySelector('a[href="/experiencias"]')?.textContent).toContain(
       messages.backToHub,
