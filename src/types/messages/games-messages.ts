@@ -223,6 +223,8 @@ export type GamesMessages = {
     lost: string;
     viewStats: string;
     keyboardLabel: string;
+    nativeInputLabel: string;
+    nativeInputPlaceholder: string;
     keyDelete: string;
     keyEnter: string;
     keyLetter: (key: string) => string;

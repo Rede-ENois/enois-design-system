@@ -59,7 +59,7 @@ export function keyClasses(mark: WordMark | undefined, isAction: boolean): strin
   const base = [
     "flex items-center justify-center rounded",
     "text-[clamp(0.65rem,2.5vw,0.875rem)] font-semibold uppercase",
-    "h-[clamp(2.5rem,8vw,3.5rem)]",
+    "h-[clamp(2.75rem,8vw,3.5rem)]",
     isAction ? "flex-[1.5]" : "flex-1",
     "min-w-0 cursor-pointer select-none",
     "transition-colors duration-300 active:scale-95 touch-manipulation",

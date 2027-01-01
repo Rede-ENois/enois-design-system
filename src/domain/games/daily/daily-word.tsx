@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { BarChart2, HelpCircle, Type } from "lucide-react";
 
@@ -120,11 +120,18 @@ export function DailyWord({
   const messages = useMessages().dailyWord;
   const challenge = useMessages().dailyChallenge;
   const [howToPlayOpen, setHowToPlayOpen] = useState(false);
+  const nativeInputRef = useRef<HTMLInputElement>(null);
 
   // Teclado físico
   useEffect(() => {
     function onKeyDown(e: KeyboardEvent) {
       if (e.ctrlKey || e.metaKey || e.altKey) return;
+      const target = e.target as HTMLElement | null;
+      if (
+        target &&
+        (target.tagName === "INPUT" || target.tagName === "TEXTAREA" || target.isContentEditable)
+      )
+        return;
       const mapped = PHYSICAL_KEYS[e.key] ?? (e.key.length === 1 ? e.key.toUpperCase() : null);
       if (!mapped) return;
       e.preventDefault();
@@ -237,6 +244,9 @@ export function DailyWord({
           <div
             role="grid"
             aria-label={messages.gridLabel}
+            onClick={() => {
+              if (isPlaying) nativeInputRef.current?.focus();
+            }}
             className="w-full max-w-[280px] xs:max-w-[310px] sm:max-w-[340px] flex flex-col gap-1.5 sm:gap-2 mx-auto"
           >
             {Array.from({ length: MAX_GUESSES }, (_, row) => {
@@ -284,6 +294,50 @@ export function DailyWord({
                   {messages.viewStats}
                 </Button>
               </div>
+            </div>
+          )}
+
+          {/* Teclado nativo do celular (o teclado virtual continua logo abaixo) */}
+          {isPlaying && (
+            <div className="w-full max-w-[340px] sm:hidden">
+              <label
+                htmlFor="daily-word-native-input"
+                className="mb-1 block text-left text-[11px] font-semibold text-muted-foreground"
+              >
+                {messages.nativeInputLabel}
+              </label>
+
+              <input
+                id="daily-word-native-input"
+                ref={nativeInputRef}
+                type="text"
+                inputMode="text"
+                autoCapitalize="characters"
+                autoComplete="off"
+                autoCorrect="off"
+                spellCheck={false}
+                enterKeyHint="send"
+                defaultValue=""
+                aria-label={messages.nativeInputLabel}
+                placeholder={messages.nativeInputPlaceholder}
+                data-testid="daily-word-native-input"
+                className="h-11 w-full rounded-xl border border-border bg-card px-3 text-base font-semibold uppercase tracking-widest text-foreground outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                onChange={(event) => {
+                  const letters = event.currentTarget.value.toUpperCase().replace(/[^A-Z]/g, "");
+                  event.currentTarget.value = "";
+                  if (!letters) return;
+                  for (const letter of letters) onKey(letter);
+                }}
+                onKeyDown={(event) => {
+                  if (event.key === "Backspace") {
+                    event.preventDefault();
+                    onKey("⌫");
+                  } else if (event.key === "Enter") {
+                    event.preventDefault();
+                    onKey("ENTER");
+                  }
+                }}
+              />
             </div>
           )}
 
