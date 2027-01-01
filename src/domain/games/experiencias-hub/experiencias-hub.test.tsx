@@ -46,6 +46,16 @@ const ITEMS: ExperienciasHubProps["items"] = [
     tone: "timing",
     bestScore: 0,
   },
+  {
+    id: "anzol",
+    title: "Anzol",
+    category: "Pesca",
+    tagline: "Fisgue na hora certa",
+    description: "Cada erro custa faíscas.",
+    href: "/experiencias/anzol",
+    tone: "fishing",
+    bestScore: 0,
+  },
 ];
 
 beforeEach(() => {
@@ -74,5 +84,8 @@ describe("hub de Experiências", () => {
     expect(second?.textContent).toContain(messages.noBest);
     expect(first?.textContent).toContain(messages.play);
     expect(first?.querySelectorAll("svg").length).toBeGreaterThan(0);
+    const anzol = host.querySelector('[data-testid="experiencias-card-anzol"]');
+    expect(anzol?.getAttribute("href")).toBe("/experiencias/anzol");
+    expect(anzol?.textContent).toContain("Anzol");
   });
 });

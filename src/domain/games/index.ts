@@ -7,7 +7,9 @@ export { NaMosca } from "./na-mosca/na-mosca.js";
 export { Eco } from "./eco/eco.js";
 export { Empilha } from "./empilha/empilha.js";
 export { Ritmo } from "./ritmo/ritmo.js";
+export { Anzol } from "./anzol/anzol.js";
 export { ExperienciasHub } from "./experiencias-hub/experiencias-hub.js";
+export { ExperienciasPerfil } from "./experiencias-perfil/experiencias-perfil.js";
 export { ExperienciasRanking } from "./experiencias-ranking/experiencias-ranking.js";
 export { GameAnalyticsCard } from "./game-analytics-card.js";
 export { GameBanner } from "./game-banner.js";
@@ -31,6 +33,23 @@ export {
   stepGame as stepBlocksGame,
 } from "../../lib/games/blocks-engine.js";
 export { buildDailyShareText } from "../../lib/games/daily-share.js";
+export {
+  ANZOL_FIRST_SPAWN_MS,
+  ANZOL_GOOD_WINDOW,
+  ANZOL_HOOK_X,
+  ANZOL_MAX_MISTAKES,
+  ANZOL_MAX_SCORE,
+  ANZOL_PERFECT_WINDOW,
+  accuracyOfAnzol,
+  anzolSpeedScale,
+  createAnzolRng,
+  finishAnzol,
+  hookAnzol,
+  idleAnzol,
+  resultOfAnzol,
+  startAnzol,
+  tickAnzol,
+} from "../../lib/games/anzol.js";
 export {
   RITMO_APPROACH_MS,
   RITMO_FIRST_NOTE_MS,
@@ -156,6 +175,7 @@ export type { EcoRewardStatus } from "../../types/domain/games/eco-reward-status
 export type { EcoRunResult } from "../../types/domain/games/eco-run-result.js";
 export type { ExperienciasHubItem } from "../../types/domain/games/experiencias-hub-item.js";
 export type { ExperienciasHubProps } from "../../types/domain/games/experiencias-hub-props.js";
+export type { ExperienciasPerfilProps } from "../../types/domain/games/experiencias-perfil-props.js";
 export type { ExperienciasRankingEntry } from "../../types/domain/games/experiencias-ranking-entry.js";
 export type { ExperienciasRankingProps } from "../../types/domain/games/experiencias-ranking-props.js";
 export type { EmpilhaBlock } from "../../types/domain/games/empilha-block.js";
@@ -171,3 +191,12 @@ export type { RitmoNote } from "../../types/domain/games/ritmo-note.js";
 export type { RitmoProps } from "../../types/domain/games/ritmo-props.js";
 export type { RitmoRewardStatus } from "../../types/domain/games/ritmo-reward-status.js";
 export type { RitmoRunResult } from "../../types/domain/games/ritmo-run-result.js";
+export type { AnzolEntity } from "../../types/domain/games/anzol-entity.js";
+export type { AnzolEvent } from "../../types/domain/games/anzol-event.js";
+export type { AnzolLossState } from "../../types/domain/games/anzol-loss-state.js";
+export type { AnzolProps } from "../../types/domain/games/anzol-props.js";
+export type { AnzolRewardStatus } from "../../types/domain/games/anzol-reward-status.js";
+export type { AnzolRunResult } from "../../types/domain/games/anzol-run-result.js";
+export type { AnzolRng } from "../../types/domain/games/anzol-rng.js";
+export type { AnzolSpecies } from "../../types/domain/games/anzol-species.js";
+export type { AnzolState } from "../../types/domain/games/anzol-state.js";

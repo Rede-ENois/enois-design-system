@@ -1,4 +1,5 @@
 import type { AccountMessages } from "./account-messages.js";
+import type { AnzolMessages } from "./anzol-messages.js";
 import type { AppearanceMessages } from "./appearance-messages.js";
 import type { AuthMessages } from "./auth-messages.js";
 import type { AvatarMessages } from "./avatar-messages.js";
@@ -25,6 +26,7 @@ import type { EmpilhaMessages } from "./empilha-messages.js";
 import type { EnquetesMessages } from "./enquetes-messages.js";
 import type { EventsMessages } from "./events-messages.js";
 import type { ExperienciasHubMessages } from "./experiencias-hub-messages.js";
+import type { ExperienciasPerfilMessages } from "./experiencias-perfil-messages.js";
 import type { ExperienciasRankingMessages } from "./experiencias-ranking-messages.js";
 import type { ForgotPasswordMessages } from "./forgot-password-messages.js";
 import type { GamesMessages } from "./games-messages.js";
@@ -147,6 +149,8 @@ export type Messages = SanctionsMessages &
   NaMoscaMessages &
   EcoMessages &
   ExperienciasHubMessages &
+  ExperienciasPerfilMessages &
   ExperienciasRankingMessages &
   EmpilhaMessages &
-  RitmoMessages;
+  RitmoMessages &
+  AnzolMessages;
