@@ -109,6 +109,15 @@ export function Ritmo({
   }, [onRunStarted, onRunFinished]);
 
   useEffect(() => {
+    sound.setEnabled(soundEnabled);
+    sound.setActive(soundEnabled && state.status === "playing");
+  }, [sound, soundEnabled, state.status]);
+
+  useEffect(() => {
+    return () => sound.dispose();
+  }, [sound]);
+
+  useEffect(() => {
     const timeouts = timeoutIdsRef.current;
     return () => {
       for (const timeoutId of timeouts) window.clearTimeout(timeoutId);
