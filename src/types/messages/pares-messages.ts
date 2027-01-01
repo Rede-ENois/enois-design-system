@@ -32,6 +32,7 @@ export type ParesMessages = {
     keyboardHint: string;
     startButton: string;
     arenaLabel: string;
+    preview: (seconds: number) => string;
     symbols: readonly string[];
     cardHiddenLabel: (position: number) => string;
     cardRevealedLabel: (position: number, symbol: string) => string;

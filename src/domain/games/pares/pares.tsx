@@ -286,6 +286,8 @@ export function Pares({
     state.status === "finished" && state.score > 0 && state.score > bestAtStartRef.current;
   const missing = Math.max(0, goal - state.score);
   const lives = Math.max(0, PARES_MAX_MISTAKES - state.mistakes);
+  const previewing = state.previewUntil > 0;
+  const previewSeconds = Math.max(1, Math.ceil((state.previewUntil - state.lastTickAt) / 1_000));
   const mismatchShowing = state.flipped.length === 2 && state.hidingAt > 0;
 
   return (
@@ -444,17 +446,30 @@ export function Pares({
             </div>
           </div>
 
-          <div className="relative mx-auto mt-4 w-full max-w-[480px]">
+          <div className="mt-3 flex min-h-8 items-center justify-center">
+            {previewing ? (
+              <p
+                role="status"
+                data-testid="pares-preview"
+                className="rounded-full border border-primary/40 bg-primary/10 px-4 py-1.5 text-center text-xs font-bold text-primary"
+              >
+                {messages.preview(previewSeconds)}
+              </p>
+            ) : null}
+          </div>
+
+          <div className="relative mx-auto w-full max-w-[480px]">
             <div
               className="relative grid aspect-square w-full grid-cols-4 grid-rows-4 gap-2 sm:gap-3"
               data-testid="pares-board"
               data-status={state.status}
+              data-preview={previewing ? "true" : "false"}
               data-mistakes={state.mistakes}
               role="group"
               aria-label={messages.arenaLabel}
             >
               {state.cards.map((card, index) => {
-                const faceUp = card.matched || state.flipped.includes(index);
+                const faceUp = card.matched || previewing || state.flipped.includes(index);
                 const symbol = messages.symbols[card.symbol] ?? "";
                 const SymbolIcon = CARD_ICONS[card.symbol] ?? Star;
                 const tone = CARD_TONES[card.symbol] ?? "text-primary";
@@ -472,7 +487,7 @@ export function Pares({
                     data-state={card.matched ? "matched" : faceUp ? "flipped" : "hidden"}
                     data-symbol={symbol}
                     aria-label={label}
-                    disabled={state.status !== "playing"}
+                    disabled={state.status !== "playing" || previewing}
                     onClick={() => flipCard(index)}
                     className={cn(
                       "pares-card relative grid aspect-square place-items-center rounded-xl border-b-4 text-2xl outline-none transition-all duration-150 focus-visible:ring-2 focus-visible:ring-ring sm:text-3xl",

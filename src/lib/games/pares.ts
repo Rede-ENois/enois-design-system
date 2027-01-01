@@ -12,7 +12,8 @@ export const PARES_MAX_SCORE = 5_000;
 export const PARES_PAIR_POINTS = 100;
 export const PARES_COMBO_STEP = 20;
 export const PARES_COMPLETE_BONUS = 200;
-export const PARES_MISMATCH_SHOW_MS = 750;
+export const PARES_MISMATCH_SHOW_MS = 1_000;
+export const PARES_PREVIEW_MS = 5_000;
 
 export function createParesRng(seed: number): ParesRng {
   let state = seed >>> 0;
@@ -43,6 +44,7 @@ export function idlePares(): ParesState {
     status: "idle",
     cards: [],
     flipped: [],
+    previewUntil: 0,
     hidingAt: 0,
     score: 0,
     combo: 0,
@@ -61,6 +63,7 @@ export function startPares(now: number, rng: ParesRng): ParesState {
     status: "playing",
     cards: buildParesDeck(rng),
     flipped: [],
+    previewUntil: now + PARES_PREVIEW_MS,
     hidingAt: 0,
     score: 0,
     combo: 0,
@@ -83,6 +86,18 @@ export function tickPares(
   if (state.status !== "playing") {
     return { state, events: [] };
   }
+  if (state.previewUntil > 0) {
+    if (now < state.previewUntil) {
+      if (now - state.lastTickAt < 250) {
+        return { state, events: [] };
+      }
+      return { state: { ...state, lastTickAt: now }, events: [] };
+    }
+    return {
+      state: { ...state, previewUntil: 0, flipped: [], hidingAt: 0, lastTickAt: now },
+      events: [],
+    };
+  }
   if (state.hidingAt > 0 && now >= state.hidingAt) {
     return { state: { ...state, flipped: [], hidingAt: 0, lastTickAt: now }, events: [] };
   }
@@ -102,6 +117,9 @@ export function flipPares(
     return { state, events: [] };
   }
   const evolved = tickPares(state, now, rng).state;
+  if (evolved.previewUntil > 0) {
+    return { state: evolved, events: [] };
+  }
   const card = evolved.cards[index];
   if (!card || card.matched || evolved.flipped.includes(index) || evolved.flipped.length >= 2) {
     return { state: evolved, events: [] };
@@ -174,7 +192,15 @@ export function finishPares(
 ): { state: ParesState; events: ParesEvent[] } {
   if (state.status !== "playing") return { state, events: [] };
   return {
-    state: { ...state, status: "finished", finishedAt: now, hidingAt: 0, lastTickAt: now },
+    state: {
+      ...state,
+      status: "finished",
+      finishedAt: now,
+      previewUntil: 0,
+      flipped: [],
+      hidingAt: 0,
+      lastTickAt: now,
+    },
     events: [{ type: "finish" }],
   };
 }
