@@ -14,6 +14,7 @@ export { Desvia } from "./desvia/desvia.js";
 export { Labirinto } from "./labirinto/labirinto.js";
 export { Circuito } from "./circuito/circuito.js";
 export { Cesta } from "./cesta/cesta.js";
+export { Pula } from "./pula/pula.js";
 export { ExperienciasHub } from "./experiencias-hub/experiencias-hub.js";
 export { ExperienciasPerfil } from "./experiencias-perfil/experiencias-perfil.js";
 export { ExperienciasRanking } from "./experiencias-ranking/experiencias-ranking.js";
@@ -291,6 +292,50 @@ export type { CestaRewardStatus } from "../../types/domain/games/cesta-reward-st
 export type { CestaRng } from "../../types/domain/games/cesta-rng.js";
 export type { CestaRunResult } from "../../types/domain/games/cesta-run-result.js";
 export type { CestaState } from "../../types/domain/games/cesta-state.js";
+export type { PulaEntity } from "../../types/domain/games/pula-entity.js";
+export type { PulaEvent } from "../../types/domain/games/pula-event.js";
+export type { PulaFinishReason } from "../../types/domain/games/pula-finish-reason.js";
+export type { PulaLossState } from "../../types/domain/games/pula-loss-state.js";
+export type { PulaProps } from "../../types/domain/games/pula-props.js";
+export type { PulaRewardStatus } from "../../types/domain/games/pula-reward-status.js";
+export type { PulaRng } from "../../types/domain/games/pula-rng.js";
+export type { PulaRunResult } from "../../types/domain/games/pula-run-result.js";
+export type { PulaState } from "../../types/domain/games/pula-state.js";
+export {
+  PULA_BASE_SPEED,
+  PULA_BIRD_H,
+  PULA_BIRD_W,
+  PULA_BIRD_Y,
+  PULA_COIN_POINTS,
+  PULA_COIN_SIZE,
+  PULA_DISTANCE_POINTS_PER_SEC,
+  PULA_DURATION_MS,
+  PULA_FIRST_COIN_MS,
+  PULA_FIRST_OBSTACLE_MS,
+  PULA_GRAVITY,
+  PULA_GROUND_OBSTACLE_H,
+  PULA_GROUND_OBSTACLE_W,
+  PULA_GROUND_Y,
+  PULA_INVULNERABLE_MS,
+  PULA_JUMP_SPEED,
+  PULA_MAX_MISTAKES,
+  PULA_MAX_SCORE,
+  PULA_MAX_SPEED,
+  PULA_PLAYER_HALF_H,
+  PULA_PLAYER_HALF_W,
+  PULA_PLAYER_STAND_Y,
+  PULA_PLAYER_X,
+  PULA_SPAWN_X,
+  PULA_SPEED_GAIN_PER_SEC,
+  createPulaRng,
+  finishPula,
+  idlePula,
+  jumpPula,
+  pulaSpeed,
+  resultOfPula,
+  startPula,
+  tickPula,
+} from "../../lib/games/pula.js";
 export {
   CESTA_BACKBOARD_BOTTOM,
   CESTA_BACKBOARD_OFFSET,

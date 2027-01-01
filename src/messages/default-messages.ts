@@ -59,6 +59,7 @@ import { postDestinosMessages } from "./defaults/post-destinos.js";
 import { postMessages } from "./defaults/post.js";
 import { profilePortfolioLinkMessages } from "./defaults/profile-portfolio-link.js";
 import { profileMessages } from "./defaults/profile.js";
+import { pulaMessages } from "./defaults/pula.js";
 import { pwaMessages } from "./defaults/pwa.js";
 import { releaseNotesMessages } from "./defaults/release-notes.js";
 import { reportsMessages } from "./defaults/reports.js";
@@ -162,6 +163,7 @@ export const defaultMessages: Messages = {
   ...labirintoMessages,
   ...circuitoMessages,
   ...cestaMessages,
+  ...pulaMessages,
   ...paresMessages,
   ...gatosMessages,
 };
