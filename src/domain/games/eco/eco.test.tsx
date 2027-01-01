@@ -76,7 +76,7 @@ describe("view do Eco", () => {
     const onToggleSound = vi.fn();
     render(baseProps({ onRunStarted, onToggleSound, backHref: "/experiencias" }));
     expect(host.textContent).toContain(messages.title);
-    expect(host.textContent).toContain("5 faíscas por dia");
+    expect(host.textContent).toContain("5 faíscas por partida");
     expect(host.textContent).toContain("2 faíscas");
     expect(host.querySelector('a[href="/experiencias"]')?.textContent).toContain(
       messages.backToHub,
