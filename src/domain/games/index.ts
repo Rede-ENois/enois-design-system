@@ -15,6 +15,7 @@ export { Labirinto } from "./labirinto/labirinto.js";
 export { Circuito } from "./circuito/circuito.js";
 export { Cesta } from "./cesta/cesta.js";
 export { Pula } from "./pula/pula.js";
+export { Balanca } from "./balanca/balanca.js";
 export { ExperienciasHub } from "./experiencias-hub/experiencias-hub.js";
 export { ExperienciasPerfil } from "./experiencias-perfil/experiencias-perfil.js";
 export { ExperienciasRanking } from "./experiencias-ranking/experiencias-ranking.js";
@@ -301,6 +302,40 @@ export type { PulaRewardStatus } from "../../types/domain/games/pula-reward-stat
 export type { PulaRng } from "../../types/domain/games/pula-rng.js";
 export type { PulaRunResult } from "../../types/domain/games/pula-run-result.js";
 export type { PulaState } from "../../types/domain/games/pula-state.js";
+export type { BalancaEvent } from "../../types/domain/games/balanca-event.js";
+export type { BalancaFinishReason } from "../../types/domain/games/balanca-finish-reason.js";
+export type { BalancaLossState } from "../../types/domain/games/balanca-loss-state.js";
+export type { BalancaProps } from "../../types/domain/games/balanca-props.js";
+export type { BalancaRewardStatus } from "../../types/domain/games/balanca-reward-status.js";
+export type { BalancaRng } from "../../types/domain/games/balanca-rng.js";
+export type { BalancaRunResult } from "../../types/domain/games/balanca-run-result.js";
+export type { BalancaState } from "../../types/domain/games/balanca-state.js";
+export type { BalancaWeight } from "../../types/domain/games/balanca-weight.js";
+export {
+  BALANCA_DISTANCE_POINTS_PER_SEC,
+  BALANCA_DURATION_MS,
+  BALANCA_FALL_MS,
+  BALANCA_FIRST_SPAWN_MS,
+  BALANCA_FULCRUM_LIMIT,
+  BALANCA_KEY_SPEED,
+  BALANCA_MAX_MISTAKES,
+  BALANCA_MAX_SCORE,
+  BALANCA_SETTLE_MS,
+  BALANCA_SETTLE_POINTS,
+  BALANCA_SPAWN_MAX_MS,
+  BALANCA_SPAWN_MIN_MS,
+  BALANCA_TIP_LIMIT,
+  BALANCA_TIP_RESPAWN_MS,
+  balanceTorque,
+  createBalancaRng,
+  finishBalanca,
+  idleBalanca,
+  nudgeFulcrum,
+  resultOfBalanca,
+  setFulcrum,
+  startBalanca,
+  tickBalanca,
+} from "../../lib/games/balanca.js";
 export {
   PULA_BASE_SPEED,
   PULA_BIRD_H,
