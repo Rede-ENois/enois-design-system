@@ -46,6 +46,7 @@ import { noticesMessages } from "./defaults/notices.js";
 import { notificationsMessages } from "./defaults/notifications.js";
 import { onboardingMessages } from "./defaults/onboarding.js";
 import { paporetoMessages } from "./defaults/paporeto.js";
+import { paresMessages } from "./defaults/pares.js";
 import { patternsMessages } from "./defaults/patterns.js";
 import { portfolioExploreMessages } from "./defaults/portfolio-explore.js";
 import { portfolioMessages } from "./defaults/portfolio.js";
@@ -152,4 +153,5 @@ export const defaultMessages: Messages = {
   ...ritmoMessages,
   ...anzolMessages,
   ...desviaMessages,
+  ...paresMessages,
 };

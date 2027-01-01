@@ -11,6 +11,7 @@ export type { NaMoscaMessages } from "./types/messages/na-mosca-messages.js";
 export type { EcoMessages } from "./types/messages/eco-messages.js";
 export type { EmpilhaMessages } from "./types/messages/empilha-messages.js";
 export type { RitmoMessages } from "./types/messages/ritmo-messages.js";
+export type { ParesMessages } from "./types/messages/pares-messages.js";
 export type { AnzolMessages } from "./types/messages/anzol-messages.js";
 export type { ExperienciasHubMessages } from "./types/messages/experiencias-hub-messages.js";
 export type { ExperienciasPerfilMessages } from "./types/messages/experiencias-perfil-messages.js";
