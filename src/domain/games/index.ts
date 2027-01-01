@@ -12,6 +12,7 @@ export { Gatos } from "./gatos/gatos.js";
 export { Anzol } from "./anzol/anzol.js";
 export { Desvia } from "./desvia/desvia.js";
 export { Labirinto } from "./labirinto/labirinto.js";
+export { Circuito } from "./circuito/circuito.js";
 export { ExperienciasHub } from "./experiencias-hub/experiencias-hub.js";
 export { ExperienciasPerfil } from "./experiencias-perfil/experiencias-perfil.js";
 export { ExperienciasRanking } from "./experiencias-ranking/experiencias-ranking.js";
@@ -272,6 +273,41 @@ export type { LabirintoRng } from "../../types/domain/games/labirinto-rng.js";
 export type { LabirintoRunResult } from "../../types/domain/games/labirinto-run-result.js";
 export type { LabirintoStar } from "../../types/domain/games/labirinto-star.js";
 export type { LabirintoState } from "../../types/domain/games/labirinto-state.js";
+export type { CircuitoEvent } from "../../types/domain/games/circuito-event.js";
+export type { CircuitoFinishReason } from "../../types/domain/games/circuito-finish-reason.js";
+export type { CircuitoLossState } from "../../types/domain/games/circuito-loss-state.js";
+export type { CircuitoProps } from "../../types/domain/games/circuito-props.js";
+export type { CircuitoRewardStatus } from "../../types/domain/games/circuito-reward-status.js";
+export type { CircuitoRng } from "../../types/domain/games/circuito-rng.js";
+export type { CircuitoRunResult } from "../../types/domain/games/circuito-run-result.js";
+export type { CircuitoState } from "../../types/domain/games/circuito-state.js";
+export type { CircuitoTile } from "../../types/domain/games/circuito-tile.js";
+export {
+  CIRCUITO_BOARD_POINTS,
+  CIRCUITO_CELLS,
+  CIRCUITO_DURATION_MS,
+  CIRCUITO_EAST,
+  CIRCUITO_LAMPS,
+  CIRCUITO_MAX_MISTAKES,
+  CIRCUITO_MAX_SCORE,
+  CIRCUITO_NORTH,
+  CIRCUITO_SIZE,
+  CIRCUITO_SOUTH,
+  CIRCUITO_WEST,
+  circuitoMask,
+  circuitoPowered,
+  createCircuitoRng,
+  energizeCircuito,
+  finishCircuito,
+  generateCircuitoBoard,
+  idleCircuito,
+  isCircuitoSolved,
+  moveCircuitoCursor,
+  resultOfCircuito,
+  rotateCircuito,
+  startCircuito,
+  tickCircuito,
+} from "../../lib/games/circuito.js";
 export {
   LABIRINTO_BALL_RADIUS,
   LABIRINTO_COLS,

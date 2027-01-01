@@ -9,6 +9,7 @@ import { blogDraftsMessages } from "./defaults/blog-drafts.js";
 import { blogMessages } from "./defaults/blog.js";
 import { calendarMessages } from "./defaults/calendar.js";
 import { callsMessages } from "./defaults/calls.js";
+import { circuitoMessages } from "./defaults/circuito.js";
 import { colagemMessages } from "./defaults/colagem.js";
 import { colecoesMessages } from "./defaults/colecoes.js";
 import { communitiesMessages } from "./defaults/communities.js";
@@ -158,6 +159,7 @@ export const defaultMessages: Messages = {
   ...anzolMessages,
   ...desviaMessages,
   ...labirintoMessages,
+  ...circuitoMessages,
   ...paresMessages,
   ...gatosMessages,
 };

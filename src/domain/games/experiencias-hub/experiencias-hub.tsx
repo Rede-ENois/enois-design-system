@@ -13,6 +13,7 @@ import {
   Target,
   Trophy,
   Type,
+  Zap,
 } from "lucide-react";
 
 import { cn } from "../../../lib/utils.js";
@@ -51,6 +52,10 @@ const TONES = {
   },
   cats: {
     Icon: Cat,
+    badge: "bg-amber-500/15 text-amber-700 dark:text-amber-300",
+  },
+  circuit: {
+    Icon: Zap,
     badge: "bg-amber-500/15 text-amber-700 dark:text-amber-300",
   },
 } as const;

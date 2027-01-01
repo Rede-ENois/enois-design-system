@@ -7,6 +7,7 @@ import type { BlogDraftsMessages } from "./blog-drafts-messages.js";
 import type { BlogMessages } from "./blog-messages.js";
 import type { CalendarMessages } from "./calendar-messages.js";
 import type { CallsMessages } from "./calls-messages.js";
+import type { CircuitoMessages } from "./circuito-messages.js";
 import type { ColagemMessages } from "./colagem-messages.js";
 import type { ColecoesMessages } from "./colecoes-messages.js";
 import type { CommunitiesMessages } from "./communities-messages.js";
@@ -162,5 +163,6 @@ export type Messages = SanctionsMessages &
   AnzolMessages &
   DesviaMessages &
   LabirintoMessages &
+  CircuitoMessages &
   ParesMessages &
   GatosMessages;
