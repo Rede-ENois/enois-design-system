@@ -56,6 +56,16 @@ const ITEMS: ExperienciasHubProps["items"] = [
     tone: "fishing",
     bestScore: 0,
   },
+  {
+    id: "desvia",
+    title: "Desvia",
+    category: "Ação",
+    tagline: "Desvie dos meteoros",
+    description: "Cada batida custa faíscas.",
+    href: "/experiencias/desvia",
+    tone: "dodge",
+    bestScore: 0,
+  },
 ];
 
 beforeEach(() => {
@@ -87,5 +97,8 @@ describe("hub de Experiências", () => {
     const anzol = host.querySelector('[data-testid="experiencias-card-anzol"]');
     expect(anzol?.getAttribute("href")).toBe("/experiencias/anzol");
     expect(anzol?.textContent).toContain("Anzol");
+    const desvia = host.querySelector('[data-testid="experiencias-card-desvia"]');
+    expect(desvia?.getAttribute("href")).toBe("/experiencias/desvia");
+    expect(desvia?.textContent).toContain("Desvia");
   });
 });

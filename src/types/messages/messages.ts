@@ -16,6 +16,7 @@ import type { ConversationsMessages } from "./conversations-messages.js";
 import type { CosmeticsMessages } from "./cosmetics-messages.js";
 import type { DesabafosMessages } from "./desabafos-messages.js";
 import type { DesafiosMessages } from "./desafios-messages.js";
+import type { DesviaMessages } from "./desvia-messages.js";
 import type { DevelopersMessages } from "./developers-messages.js";
 import type { DiarioMessages } from "./diario-messages.js";
 import type { DoacoesMessages } from "./doacoes-messages.js";
@@ -153,4 +154,5 @@ export type Messages = SanctionsMessages &
   ExperienciasRankingMessages &
   EmpilhaMessages &
   RitmoMessages &
-  AnzolMessages;
+  AnzolMessages &
+  DesviaMessages;
