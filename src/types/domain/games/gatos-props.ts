@@ -12,6 +12,7 @@ export type GatosProps = {
   bestScore: number;
   soundEnabled: boolean;
   reward: GatosRewardStatus;
+  recordBonusLabel?: string | null;
   loss: GatosLossState;
   loginHref: string;
   backHref?: string;

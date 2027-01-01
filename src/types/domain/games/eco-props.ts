@@ -13,6 +13,7 @@ export type EcoProps = {
   bestScore: number;
   soundEnabled: boolean;
   reward: EcoRewardStatus;
+  recordBonusLabel?: string | null;
   loss: EcoLossState;
   loginHref: string;
   backHref?: string;

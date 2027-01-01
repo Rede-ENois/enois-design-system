@@ -12,6 +12,7 @@ export type ParesProps = {
   bestScore: number;
   soundEnabled: boolean;
   reward: ParesRewardStatus;
+  recordBonusLabel?: string | null;
   loss: ParesLossState;
   loginHref: string;
   backHref?: string;

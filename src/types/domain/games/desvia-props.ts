@@ -13,6 +13,7 @@ export type DesviaProps = {
   bestScore: number;
   soundEnabled: boolean;
   reward: DesviaRewardStatus;
+  recordBonusLabel?: string | null;
   loss: DesviaLossState;
   loginHref: string;
   backHref?: string;

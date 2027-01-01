@@ -62,6 +62,7 @@ export function Empilha({
   bestScore,
   soundEnabled,
   reward,
+  recordBonusLabel,
   loss,
   loginHref,
   backHref,
@@ -664,6 +665,15 @@ export function Empilha({
                     ) : null}
                     {reward === "ineligible" ? <p>{messages.rewardIneligible}</p> : null}
                     {reward === "idle" ? <p>{messages.goal(goal)}</p> : null}
+                    {recordBonusLabel ? (
+                      <p
+                        role="status"
+                        data-testid="empilha-record-bonus"
+                        className="font-semibold text-amber-600 dark:text-amber-400"
+                      >
+                        {messages.recordBonus(recordBonusLabel)}
+                      </p>
+                    ) : null}
 
                     {reward !== "login" ? (
                       <div
@@ -681,6 +691,11 @@ export function Empilha({
                           </p>
                         ) : null}
                         {loss.status === "empty" ? <p>{messages.lossEmpty}</p> : null}
+                        {loss.status === "waived" ? (
+                          <p className="font-semibold text-emerald-600 dark:text-emerald-400">
+                            {messages.lossWaived}
+                          </p>
+                        ) : null}
                         {loss.status === "error" ? <p role="alert">{messages.lossError}</p> : null}
                       </div>
                     ) : null}

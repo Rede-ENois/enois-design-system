@@ -53,6 +53,7 @@ export type NaMoscaMessages = {
     rewardIneligible: string;
     rewardLogin: string;
     rewardLoginAction: string;
+    recordBonus: (bonus: string) => string;
     scoreFloat: (points: number) => string;
     stingFloat: (points: number) => string;
     missFloat: string;

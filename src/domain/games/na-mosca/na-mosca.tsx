@@ -78,6 +78,7 @@ export function NaMosca({
   bestScore,
   soundEnabled,
   reward,
+  recordBonusLabel,
   loginHref,
   backHref,
   onToggleSound,
@@ -727,6 +728,15 @@ export function NaMosca({
                     ) : null}
                     {reward === "ineligible" ? <p>{messages.rewardIneligible}</p> : null}
                     {reward === "idle" ? <p>{messages.goal(goal)}</p> : null}
+                    {recordBonusLabel ? (
+                      <p
+                        role="status"
+                        data-testid="na-mosca-record-bonus"
+                        className="font-semibold text-amber-600 dark:text-amber-400"
+                      >
+                        {messages.recordBonus(recordBonusLabel)}
+                      </p>
+                    ) : null}
                   </div>
 
                   <div className="mt-1 flex flex-wrap items-center justify-center gap-2">
