@@ -13,6 +13,7 @@ export { Anzol } from "./anzol/anzol.js";
 export { Desvia } from "./desvia/desvia.js";
 export { Labirinto } from "./labirinto/labirinto.js";
 export { Circuito } from "./circuito/circuito.js";
+export { Cesta } from "./cesta/cesta.js";
 export { ExperienciasHub } from "./experiencias-hub/experiencias-hub.js";
 export { ExperienciasPerfil } from "./experiencias-perfil/experiencias-perfil.js";
 export { ExperienciasRanking } from "./experiencias-ranking/experiencias-ranking.js";
@@ -282,6 +283,50 @@ export type { CircuitoRng } from "../../types/domain/games/circuito-rng.js";
 export type { CircuitoRunResult } from "../../types/domain/games/circuito-run-result.js";
 export type { CircuitoState } from "../../types/domain/games/circuito-state.js";
 export type { CircuitoTile } from "../../types/domain/games/circuito-tile.js";
+export type { CestaEvent } from "../../types/domain/games/cesta-event.js";
+export type { CestaFinishReason } from "../../types/domain/games/cesta-finish-reason.js";
+export type { CestaLossState } from "../../types/domain/games/cesta-loss-state.js";
+export type { CestaProps } from "../../types/domain/games/cesta-props.js";
+export type { CestaRewardStatus } from "../../types/domain/games/cesta-reward-status.js";
+export type { CestaRng } from "../../types/domain/games/cesta-rng.js";
+export type { CestaRunResult } from "../../types/domain/games/cesta-run-result.js";
+export type { CestaState } from "../../types/domain/games/cesta-state.js";
+export {
+  CESTA_BACKBOARD_BOTTOM,
+  CESTA_BACKBOARD_OFFSET,
+  CESTA_BACKBOARD_TOP,
+  CESTA_BALL_RADIUS,
+  CESTA_BALL_START_X,
+  CESTA_BALL_START_Y,
+  CESTA_BASKET_POINTS,
+  CESTA_DEFAULT_AIM_X,
+  CESTA_DEFAULT_AIM_Y,
+  CESTA_DEFAULT_POWER,
+  CESTA_DRAG_FULL,
+  CESTA_DURATION_MS,
+  CESTA_GRAVITY,
+  CESTA_HOOP_AMPLITUDE,
+  CESTA_HOOP_BASE_X,
+  CESTA_HOOP_Y,
+  CESTA_MAX_MISTAKES,
+  CESTA_MAX_SCORE,
+  CESTA_RIM_HALF,
+  CESTA_RIM_RADIUS,
+  CESTA_SHOT_SPEED_MAX,
+  CESTA_SHOT_SPEED_MIN,
+  CESTA_SWISH_BONUS,
+  cestaHoopX,
+  cestaShotSpeed,
+  cestaTrajectory,
+  createCestaRng,
+  finishCesta,
+  idleCesta,
+  resultOfCesta,
+  setAimCesta,
+  shootCesta,
+  startCesta,
+  tickCesta,
+} from "../../lib/games/cesta.js";
 export {
   CIRCUITO_BOARD_POINTS,
   CIRCUITO_CELLS,
