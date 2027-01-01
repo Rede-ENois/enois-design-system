@@ -21,6 +21,7 @@ import type { DoacoesMessages } from "./doacoes-messages.js";
 import type { EcoMessages } from "./eco-messages.js";
 import type { EditorMessages } from "./editor-messages.js";
 import type { EmotesMessages } from "./emotes-messages.js";
+import type { EmpilhaMessages } from "./empilha-messages.js";
 import type { EnquetesMessages } from "./enquetes-messages.js";
 import type { EventsMessages } from "./events-messages.js";
 import type { ExperienciasHubMessages } from "./experiencias-hub-messages.js";
@@ -145,4 +146,5 @@ export type Messages = SanctionsMessages &
   NaMoscaMessages &
   EcoMessages &
   ExperienciasHubMessages &
-  ExperienciasRankingMessages;
+  ExperienciasRankingMessages &
+  EmpilhaMessages;

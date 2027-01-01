@@ -9,6 +9,7 @@ export type { PortfolioMessages } from "./types/messages/portfolio-messages.js";
 export type { Messages } from "./types/messages/messages.js";
 export type { NaMoscaMessages } from "./types/messages/na-mosca-messages.js";
 export type { EcoMessages } from "./types/messages/eco-messages.js";
+export type { EmpilhaMessages } from "./types/messages/empilha-messages.js";
 export type { ExperienciasHubMessages } from "./types/messages/experiencias-hub-messages.js";
 export type { ExperienciasRankingMessages } from "./types/messages/experiencias-ranking-messages.js";
 export type { MessagesOverride } from "./types/messages/messages-override.js";

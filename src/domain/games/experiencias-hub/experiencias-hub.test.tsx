@@ -36,6 +36,16 @@ const ITEMS: ExperienciasHubProps["items"] = [
     tone: "memory",
     bestScore: 0,
   },
+  {
+    id: "empilha",
+    title: "Empilha",
+    category: "Timing",
+    tagline: "Solte o bloco",
+    description: "Cada bloco perdido custa faíscas.",
+    href: "/experiencias/empilha",
+    tone: "timing",
+    bestScore: 0,
+  },
 ];
 
 beforeEach(() => {

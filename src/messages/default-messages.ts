@@ -23,6 +23,7 @@ import { doacoesMessages } from "./defaults/doacoes.js";
 import { ecoMessages } from "./defaults/eco.js";
 import { editorMessages } from "./defaults/editor.js";
 import { emotesMessages } from "./defaults/emotes.js";
+import { empilhaMessages } from "./defaults/empilha.js";
 import { enquetesMessages } from "./defaults/enquetes.js";
 import { eventsMessages } from "./defaults/events.js";
 import { experienciasHubMessages } from "./defaults/experiencias-hub.js";
@@ -142,4 +143,5 @@ export const defaultMessages: Messages = {
   ...ecoMessages,
   ...experienciasHubMessages,
   ...experienciasRankingMessages,
+  ...empilhaMessages,
 };

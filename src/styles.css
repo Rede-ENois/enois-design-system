@@ -5611,3 +5611,48 @@ html[data-batata] .profile-scope {
     animation: none;
   }
 }
+
+/* ── Experiências: Empilha ──────────────────────────────────────────────────── */
+.empilha-arena {
+  background-image: radial-gradient(
+    circle at 1px 1px,
+    color-mix(in oklab, var(--foreground) 11%, transparent) 1px,
+    transparent 0
+  );
+  background-size: 18px 18px;
+  box-shadow: inset 0 2px 18px color-mix(in oklab, var(--foreground) 8%, transparent);
+}
+
+.empilha-block {
+  position: absolute;
+  height: 7%;
+  left: calc(var(--empilha-x, 50%) - var(--empilha-w, 20%) / 2);
+  bottom: calc(var(--empilha-y, 0%) + 1%);
+  width: var(--empilha-w, 20%);
+  border-radius: 0.45rem;
+  border-bottom-width: 4px;
+  box-shadow: 0 2px 6px color-mix(in oklab, var(--foreground) 18%, transparent);
+  animation: empilha-pop 180ms ease-out;
+}
+
+.empilha-block-moving {
+  box-shadow:
+    0 0 0 2px color-mix(in oklab, var(--primary) 60%, transparent),
+    0 4px 12px color-mix(in oklab, var(--foreground) 22%, transparent);
+  animation: none;
+}
+
+@keyframes empilha-pop {
+  0% {
+    transform: scaleY(0.7) translateY(18%);
+  }
+  100% {
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html:not([data-force-motion]) .empilha-block {
+    animation: none;
+  }
+}
