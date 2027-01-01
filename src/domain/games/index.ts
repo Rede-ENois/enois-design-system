@@ -8,6 +8,7 @@ export { Eco } from "./eco/eco.js";
 export { Empilha } from "./empilha/empilha.js";
 export { Ritmo } from "./ritmo/ritmo.js";
 export { Pares } from "./pares/pares.js";
+export { Gatos } from "./gatos/gatos.js";
 export { Anzol } from "./anzol/anzol.js";
 export { Desvia } from "./desvia/desvia.js";
 export { ExperienciasHub } from "./experiencias-hub/experiencias-hub.js";
@@ -258,9 +259,51 @@ export type { DesviaRewardStatus } from "../../types/domain/games/desvia-reward-
 export type { DesviaRng } from "../../types/domain/games/desvia-rng.js";
 export type { DesviaRunResult } from "../../types/domain/games/desvia-run-result.js";
 export type { DesviaState } from "../../types/domain/games/desvia-state.js";
+export {
+  GATOS_BASE_INTERVAL_MS,
+  GATOS_COLS,
+  GATOS_COMBO_BONUS,
+  GATOS_EMPTY,
+  GATOS_LINE_POINTS,
+  GATOS_LINES_PER_LEVEL,
+  GATOS_MAX_DURATION_MS,
+  GATOS_MAX_MISTAKES,
+  GATOS_MAX_SCORE,
+  GATOS_MIN_INTERVAL_MS,
+  GATOS_PIECE_POINTS,
+  GATOS_PHRASES_PER_CAT,
+  GATOS_ROWS,
+  GATOS_CATS,
+  GATOS_SPEED_STEP_MS,
+  GATOS_GOAL,
+  createGatosRng,
+  dropGatos,
+  finishGatos,
+  gatosDropInterval,
+  gatosPieceCells,
+  hardDropGatos,
+  idleGatos,
+  moveGatos,
+  resultOfGatos,
+  rotateGatos,
+  startGatos,
+  tickGatos,
+} from "../../lib/games/gatos.js";
 export type { ParesCard } from "../../types/domain/games/pares-card.js";
 export type { ParesEvent } from "../../types/domain/games/pares-event.js";
 export type { ParesLossState } from "../../types/domain/games/pares-loss-state.js";
 export type { ParesProps } from "../../types/domain/games/pares-props.js";
 export type { ParesRewardStatus } from "../../types/domain/games/pares-reward-status.js";
 export type { ParesRunResult } from "../../types/domain/games/pares-run-result.js";
+export type { GatosActive } from "../../types/domain/games/gatos-active.js";
+export type { GatosBoard } from "../../types/domain/games/gatos-board.js";
+export type { GatosCellOffset } from "../../types/domain/games/gatos-cell-offset.js";
+export type { GatosEvent } from "../../types/domain/games/gatos-event.js";
+export type { GatosFinishReason } from "../../types/domain/games/gatos-finish-reason.js";
+export type { GatosLossState } from "../../types/domain/games/gatos-loss-state.js";
+export type { GatosProps } from "../../types/domain/games/gatos-props.js";
+export type { GatosRewardStatus } from "../../types/domain/games/gatos-reward-status.js";
+export type { GatosRng } from "../../types/domain/games/gatos-rng.js";
+export type { GatosRotation } from "../../types/domain/games/gatos-rotation.js";
+export type { GatosRunResult } from "../../types/domain/games/gatos-run-result.js";
+export type { GatosState } from "../../types/domain/games/gatos-state.js";
