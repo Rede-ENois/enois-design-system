@@ -7,6 +7,8 @@ export type ExperienciasHubMessages = {
     dailyNote: string;
     highlightsTitle: string;
     highlightBadge: string;
+    historyTitle: string;
+    historyScore: (score: number) => string;
     play: string;
     best: (score: number) => string;
     noBest: string;

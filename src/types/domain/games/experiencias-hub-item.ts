@@ -8,4 +8,7 @@ export type ExperienciasHubItem = {
   href: string;
   tone: "aim" | "memory" | "timing" | "rhythm" | "fishing" | "dodge" | "pairs" | "cats" | "circuit";
   bestScore: number;
+  rewardLabel?: string;
+  riskLabel?: string;
+  riskFree?: boolean;
 };

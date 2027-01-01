@@ -7,10 +7,13 @@ import {
   Fish,
   Gamepad2,
   Grid2X2,
+  History,
   Layers,
   Music,
   Play,
   Rocket,
+  ShieldAlert,
+  ShieldCheck,
   Sparkles,
   Star,
   Target,
@@ -80,6 +83,7 @@ const HIGHLIGHT_TONES = {
 export function ExperienciasHub({
   items,
   highlights = [],
+  history = [],
   favorites = [],
   onToggleFavorite,
 }: ExperienciasHubProps) {
@@ -200,6 +204,44 @@ export function ExperienciasHub({
         </section>
       ) : null}
 
+      {history.length > 0 ? (
+        <section aria-labelledby="experiencias-history-title" className="space-y-3">
+          <div className="flex items-center gap-2">
+            <History className="h-4 w-4 text-primary" aria-hidden="true" />
+
+            <h2
+              id="experiencias-history-title"
+              className="text-sm font-black uppercase tracking-wider text-primary"
+            >
+              {messages.historyTitle}
+            </h2>
+          </div>
+
+          <div className="grid gap-2 sm:grid-cols-2" data-testid="experiencias-history">
+            {history.map((entry) => (
+              <AppLink
+                key={entry.id}
+                href={entry.href}
+                data-testid={`experiencias-history-${entry.id}`}
+                className="surface-card flex items-center justify-between gap-3 px-4 py-3 text-inherit no-underline transition-transform hover:-translate-y-0.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
+              >
+                <span className="min-w-0">
+                  <span className="block truncate text-sm font-bold">{entry.title}</span>
+
+                  <span className="block text-[11px] text-muted-foreground">
+                    {entry.playedAtLabel}
+                  </span>
+                </span>
+
+                <span className="shrink-0 rounded-full bg-primary/10 px-2.5 py-1 text-xs font-bold tabular-nums text-primary">
+                  {messages.historyScore(entry.score)}
+                </span>
+              </AppLink>
+            ))}
+          </div>
+        </section>
+      ) : null}
+
       <div
         className="flex flex-wrap items-center gap-2"
         role="group"
@@ -294,6 +336,35 @@ export function ExperienciasHub({
 
                     <p className="mt-1.5 text-sm text-muted-foreground">{item.description}</p>
                   </div>
+
+                  {item.rewardLabel || item.riskLabel ? (
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      {item.rewardLabel ? (
+                        <span className="inline-flex items-center gap-1 rounded-full border border-amber-500/30 bg-amber-500/10 px-2 py-0.5 text-[11px] font-semibold text-amber-700 dark:text-amber-300">
+                          <Sparkles className="h-3 w-3" aria-hidden="true" />
+                          {item.rewardLabel}
+                        </span>
+                      ) : null}
+
+                      {item.riskLabel ? (
+                        <span
+                          className={cn(
+                            "inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[11px] font-semibold",
+                            item.riskFree
+                              ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300"
+                              : "border-rose-500/30 bg-rose-500/10 text-rose-700 dark:text-rose-300",
+                          )}
+                        >
+                          {item.riskFree ? (
+                            <ShieldCheck className="h-3 w-3" aria-hidden="true" />
+                          ) : (
+                            <ShieldAlert className="h-3 w-3" aria-hidden="true" />
+                          )}
+                          {item.riskLabel}
+                        </span>
+                      ) : null}
+                    </div>
+                  ) : null}
 
                   <div className="mt-auto flex items-center justify-between gap-3 pt-2">
                     <span className="flex items-center gap-1.5 text-xs text-muted-foreground">

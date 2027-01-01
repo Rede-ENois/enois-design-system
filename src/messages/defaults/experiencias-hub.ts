@@ -9,6 +9,8 @@ export const experienciasHubMessages: ExperienciasHubMessages = {
       "Cada partida que bate a meta paga uma faísca pequena (até 5 por partida). Nos jogos com risco, cada erro devolve faíscas do seu saldo para o cofre.",
     highlightsTitle: "Comece por aqui",
     highlightBadge: "Destaque",
+    historyTitle: "Últimas partidas",
+    historyScore: (score) => `${score} pontos`,
     play: "Jogar",
     best: (score) => `Recorde: ${score}`,
     noBest: "Sem recorde ainda",
