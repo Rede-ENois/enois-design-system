@@ -56,6 +56,10 @@ export function createGatosSound() {
     rotate() {
       tone(360, 60, "triangle", 0.025, 0, 440);
     },
+    mirror() {
+      tone(440, 70, "triangle", 0.025, 0, 330);
+      tone(330, 70, "sine", 0.02, 0.03, 440);
+    },
     lock() {
       tone(330, 90, "triangle", 0.045, 0, 440);
       tone(392, 70, "sine", 0.025, 0.04, 330);

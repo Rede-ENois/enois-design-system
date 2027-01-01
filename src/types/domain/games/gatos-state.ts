@@ -17,6 +17,6 @@ export type GatosState = {
   startedAt: number;
   finishedAt: number;
   lastDropAt: number;
-  lastPhrases: number[];
+  phraseBags: number[][];
   finishReason: GatosFinishReason | null;
 };

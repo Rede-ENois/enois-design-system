@@ -47,6 +47,7 @@ export type GatosMessages = {
     controlLeft: string;
     controlRight: string;
     controlRotate: string;
+    controlMirror: string;
     controlHardDrop: string;
     linesLabel: string;
     piecesLabel: string;

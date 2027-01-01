@@ -20,6 +20,7 @@ import {
   gatosPieceCells,
   hardDropGatos,
   idleGatos,
+  mirrorGatos,
   moveGatos,
   resultOfGatos,
   rotateGatos,
@@ -35,11 +36,16 @@ function withActive(
   rotation: number,
   x: number,
   y = 0,
+  mirrored = false,
 ): GatosState {
   return {
     ...state,
-    active: { cat, rotation, x, y, phrase: 0 },
+    active: { cat, rotation, mirrored, x, y, phrase: 0 },
   };
+}
+
+function sortCells(cells: readonly { x: number; y: number }[]) {
+  return [...cells].sort((a, b) => a.y - b.y || a.x - b.x);
 }
 
 function emptyBoard(): number[][] {
@@ -269,6 +275,82 @@ describe("motor do Gatos", () => {
       state = result.state;
     }
     expect(hardDropGatos(state, NOW + 9_000, rng).events).toEqual([]);
+  });
+
+  it("espelha a peça no eixo vertical mantendo o gato, com wall kick e trava espelhada", () => {
+    const rng = createGatosRng(61);
+    const base = startGatos(NOW, rng);
+    const original = withActive(base, 3, 0, 3, 0, false);
+    const mirrored = mirrorGatos(original);
+    expect(mirrored.events).toEqual([{ type: "mirror" }]);
+    expect(mirrored.state.active?.mirrored).toBe(true);
+    expect(mirrored.state.active?.cat).toBe(3);
+    expect(mirrored.state.active?.phrase).toBe(original.active?.phrase);
+    expect(sortCells(gatosPieceCells(3, 0, true))).toEqual(sortCells(gatosPieceCells(4, 0, false)));
+    const back = mirrorGatos(mirrored.state);
+    expect(back.state.active?.mirrored).toBe(false);
+    expect(sortCells(gatosPieceCells(3, 0, back.state.active!.mirrored))).toEqual(
+      sortCells(gatosPieceCells(3, 0, false)),
+    );
+
+    // Espelhar em x=0 colocaria a célula (0,0) sobre o bloqueio; o wall kick joga para x=1.
+    const blockedBoard = emptyBoard();
+    blockedBoard[0]![0] = 1;
+    const kicked = mirrorGatos({
+      ...original,
+      active: { ...original.active!, x: 0 },
+      board: blockedBoard,
+    });
+    expect(kicked.events).toEqual([{ type: "mirror" }]);
+    expect(kicked.state.active?.mirrored).toBe(true);
+    expect(kicked.state.active?.x).toBe(1);
+
+    // A peça espelhada trava com o desenho invertido: L vira J na coluna 3..5.
+    const dropped = hardDropGatos(withActive(base, 3, 0, 3, 0, true), NOW + 100, rng);
+    expect(dropped.events[0]).toMatchObject({ type: "lock", cat: 3, lines: 0 });
+    expect(dropped.state.board[13]![3]).toBe(3);
+    expect(dropped.state.board[13]![5]).toBe(-1);
+    expect(dropped.state.board[14]![3]).toBe(3);
+    expect(dropped.state.board[14]![4]).toBe(3);
+    expect(dropped.state.board[14]![5]).toBe(3);
+  });
+
+  it("sorteia as 100 falas de cada gato sem repetir nenhuma antes de esgotar o baralho", () => {
+    const rng = createGatosRng(71);
+    let state = startGatos(NOW, rng);
+    const seen = new Map<number, number[]>();
+    for (let index = 0; index < 700; index += 1) {
+      const active = state.active!;
+      seen.set(active.cat, [...(seen.get(active.cat) ?? []), active.phrase]);
+      state = hardDropGatos({ ...state, board: emptyBoard() }, NOW + index * 10, rng).state;
+    }
+    for (let cat = 0; cat < 7; cat += 1) {
+      const phrases = seen.get(cat) ?? [];
+      expect(phrases).toHaveLength(100);
+      expect(new Set(phrases).size).toBe(100);
+      expect([...phrases].sort((a, b) => a - b)).toEqual(
+        Array.from({ length: 100 }, (_, index) => index),
+      );
+    }
+    const again = createGatosRng(71);
+    let replay = startGatos(NOW, again);
+    const firstPhrases: number[] = [];
+    for (let index = 0; index < 20; index += 1) {
+      firstPhrases.push(replay.active!.phrase);
+      replay = hardDropGatos({ ...replay, board: emptyBoard() }, NOW + index * 10, again).state;
+    }
+    const replayAgain = createGatosRng(71);
+    let second = startGatos(NOW, replayAgain);
+    const secondPhrases: number[] = [];
+    for (let index = 0; index < 20; index += 1) {
+      secondPhrases.push(second.active!.phrase);
+      second = hardDropGatos(
+        { ...second, board: emptyBoard() },
+        NOW + index * 10,
+        replayAgain,
+      ).state;
+    }
+    expect(firstPhrases).toEqual(secondPhrases);
   });
 
   it("respeita limite de tempo, encerramento manual, idle e teto de placar", () => {

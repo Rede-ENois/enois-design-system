@@ -5,6 +5,7 @@ import {
   ChevronDown,
   ChevronLeft,
   ChevronRight,
+  FlipHorizontal2,
   Heart,
   Pause,
   Play,
@@ -29,6 +30,7 @@ import {
   gatosPieceCells,
   hardDropGatos,
   idleGatos,
+  mirrorGatos,
   moveGatos,
   resultOfGatos,
   rotateGatos,
@@ -223,6 +225,8 @@ export function Gatos({
           if (soundEnabledRef.current) sound.move();
         } else if (event.type === "rotate") {
           if (soundEnabledRef.current) sound.rotate();
+        } else if (event.type === "mirror") {
+          if (soundEnabledRef.current) sound.mirror();
         } else if (event.type === "lock") {
           const x = Math.min(85, Math.max(15, ((event.x + 1.5) / GATOS_COLS) * 100));
           const y = Math.min(85, Math.max(15, (event.y / GATOS_ROWS) * 100));
@@ -388,6 +392,11 @@ export function Gatos({
     applyResult(rotateGatos(stateRef.current));
   }, [applyResult]);
 
+  const mirror = useCallback(() => {
+    if (stateRef.current.status !== "playing" || pausedRef.current) return;
+    applyResult(mirrorGatos(stateRef.current));
+  }, [applyResult]);
+
   const softDrop = useCallback(() => {
     if (stateRef.current.status !== "playing" || pausedRef.current) return;
     applyResult(dropGatos(stateRef.current, performance.now(), rngRef.current));
@@ -439,6 +448,10 @@ export function Gatos({
         if (event.repeat) return;
         event.preventDefault();
         rotate();
+      } else if (key === "m" || key === "M") {
+        if (event.repeat) return;
+        event.preventDefault();
+        mirror();
       } else if (key === " ") {
         if (event.repeat) return;
         event.preventDefault();
@@ -447,7 +460,7 @@ export function Gatos({
     };
     window.addEventListener("keydown", handler);
     return () => window.removeEventListener("keydown", handler);
-  }, [hardDrop, move, rotate, softDrop, togglePause]);
+  }, [hardDrop, mirror, move, rotate, softDrop, togglePause]);
 
   const shareRun = useCallback(async () => {
     const text = messages.shareText(stateRef.current.score);
@@ -497,7 +510,11 @@ export function Gatos({
         : messages.finishManual;
   const activeCells = new Map<number, number>();
   if (state.active && state.status === "playing") {
-    for (const cell of gatosPieceCells(state.active.cat, state.active.rotation)) {
+    for (const cell of gatosPieceCells(
+      state.active.cat,
+      state.active.rotation,
+      state.active.mirrored,
+    )) {
       const x = state.active.x + cell.x;
       const y = state.active.y + cell.y;
       if (x >= 0 && x < GATOS_COLS && y >= 0 && y < GATOS_ROWS) {
@@ -726,6 +743,7 @@ export function Gatos({
               data-active-x={state.active?.x ?? ""}
               data-active-y={state.active?.y ?? ""}
               data-active-rotation={state.active?.rotation ?? ""}
+              data-active-mirrored={state.active?.mirrored ? "true" : "false"}
               role="group"
               aria-label={messages.arenaLabel}
             >
@@ -1051,57 +1069,80 @@ export function Gatos({
             </div>
           </div>
 
-          <div className="mx-auto mt-3 grid max-w-[250px] grid-cols-4 gap-1.5 sm:max-w-[310px] sm:gap-2">
+          <div className="mx-auto mt-3 grid max-w-[250px] grid-cols-5 gap-1 sm:max-w-[310px] sm:gap-2">
             <Button
               type="button"
               variant="outline"
-              className="h-auto min-h-11 flex-col gap-0.5 px-1 py-1.5"
+              className="h-auto min-h-11 flex-col gap-0.5 px-0.5 py-1.5"
               disabled={controlsDisabled}
               onClick={() => move(-1)}
               data-testid="gatos-left"
             >
               <ChevronLeft className="h-4 w-4" />
 
-              <span className="text-[10px] font-semibold">{messages.controlLeft}</span>
+              <span className="text-[9px] font-semibold sm:text-[10px]">
+                {messages.controlLeft}
+              </span>
             </Button>
 
             <Button
               type="button"
               variant="outline"
-              className="h-auto min-h-11 flex-col gap-0.5 px-1 py-1.5"
+              className="h-auto min-h-11 flex-col gap-0.5 px-0.5 py-1.5"
               disabled={controlsDisabled}
               onClick={rotate}
               data-testid="gatos-rotate"
             >
               <RotateCw className="h-4 w-4" />
 
-              <span className="text-[10px] font-semibold">{messages.controlRotate}</span>
+              <span className="text-[9px] font-semibold sm:text-[10px]">
+                {messages.controlRotate}
+              </span>
             </Button>
 
             <Button
               type="button"
               variant="outline"
-              className="h-auto min-h-11 flex-col gap-0.5 px-1 py-1.5"
+              className="h-auto min-h-11 flex-col gap-0.5 px-0.5 py-1.5"
+              disabled={controlsDisabled}
+              onClick={mirror}
+              data-testid="gatos-mirror"
+            >
+              <FlipHorizontal2 className="h-4 w-4" />
+
+              <span className="text-[9px] font-semibold sm:text-[10px]">
+                {messages.controlMirror}
+              </span>
+            </Button>
+
+            <Button
+              type="button"
+              variant="outline"
+              className="h-auto min-h-11 flex-col gap-0.5 px-0.5 py-1.5"
               disabled={controlsDisabled}
               onClick={() => move(1)}
               data-testid="gatos-right"
             >
               <ChevronRight className="h-4 w-4" />
 
-              <span className="text-[10px] font-semibold">{messages.controlRight}</span>
+              <span className="text-[9px] font-semibold sm:text-[10px]">
+                {messages.controlRight}
+              </span>
             </Button>
 
             <Button
               type="button"
               variant="outline"
-              className="h-auto min-h-11 flex-col gap-0.5 px-1 py-1.5"
+              className="h-auto min-h-11 flex-col gap-0.5 px-0.5 py-1.5"
               disabled={controlsDisabled}
               onClick={hardDrop}
               data-testid="gatos-hard-drop"
             >
               <ChevronDown className="h-4 w-4" />
 
-              <span className="text-[10px] font-semibold">{messages.controlHardDrop}</span>
+              <span className="text-[9px] font-semibold sm:text-[10px]">
+                {messages.controlHardDrop}
+              </span>
             </Button>
           </div>
         </>
