@@ -119,7 +119,9 @@ describe("CallTile", () => {
   });
 
   it("attaches the media stream to the video and shows the connection state", async () => {
-    const stream = {} as MediaStream;
+    const stream = {
+      getVideoTracks: () => [{ readyState: "live" }],
+    } as unknown as MediaStream;
     await render(
       <CallTile participant={{ ...remote, mediaStream: stream, connection: "reconnecting" }} />,
     );
@@ -132,13 +134,28 @@ describe("CallTile", () => {
   });
 
   it("renders a local stream muted and mirrored", async () => {
-    const stream = {} as MediaStream;
+    const stream = {
+      getVideoTracks: () => [{ readyState: "live" }],
+    } as unknown as MediaStream;
     await render(<CallTile participant={{ ...local, videoOff: false, mediaStream: stream }} />);
 
     const video = host.querySelector("video");
     expect(video).not.toBeNull();
     expect((video as HTMLVideoElement).muted).toBe(true);
     expect(video?.className).toContain("scale-x-[-1]");
+  });
+
+  it("keeps playing an audio-only stream while showing the avatar", async () => {
+    const stream = {
+      getVideoTracks: () => [],
+    } as unknown as MediaStream;
+    await render(<CallTile participant={{ ...remote, mediaStream: stream }} />);
+
+    const video = host.querySelector("video");
+    expect(video).not.toBeNull();
+    expect(video?.srcObject).toBe(stream);
+    expect(video?.className).toContain("sr-only");
+    expect(host.textContent).toContain("Bruno Carvalho");
   });
 });
 

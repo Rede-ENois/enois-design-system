@@ -23,17 +23,18 @@ export function CallTile({ participant, onReport, className }: CallTileProps) {
   const { resolveMediaUrl } = useAdapters();
   const videoRef = useRef<HTMLVideoElement>(null);
   const stream = participant.mediaStream ?? null;
-  const showVideo = Boolean(stream) && !participant.videoOff;
+  const hasVideo = Boolean(stream?.getVideoTracks().some((track) => track.readyState !== "ended"));
+  const showVideo = Boolean(stream) && hasVideo && !participant.videoOff;
   const connection = participant.connection ?? "connected";
 
   useEffect(() => {
     const video = videoRef.current;
     if (!video) return;
-    video.srcObject = showVideo ? stream : null;
+    video.srcObject = stream;
     return () => {
       if (video.srcObject === stream) video.srcObject = null;
     };
-  }, [showVideo, stream]);
+  }, [stream]);
 
   const avatar = participant.avatarUrl ? resolveMediaUrl(participant.avatarUrl) : undefined;
   const statusLabel =
@@ -57,19 +58,22 @@ export function CallTile({ participant, onReport, className }: CallTileProps) {
         className,
       )}
     >
-      {showVideo ? (
+      {stream ? (
         <video
           ref={videoRef}
           className={cn(
             "h-full w-full bg-black object-cover",
             participant.isLocal && "scale-x-[-1]",
+            !showVideo && "sr-only",
           )}
           autoPlay
           playsInline
           muted={Boolean(participant.isLocal)}
           aria-label={participant.displayName}
         />
-      ) : (
+      ) : null}
+
+      {!showVideo ? (
         <div className="flex h-full w-full flex-col items-center justify-center gap-3 bg-surface-2 p-4">
           <Avatar className="h-20 w-20 text-2xl sm:h-24 sm:w-24">
             {avatar ? <AvatarImage src={avatar} alt="" /> : null}
@@ -83,7 +87,7 @@ export function CallTile({ participant, onReport, className }: CallTileProps) {
             </span>
           ) : null}
         </div>
-      )}
+      ) : null}
 
       {statusLabel ? (
         <div
