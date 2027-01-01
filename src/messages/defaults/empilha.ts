@@ -48,11 +48,11 @@ export const empilhaMessages: EmpilhaMessages = {
     rewardError: "Não foi possível registrar o resultado agora.",
     rewardRetry: "Tentar de novo",
     rewardGranted: (reward) => `Você ganhou ${reward}!`,
-    rewardAlready: "A faísca de hoje deste jogo já foi resgatada. Volte amanhã.",
+    rewardAlready: "Essa partida já tinha sido paga.",
     rewardBelowGoal: (missing, goal) => `Faltaram ${missing} pontos para a meta de ${goal}.`,
     rewardIneligible:
       "Para ganhar faíscas, a conta precisa estar verificada e ter pelo menos 7 dias.",
-    rewardLogin: "Entre na sua conta para jogar valendo faísca diária.",
+    rewardLogin: "Entre na sua conta para jogar valendo faíscas por partida.",
     rewardLoginAction: "Entrar",
     lossTitle: "Suas faíscas",
     lossNone: "Nenhuma faísca perdida: nenhum bloco caiu fora.",
