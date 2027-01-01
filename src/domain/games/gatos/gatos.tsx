@@ -422,7 +422,10 @@ export function Gatos({
         togglePause();
         return;
       }
-      if (pausedRef.current) return;
+      if (pausedRef.current) {
+        if (key === " " || key.startsWith("Arrow")) event.preventDefault();
+        return;
+      }
       if (key === "ArrowLeft") {
         event.preventDefault();
         move(-1);
@@ -682,7 +685,10 @@ export function Gatos({
                   variant="outline"
                   size="sm"
                   className="gap-1 px-2"
-                  onClick={togglePause}
+                  onClick={(event) => {
+                    event.currentTarget.blur();
+                    togglePause();
+                  }}
                   data-testid="gatos-pause"
                 >
                   {paused ? <Play className="h-3.5 w-3.5" /> : <Pause className="h-3.5 w-3.5" />}
@@ -704,7 +710,7 @@ export function Gatos({
             ) : null}
           </div>
 
-          <div className="relative mx-auto mt-2 w-full max-w-[280px] sm:max-w-[310px]">
+          <div className="relative mx-auto mt-2 w-full max-w-[270px] sm:max-w-[310px]">
             <div
               className={cn(
                 "gatos-board relative overflow-hidden rounded-xl border-2 border-border/70 bg-muted/40 p-1",
