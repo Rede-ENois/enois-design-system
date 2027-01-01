@@ -266,6 +266,8 @@ export const gamesMessages: GamesMessages = {
     lost: "Não foi dessa vez.",
     viewStats: "Ver estatísticas",
     keyboardLabel: "Teclado virtual",
+    nativeInputLabel: "Ou use o teclado do celular",
+    nativeInputPlaceholder: "Toque aqui para digitar",
     keyDelete: "Apagar",
     keyEnter: "Confirmar",
     keyLetter: (key) => `Letra ${key}`,
