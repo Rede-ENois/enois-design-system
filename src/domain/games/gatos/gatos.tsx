@@ -710,7 +710,7 @@ export function Gatos({
             ) : null}
           </div>
 
-          <div className="relative mx-auto mt-2 w-full max-w-[270px] sm:max-w-[310px]">
+          <div className="relative mx-auto mt-2 w-full max-w-[250px] sm:max-w-[310px]">
             <div
               className={cn(
                 "gatos-board relative overflow-hidden rounded-xl border-2 border-border/70 bg-muted/40 p-1",
@@ -1051,7 +1051,7 @@ export function Gatos({
             </div>
           </div>
 
-          <div className="mx-auto mt-3 grid max-w-[280px] grid-cols-4 gap-1.5 sm:max-w-[310px] sm:gap-2">
+          <div className="mx-auto mt-3 grid max-w-[250px] grid-cols-4 gap-1.5 sm:max-w-[310px] sm:gap-2">
             <Button
               type="button"
               variant="outline"
