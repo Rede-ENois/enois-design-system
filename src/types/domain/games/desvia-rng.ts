@@ -1,0 +1,1 @@
+export type DesviaRng = () => number;

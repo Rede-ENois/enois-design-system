@@ -18,6 +18,7 @@ import { conversationsMessages } from "./defaults/conversations.js";
 import { cosmeticsMessages } from "./defaults/cosmetics.js";
 import { desabafosMessages } from "./defaults/desabafos.js";
 import { desafiosMessages } from "./defaults/desafios.js";
+import { desviaMessages } from "./defaults/desvia.js";
 import { developersMessages } from "./defaults/developers.js";
 import { diarioMessages } from "./defaults/diario.js";
 import { doacoesMessages } from "./defaults/doacoes.js";
@@ -150,4 +151,5 @@ export const defaultMessages: Messages = {
   ...empilhaMessages,
   ...ritmoMessages,
   ...anzolMessages,
+  ...desviaMessages,
 };
