@@ -2,17 +2,26 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import {
   ChevronLeft,
+  Donut,
+  Fish,
+  Ghost,
   Heart,
   LayoutGrid,
+  Leaf,
+  type LucideIcon,
+  Music,
   Play,
+  Rocket,
   RotateCcw,
   Share2,
   Sparkles,
   Square,
+  Star,
   Timer,
   Trophy,
   Volume2,
   VolumeX,
+  Zap,
 } from "lucide-react";
 
 import { createParesSound } from "../../../lib/games/pares-sound.js";
@@ -34,6 +43,19 @@ import type { ParesRng } from "../../../types/domain/games/pares-rng.js";
 import type { ParesState } from "../../../types/domain/games/pares-state.js";
 import { AppLink } from "../../../ui/app-link.js";
 import { Button } from "../../../ui/button.js";
+
+const CARD_ICONS: readonly LucideIcon[] = [Star, Rocket, Music, Fish, Leaf, Zap, Donut, Ghost];
+
+const CARD_TONES: readonly string[] = [
+  "text-amber-500",
+  "text-sky-500",
+  "text-violet-500",
+  "text-cyan-500",
+  "text-emerald-500",
+  "text-yellow-500",
+  "text-rose-500",
+  "text-fuchsia-500",
+];
 
 /** Pares: 4×4 de cartas com 8 pares; erro custa vida e faíscas, pares em sequência dão combo. */
 export function Pares({
@@ -434,6 +456,8 @@ export function Pares({
               {state.cards.map((card, index) => {
                 const faceUp = card.matched || state.flipped.includes(index);
                 const symbol = messages.symbols[card.symbol] ?? "";
+                const SymbolIcon = CARD_ICONS[card.symbol] ?? Star;
+                const tone = CARD_TONES[card.symbol] ?? "text-primary";
                 const label = card.matched
                   ? messages.cardMatchedLabel(index + 1, symbol)
                   : faceUp
@@ -463,9 +487,11 @@ export function Pares({
                     )}
                   >
                     {faceUp ? (
-                      <span aria-hidden="true" className="select-none">
-                        {symbol}
-                      </span>
+                      <SymbolIcon
+                        aria-hidden="true"
+                        strokeWidth={2.4}
+                        className={cn("h-7 w-7 select-none sm:h-9 sm:w-9", tone)}
+                      />
                     ) : (
                       <Sparkles aria-hidden="true" className="h-5 w-5 opacity-70" />
                     )}

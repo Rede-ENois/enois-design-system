@@ -35,7 +35,7 @@ export const paresMessages: ParesMessages = {
     keyboardHint: "Use o mouse, o dedo ou Enter/Espaço nas cartas.",
     startButton: "Jogar",
     arenaLabel: "Tabuleiro de Pares: toque nas cartas para virá-las.",
-    symbols: ["🍕", "🚀", "🎸", "🐙", "🌵", "⚡", "🍩", "👾"],
+    symbols: ["Estrela", "Foguete", "Música", "Peixe", "Folha", "Raio", "Rosquinha", "Fantasma"],
     cardHiddenLabel: (position) => `Carta ${position} virada para baixo`,
     cardRevealedLabel: (position, symbol) => `Carta ${position}: ${symbol}`,
     cardMatchedLabel: (position, symbol) => `Carta ${position}, par encontrado: ${symbol}`,
