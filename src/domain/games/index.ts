@@ -284,6 +284,7 @@ export {
   gatosPieceCells,
   hardDropGatos,
   idleGatos,
+  mirrorGatos,
   moveGatos,
   resultOfGatos,
   rotateGatos,

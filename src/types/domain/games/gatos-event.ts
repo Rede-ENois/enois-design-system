@@ -3,6 +3,7 @@ import type { GatosFinishReason } from "./gatos-finish-reason.js";
 export type GatosEvent =
   | { type: "move"; dx: number }
   | { type: "rotate" }
+  | { type: "mirror" }
   | {
       type: "lock";
       cat: number;

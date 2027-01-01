@@ -93,6 +93,12 @@ describe("view do Gatos", () => {
     );
     expect(byTestId("gatos-start-overlay")).not.toBeNull();
     expect(byTestId("gatos-start-overlay")?.querySelectorAll("svg.gatos-cat")).toHaveLength(7);
+    expect(messages.cats).toHaveLength(7);
+    for (const cat of messages.cats) {
+      expect(cat.lines).toHaveLength(100);
+      expect(new Set(cat.lines).size).toBe(100);
+      expect(cat.lines.join(" ")).not.toMatch(/[\u{1F300}-\u{1FAFF}]/u);
+    }
     act(() => byTestId("gatos-sound")!.click());
     expect(onToggleSound).toHaveBeenCalledTimes(1);
 
@@ -135,6 +141,14 @@ describe("view do Gatos", () => {
     expect(Number(board.dataset.activeX)).toBe(initialX);
     pressKey("ArrowUp");
     expect(board.dataset.activeRotation).toBe("2");
+
+    // Espelhar mantém o gato e alterna pelo botão ou pela tecla M.
+    expect(board.dataset.activeMirrored).toBe("false");
+    act(() => byTestId("gatos-mirror")!.click());
+    expect(board.dataset.activeMirrored).toBe("true");
+    expect(board.dataset.activeCat).toBe(String(initialCat));
+    pressKey("m");
+    expect(board.dataset.activeMirrored).toBe("false");
 
     // Pausa bloqueia controles e o teclado; continuar retoma a peça.
     act(() => byTestId("gatos-pause")!.click());

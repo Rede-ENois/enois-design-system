@@ -8,11 +8,11 @@ import type { GatosRotation } from "../../types/domain/games/gatos-rotation.js";
 import type { GatosRunResult } from "../../types/domain/games/gatos-run-result.js";
 import type { GatosState } from "../../types/domain/games/gatos-state.js";
 
-/** Gatos: peças tetrominó caem numa torre 10×15; cada gato tem forma, cor e 10 falas próprias. */
+/** Gatos: peças tetrominó caem numa torre 10×15; cada gato tem forma, cor e 100 falas próprias. */
 export const GATOS_COLS = 10;
 export const GATOS_ROWS = 15;
 export const GATOS_CATS = 7;
-export const GATOS_PHRASES_PER_CAT = 10;
+export const GATOS_PHRASES_PER_CAT = 100;
 export const GATOS_MAX_MISTAKES = 3;
 export const GATOS_MAX_SCORE = 10_000;
 export const GATOS_PIECE_POINTS = 10;
@@ -96,11 +96,17 @@ function buildRotations(): readonly (readonly GatosRotation[])[] {
 
 const ROTATIONS = buildRotations();
 
-/** Células (relativas ao topo esquerdo da peça) de um gato na rotação pedida. */
-export function gatosPieceCells(cat: number, rotation: number): readonly GatosCellOffset[] {
+/** Células de um gato na rotação pedida; `mirrored` inverte a peça no eixo vertical. */
+export function gatosPieceCells(
+  cat: number,
+  rotation: number,
+  mirrored = false,
+): readonly GatosCellOffset[] {
   const set = ROTATIONS[cat] ?? ROTATIONS[0]!;
   const normalized = ((rotation % 4) + 4) % 4;
-  return set[normalized]!.cells;
+  const current = set[normalized]!;
+  if (!mirrored) return current.cells;
+  return current.cells.map((cell) => ({ x: current.width - 1 - cell.x, y: cell.y }));
 }
 
 function pieceWidth(cat: number, rotation: number): number {
@@ -129,8 +135,15 @@ function emptyBoard(): GatosBoard {
   );
 }
 
-function fits(board: GatosBoard, cat: number, rotation: number, x: number, y: number): boolean {
-  for (const cell of gatosPieceCells(cat, rotation)) {
+function fits(
+  board: GatosBoard,
+  cat: number,
+  rotation: number,
+  mirrored: boolean,
+  x: number,
+  y: number,
+): boolean {
+  for (const cell of gatosPieceCells(cat, rotation, mirrored)) {
     const boardX = x + cell.x;
     const boardY = y + cell.y;
     if (boardX < 0 || boardX >= GATOS_COLS || boardY < 0 || boardY >= GATOS_ROWS) {
@@ -159,18 +172,29 @@ function drawFromBag(bag: readonly number[], rng: GatosRng): { cat: number; bag:
   return { cat, bag: current };
 }
 
+/**
+ * Sorteia a próxima fala do gato a partir de um baralho de 100 frases: embaralha com o RNG
+ * quando o baralho daquele gato esvazia, então nenhuma frase se repete antes de as 100 saírem.
+ */
 function pickPhrase(
   cat: number,
-  lastPhrases: readonly number[],
+  phraseBags: readonly (readonly number[])[],
   rng: GatosRng,
-): { phrase: number; lastPhrases: number[] } {
-  let phrase = Math.floor(roll(rng) * GATOS_PHRASES_PER_CAT);
-  if (phrase === (lastPhrases[cat] ?? -1)) {
-    phrase = (phrase + 1) % GATOS_PHRASES_PER_CAT;
+): { phrase: number; phraseBags: number[][] } {
+  const updated = phraseBags.map((bag) => [...bag]);
+  let bag = updated[cat] ?? [];
+  if (bag.length === 0) {
+    bag = Array.from({ length: GATOS_PHRASES_PER_CAT }, (_, index) => index);
+    for (let i = bag.length - 1; i > 0; i -= 1) {
+      const j = Math.floor(roll(rng) * (i + 1));
+      const swap = bag[i]!;
+      bag[i] = bag[j]!;
+      bag[j] = swap;
+    }
   }
-  const updated = [...lastPhrases];
-  updated[cat] = phrase;
-  return { phrase, lastPhrases: updated };
+  const phrase = bag.shift()!;
+  updated[cat] = bag;
+  return { phrase, phraseBags: updated };
 }
 
 function spawnPiece(
@@ -178,7 +202,7 @@ function spawnPiece(
     GatosState,
     | "board"
     | "bag"
-    | "lastPhrases"
+    | "phraseBags"
     | "score"
     | "lines"
     | "combo"
@@ -192,16 +216,17 @@ function spawnPiece(
   rng: GatosRng,
 ): { state: GatosState; events: GatosEvent[] } {
   const drawn = drawFromBag(base.bag, rng);
-  const chosen = pickPhrase(drawn.cat, base.lastPhrases, rng);
+  const chosen = pickPhrase(drawn.cat, base.phraseBags, rng);
   const x = Math.floor((GATOS_COLS - pieceWidth(drawn.cat, 0)) / 2);
   const active: GatosActive = {
     cat: drawn.cat,
     rotation: 0,
+    mirrored: false,
     x,
     y: 0,
     phrase: chosen.phrase,
   };
-  if (fits(base.board, active.cat, active.rotation, active.x, active.y)) {
+  if (fits(base.board, active.cat, active.rotation, active.mirrored, active.x, active.y)) {
     return {
       state: {
         status: "playing",
@@ -217,7 +242,7 @@ function spawnPiece(
         startedAt: base.startedAt,
         finishedAt: 0,
         lastDropAt: base.lastDropAt,
-        lastPhrases: chosen.lastPhrases,
+        phraseBags: chosen.phraseBags,
         finishReason: null,
       },
       events: [],
@@ -242,7 +267,7 @@ function spawnPiece(
         startedAt: base.startedAt,
         finishedAt: now,
         lastDropAt: now,
-        lastPhrases: chosen.lastPhrases,
+        phraseBags: chosen.phraseBags,
         finishReason: "mistakes",
       },
       events,
@@ -264,7 +289,7 @@ function spawnPiece(
       startedAt: base.startedAt,
       finishedAt: 0,
       lastDropAt: now,
-      lastPhrases: chosen.lastPhrases,
+      phraseBags: chosen.phraseBags,
       finishReason: null,
     },
     events,
@@ -286,7 +311,7 @@ export function idleGatos(): GatosState {
     startedAt: 0,
     finishedAt: 0,
     lastDropAt: 0,
-    lastPhrases: Array.from({ length: GATOS_CATS }, () => -1),
+    phraseBags: Array.from({ length: GATOS_CATS }, () => []),
     finishReason: null,
   };
 }
@@ -295,7 +320,7 @@ export function startGatos(now: number, rng: GatosRng): GatosState {
   const base = {
     board: emptyBoard(),
     bag: [] as number[],
-    lastPhrases: Array.from({ length: GATOS_CATS }, () => -1),
+    phraseBags: Array.from({ length: GATOS_CATS }, () => []),
     score: 0,
     lines: 0,
     combo: 0,
@@ -321,7 +346,7 @@ function lockActive(
   const active = state.active;
   if (!active) return { state, events: [] };
   const board = state.board.map((row) => [...row]);
-  for (const cell of gatosPieceCells(active.cat, active.rotation)) {
+  for (const cell of gatosPieceCells(active.cat, active.rotation, active.mirrored)) {
     const boardX = active.x + cell.x;
     const boardY = active.y + cell.y;
     const row = board[boardY];
@@ -373,7 +398,7 @@ function lockActive(
   const nextBase = {
     board: clearedBoard,
     bag: state.bag,
-    lastPhrases: state.lastPhrases,
+    phraseBags: state.phraseBags,
     score,
     lines: state.lines + cleared,
     combo,
@@ -393,7 +418,7 @@ export function moveGatos(
 ): { state: GatosState; events: GatosEvent[] } {
   if (state.status !== "playing" || !state.active) return { state, events: [] };
   const active = state.active;
-  if (!fits(state.board, active.cat, active.rotation, active.x + dx, active.y)) {
+  if (!fits(state.board, active.cat, active.rotation, active.mirrored, active.x + dx, active.y)) {
     return { state, events: [] };
   }
   return {
@@ -407,10 +432,26 @@ export function rotateGatos(state: GatosState): { state: GatosState; events: Gat
   const active = state.active;
   const rotation = (active.rotation + 1) % 4;
   for (const kick of [0, -1, 1, -2, 2]) {
-    if (fits(state.board, active.cat, rotation, active.x + kick, active.y)) {
+    if (fits(state.board, active.cat, rotation, active.mirrored, active.x + kick, active.y)) {
       return {
         state: { ...state, active: { ...active, rotation, x: active.x + kick } },
         events: [{ type: "rotate" }],
+      };
+    }
+  }
+  return { state, events: [] };
+}
+
+/** Espelha a peça no eixo vertical mantendo o gato e a fala; tenta wall kicks se colidir. */
+export function mirrorGatos(state: GatosState): { state: GatosState; events: GatosEvent[] } {
+  if (state.status !== "playing" || !state.active) return { state, events: [] };
+  const active = state.active;
+  const mirrored = !active.mirrored;
+  for (const kick of [0, -1, 1, -2, 2]) {
+    if (fits(state.board, active.cat, active.rotation, mirrored, active.x + kick, active.y)) {
+      return {
+        state: { ...state, active: { ...active, mirrored, x: active.x + kick } },
+        events: [{ type: "mirror" }],
       };
     }
   }
@@ -424,7 +465,7 @@ export function dropGatos(
 ): { state: GatosState; events: GatosEvent[] } {
   if (state.status !== "playing" || !state.active) return { state, events: [] };
   const active = state.active;
-  if (fits(state.board, active.cat, active.rotation, active.x, active.y + 1)) {
+  if (fits(state.board, active.cat, active.rotation, active.mirrored, active.x, active.y + 1)) {
     return {
       state: { ...state, active: { ...active, y: active.y + 1 }, lastDropAt: now },
       events: [],
@@ -441,7 +482,7 @@ export function hardDropGatos(
   if (state.status !== "playing" || !state.active) return { state, events: [] };
   const active = state.active;
   let y = active.y;
-  while (fits(state.board, active.cat, active.rotation, active.x, y + 1)) {
+  while (fits(state.board, active.cat, active.rotation, active.mirrored, active.x, y + 1)) {
     y += 1;
   }
   return lockActive({ ...state, active: { ...active, y } }, now, rng);
@@ -459,7 +500,7 @@ export function tickGatos(
   if (!state.active) return { state, events: [] };
   if (now - state.lastDropAt < gatosDropInterval(state)) return { state, events: [] };
   const active = state.active;
-  if (fits(state.board, active.cat, active.rotation, active.x, active.y + 1)) {
+  if (fits(state.board, active.cat, active.rotation, active.mirrored, active.x, active.y + 1)) {
     return {
       state: { ...state, active: { ...active, y: active.y + 1 }, lastDropAt: now },
       events: [],
