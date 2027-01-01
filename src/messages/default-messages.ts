@@ -37,6 +37,7 @@ import { gamesMessages } from "./defaults/games.js";
 import { gatosMessages } from "./defaults/gatos.js";
 import { groupAdminMessages } from "./defaults/group-admin.js";
 import { jobsMessages } from "./defaults/jobs.js";
+import { labirintoMessages } from "./defaults/labirinto.js";
 import { legalMessages } from "./defaults/legal.js";
 import { marketplaceMessages } from "./defaults/marketplace.js";
 import { moderationMessages } from "./defaults/moderation.js";
@@ -156,6 +157,7 @@ export const defaultMessages: Messages = {
   ...ritmoMessages,
   ...anzolMessages,
   ...desviaMessages,
+  ...labirintoMessages,
   ...paresMessages,
   ...gatosMessages,
 };

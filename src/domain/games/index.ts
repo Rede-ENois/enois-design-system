@@ -11,6 +11,7 @@ export { Pares } from "./pares/pares.js";
 export { Gatos } from "./gatos/gatos.js";
 export { Anzol } from "./anzol/anzol.js";
 export { Desvia } from "./desvia/desvia.js";
+export { Labirinto } from "./labirinto/labirinto.js";
 export { ExperienciasHub } from "./experiencias-hub/experiencias-hub.js";
 export { ExperienciasPerfil } from "./experiencias-perfil/experiencias-perfil.js";
 export { ExperienciasRanking } from "./experiencias-ranking/experiencias-ranking.js";
@@ -260,6 +261,43 @@ export type { DesviaRewardStatus } from "../../types/domain/games/desvia-reward-
 export type { DesviaRng } from "../../types/domain/games/desvia-rng.js";
 export type { DesviaRunResult } from "../../types/domain/games/desvia-run-result.js";
 export type { DesviaState } from "../../types/domain/games/desvia-state.js";
+export type { LabirintoCoord } from "../../types/domain/games/labirinto-coord.js";
+export type { LabirintoEvent } from "../../types/domain/games/labirinto-event.js";
+export type { LabirintoFinishReason } from "../../types/domain/games/labirinto-finish-reason.js";
+export type { LabirintoGrid } from "../../types/domain/games/labirinto-grid.js";
+export type { LabirintoLossState } from "../../types/domain/games/labirinto-loss-state.js";
+export type { LabirintoProps } from "../../types/domain/games/labirinto-props.js";
+export type { LabirintoRewardStatus } from "../../types/domain/games/labirinto-reward-status.js";
+export type { LabirintoRng } from "../../types/domain/games/labirinto-rng.js";
+export type { LabirintoRunResult } from "../../types/domain/games/labirinto-run-result.js";
+export type { LabirintoStar } from "../../types/domain/games/labirinto-star.js";
+export type { LabirintoState } from "../../types/domain/games/labirinto-state.js";
+export {
+  LABIRINTO_BALL_RADIUS,
+  LABIRINTO_COLS,
+  LABIRINTO_DURATION_MS,
+  LABIRINTO_EXIT_COL,
+  LABIRINTO_EXIT_RADIUS,
+  LABIRINTO_EXIT_ROW,
+  LABIRINTO_GRAVITY,
+  LABIRINTO_MAX_MISTAKES,
+  LABIRINTO_MAX_SCORE,
+  LABIRINTO_RESPAWN_MS,
+  LABIRINTO_ROOM_POINTS,
+  LABIRINTO_ROWS,
+  LABIRINTO_STARS_PER_ROOM,
+  LABIRINTO_STAR_POINTS,
+  LABIRINTO_START_COL,
+  LABIRINTO_START_ROW,
+  createLabirintoRng,
+  finishLabirinto,
+  generateLabirintoRoom,
+  idleLabirinto,
+  resultOfLabirinto,
+  startLabirinto,
+  tickLabirinto,
+  tiltLabirinto,
+} from "../../lib/games/labirinto.js";
 export {
   GATOS_BASE_INTERVAL_MS,
   GATOS_COLS,
