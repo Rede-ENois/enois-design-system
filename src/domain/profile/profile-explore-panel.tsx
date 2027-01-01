@@ -5,7 +5,7 @@ import type { ProfileExplorePanelProps } from "../../types/domain/profile/profil
 import { AppLink } from "../../ui/app-link.js";
 
 /** O convite de exploração encerra o trilho, sem interromper a leitura dos cards sociais. */
-export function ProfileExplorePanel({ dailyGamesHref, appearanceHref }: ProfileExplorePanelProps) {
+export function ProfileExplorePanel({ minigamesHref, appearanceHref }: ProfileExplorePanelProps) {
   const messages = useMessages().profileExplorePanel;
 
   return (
@@ -26,13 +26,13 @@ export function ProfileExplorePanel({ dailyGamesHref, appearanceHref }: ProfileE
 
       <div className="divide-y divide-border-soft border-t border-border-soft">
         <AppLink
-          href={dailyGamesHref}
+          href={minigamesHref}
           className="flex items-center justify-between px-4 py-3 text-sm font-medium text-text-strong transition hover:bg-surface-2 hover:text-primary"
         >
           <span className="flex items-center gap-2">
             <Gamepad2 className="h-4 w-4" aria-hidden="true" />
 
-            <>{messages.dailyGames}</>
+            <>{messages.minigames}</>
           </span>
 
           <ChevronRight className="h-4 w-4" aria-hidden="true" />

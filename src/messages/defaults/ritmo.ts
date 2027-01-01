@@ -2,7 +2,7 @@ import type { RitmoMessages } from "../../types/messages/ritmo-messages.js";
 
 export const ritmoMessages: RitmoMessages = {
   ritmo: {
-    kicker: "Experiências do Énóis",
+    kicker: "Minigames do Énóis",
     title: "Ritmo",
     subtitle: "As notas caem nas quatro faixas: aperte a tecla da faixa quando cruzarem a linha.",
     loading: "Carregando a brincadeira…",

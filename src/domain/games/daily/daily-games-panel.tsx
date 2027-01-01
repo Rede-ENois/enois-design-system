@@ -1,6 +1,6 @@
 import { useState } from "react";
 
-import { Boxes, CheckCircle2, Flame, Gamepad2, Map, Sparkles, Trophy, Type } from "lucide-react";
+import { CheckCircle2, Flame, Gamepad2, Map, Sparkles, Trophy, Type } from "lucide-react";
 
 import { useMessages } from "../../../messages/messages-context.js";
 import type { DailyGamesPanelProps } from "../../../types/domain/games/daily-games-panel-props.js";
@@ -8,31 +8,28 @@ import type { GameTab } from "../../../types/domain/games/game-tab.js";
 import { AppLink } from "../../../ui/app-link.js";
 
 /**
- * Os jogos diários (palavras, labirinto e blocos) como uma CATEGORIA dentro de "Jogos da
- * comunidade".
+ * Os jogos diários (palavras e labirinto) como uma CATEGORIA dentro de "Jogos da comunidade".
  *
  * <p>Até aqui era uma página à parte (/jogos-diarios) e um item à parte no menu. Agora o painel
  * mora dentro de /games: a pessoa troca de categoria no mesmo lugar, e o endereço antigo continua
- * funcionando (a rota redireciona para cá).
+ * funcionando (a rota redireciona para cá). O Blocos ficou oculto no painel; o backend e o
+ * componente seguem preservados para o plano de aposentadoria.
  */
 export function DailyGamesPanel({
   wordsStatus,
   mazeStatus,
-  blocksStatus,
   prizes,
   communityHref,
   words,
   maze,
-  blocks,
 }: DailyGamesPanelProps) {
   const messages = useMessages().dailyGamesPanel;
   const [activeTab, setActiveTab] = useState<GameTab>("words");
 
   const wordsWon = wordsStatus === "WON";
   const mazeWon = mazeStatus === "WON";
-  const blocksWon = blocksStatus === "WON";
 
-  const completedCount = (wordsWon ? 1 : 0) + (mazeWon ? 1 : 0) + (blocksWon ? 1 : 0);
+  const completedCount = (wordsWon ? 1 : 0) + (mazeWon ? 1 : 0);
 
   function getStatusBadge(status?: string) {
     if (status === "WON") {
@@ -80,7 +77,7 @@ export function DailyGamesPanel({
             </span>
 
             <span className="flex items-center gap-1 font-semibold text-foreground">
-              {completedCount === 3 && (
+              {completedCount === 2 && (
                 <Flame className="h-4 w-4 text-orange-500 fill-orange-500" />
               )}
               {messages.completedCount(completedCount)}
@@ -90,7 +87,7 @@ export function DailyGamesPanel({
           <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-muted">
             <div
               className="h-full bg-primary transition-all duration-500 ease-out"
-              style={{ width: `${(completedCount / 3) * 100}%` }}
+              style={{ width: `${(completedCount / 2) * 100}%` }}
             />
           </div>
         </div>
@@ -118,7 +115,7 @@ export function DailyGamesPanel({
 
       {/* Seletor de Abas dos Jogos */}
       <nav
-        className="grid grid-cols-3 gap-2 p-1 bg-muted/40 rounded-xl border border-border/50"
+        className="grid grid-cols-2 gap-2 p-1 bg-muted/40 rounded-xl border border-border/50"
         aria-label={messages.tabsLabel}
       >
         <button
@@ -154,30 +151,12 @@ export function DailyGamesPanel({
           </div>
           {getStatusBadge(mazeStatus)}
         </button>
-
-        <button
-          type="button"
-          onClick={() => setActiveTab("blocks")}
-          className={`flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 py-2.5 px-3 rounded-lg text-sm font-semibold transition-all duration-150 touch-manipulation ${
-            activeTab === "blocks"
-              ? "bg-card text-foreground shadow-sm border border-border/60"
-              : "text-muted-foreground hover:text-foreground hover:bg-card/50"
-          }`}
-        >
-          <div className="flex items-center gap-1.5">
-            <Boxes className="h-4 w-4 text-purple-500" />
-
-            <span>{messages.blocks}</span>
-          </div>
-          {getStatusBadge(blocksStatus)}
-        </button>
       </nav>
 
       {/* Conteúdo da Aba Ativa */}
       <div>
         {activeTab === "words" && words}
         {activeTab === "maze" && maze}
-        {activeTab === "blocks" && blocks}
       </div>
     </div>
   );

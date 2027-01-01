@@ -2,7 +2,7 @@ import type { EcoMessages } from "../../types/messages/eco-messages.js";
 
 export const ecoMessages: EcoMessages = {
   eco: {
-    kicker: "Experiências do Énóis",
+    kicker: "Minigames do Énóis",
     title: "Eco",
     subtitle:
       "Memorize a sequência de luzes e sons e repita na ordem certa. Cada nível acrescenta uma luz.",

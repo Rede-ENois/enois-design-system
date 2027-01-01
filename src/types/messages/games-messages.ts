@@ -188,7 +188,6 @@ export type GamesMessages = {
     tabsLabel: string;
     words: string;
     maze: string;
-    blocks: string;
   };
   dailyChallenge: {
     loading: string;

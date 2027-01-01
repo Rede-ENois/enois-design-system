@@ -2,7 +2,7 @@ import type { ParesMessages } from "../../types/messages/pares-messages.js";
 
 export const paresMessages: ParesMessages = {
   pares: {
-    kicker: "Experiências do Énóis",
+    kicker: "Minigames do Énóis",
     title: "Pares",
     subtitle:
       "Encontre os oito pares de cartas antes de errar três vezes. Pares em sequência valem mais.",
