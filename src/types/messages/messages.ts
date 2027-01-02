@@ -57,6 +57,7 @@ import type { OnboardingMessages } from "./onboarding-messages.js";
 import type { PaporetoMessages } from "./paporeto-messages.js";
 import type { ParesMessages } from "./pares-messages.js";
 import type { PatternsMessages } from "./patterns-messages.js";
+import type { PescariaMessages } from "./pescaria-messages.js";
 import type { PortfolioExploreMessages } from "./portfolio-explore-messages.js";
 import type { PortfolioMessages } from "./portfolio-messages.js";
 import type { PostDestinosMessages } from "./post-destinos-messages.js";
@@ -187,4 +188,5 @@ export type Messages = SanctionsMessages &
   GatosMessages &
   TavernaMessages &
   CronicasMessages &
-  FortalezaMessages;
+  FortalezaMessages &
+  PescariaMessages;

@@ -3,6 +3,7 @@ import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 
 import type { DailyShareStatus } from "../../types/domain/games/daily-share-status.js";
+import type { PescariaState } from "../../types/domain/games/pescaria-state.js";
 
 import { CronicasRpg } from "./cronicas/cronicas.js";
 import { DailyBlocks } from "./daily/daily-blocks.js";
@@ -18,6 +19,7 @@ import { GamePlayer } from "./game-player.js";
 import { GameReviewsSection } from "./game-reviews-section.js";
 import { GameStatsLine } from "./game-stats-line.js";
 import { MinaIdle } from "./mina/mina.js";
+import { PescariaBolso } from "./pescaria/pescaria.js";
 import { TavernaIdle } from "./taverna/taverna.js";
 import { TodayGamesCard } from "./today-games-card.js";
 
@@ -1118,6 +1120,360 @@ export const FortalezaBatalha: StoryObj = {
           ],
         },
       }}
+    />
+  ),
+};
+
+const PESCARIA_STATE: PescariaState = {
+  game: "pescaria",
+  version: 6,
+  servidorEm: 1_700_000_000_000,
+  situacao: "ocioso",
+  lance: null,
+  ultimoResultado: {
+    desfecho: "capturado",
+    peixeId: "dourado_do_rio",
+    raridade: "epica",
+    tamanhoCm: 82,
+    qualidade: "perfeito",
+    valorMf: 1125,
+    conchas: 42,
+    xp: 56,
+    recorde: true,
+    novoNoLivro: true,
+    desafio: false,
+  },
+  locais: [
+    {
+      id: "lago_tranquilo",
+      nivelRequerido: 1,
+      desbloqueado: true,
+      especies: ["lambari_prateado", "traira_pintada", "tilapia_do_lago", "pirarucu_dourado"],
+    },
+    {
+      id: "rio_serpentino",
+      nivelRequerido: 3,
+      desbloqueado: true,
+      especies: ["pacu_do_rio", "pintado", "dourado_do_rio", "surubim_lendario"],
+    },
+    {
+      id: "mare_profundo",
+      nivelRequerido: 5,
+      desbloqueado: false,
+      especies: ["robalo_prateado", "badejo", "garoupa_azul", "peixe_espada"],
+    },
+  ],
+  equipamentos: [
+    {
+      id: "vara_bambu",
+      categoria: "vara",
+      tier: 1,
+      custoConchas: 0,
+      owned: true,
+      percentual: 100,
+      vazioPermille: 0,
+    },
+    {
+      id: "vara_fibra",
+      categoria: "vara",
+      tier: 2,
+      custoConchas: 120,
+      owned: true,
+      percentual: 125,
+      vazioPermille: 0,
+    },
+    {
+      id: "vara_mestre",
+      categoria: "vara",
+      tier: 3,
+      custoConchas: 360,
+      owned: false,
+      percentual: 150,
+      vazioPermille: 0,
+    },
+    {
+      id: "linha_comum",
+      categoria: "linha",
+      tier: 1,
+      custoConchas: 0,
+      owned: true,
+      percentual: 100,
+      vazioPermille: 0,
+    },
+    {
+      id: "linha_resistente",
+      categoria: "linha",
+      tier: 2,
+      custoConchas: 90,
+      owned: true,
+      percentual: 120,
+      vazioPermille: 0,
+    },
+    {
+      id: "linha_fluor",
+      categoria: "linha",
+      tier: 3,
+      custoConchas: 280,
+      owned: false,
+      percentual: 140,
+      vazioPermille: 0,
+    },
+    {
+      id: "isca_massa",
+      categoria: "isca",
+      tier: 1,
+      custoConchas: 0,
+      owned: true,
+      percentual: 100,
+      vazioPermille: 120,
+    },
+    {
+      id: "isca_camarao",
+      categoria: "isca",
+      tier: 2,
+      custoConchas: 100,
+      owned: true,
+      percentual: 160,
+      vazioPermille: 80,
+    },
+    {
+      id: "isca_lendaria",
+      categoria: "isca",
+      tier: 3,
+      custoConchas: 320,
+      owned: false,
+      percentual: 240,
+      vazioPermille: 40,
+    },
+  ],
+  jogador: {
+    nivel: 4,
+    xp: 320,
+    xpNivelAtual: 270,
+    xpProximoNivel: 450,
+    conchas: 245,
+    totalCapturas: 14,
+    especiesDescobertas: 5,
+    especiesTotal: 12,
+  },
+  saco: [
+    {
+      id: 21,
+      peixeId: "dourado_do_rio",
+      raridade: "epica",
+      tamanhoCm: 82,
+      qualidade: "perfeito",
+      valorMf: 1125,
+      conchas: 42,
+      xp: 56,
+      capturadoEm: 1_700_000_000_000,
+      desafio: false,
+    },
+    {
+      id: 22,
+      peixeId: "traira_pintada",
+      raridade: "comum",
+      tamanhoCm: 44,
+      qualidade: "bom",
+      valorMf: 218,
+      conchas: 7,
+      xp: 14,
+      capturadoEm: 1_700_000_100_000,
+      desafio: false,
+    },
+  ],
+  sacoCapacidade: 20,
+  livro: [
+    {
+      peixeId: "lambari_prateado",
+      capturado: true,
+      quantidade: 4,
+      maiorCm: 15,
+      primeiraEm: 1_699_000_000_000,
+    },
+    {
+      peixeId: "traira_pintada",
+      capturado: true,
+      quantidade: 3,
+      maiorCm: 44,
+      primeiraEm: 1_699_100_000_000,
+    },
+    {
+      peixeId: "tilapia_do_lago",
+      capturado: true,
+      quantidade: 1,
+      maiorCm: 33,
+      primeiraEm: 1_699_200_000_000,
+    },
+    { peixeId: "pirarucu_dourado", capturado: false, quantidade: 0, maiorCm: 0, primeiraEm: null },
+    {
+      peixeId: "pacu_do_rio",
+      capturado: true,
+      quantidade: 2,
+      maiorCm: 36,
+      primeiraEm: 1_699_300_000_000,
+    },
+    {
+      peixeId: "pintado",
+      capturado: true,
+      quantidade: 1,
+      maiorCm: 62,
+      primeiraEm: 1_699_400_000_000,
+    },
+    {
+      peixeId: "dourado_do_rio",
+      capturado: true,
+      quantidade: 1,
+      maiorCm: 82,
+      primeiraEm: 1_700_000_000_000,
+    },
+    { peixeId: "surubim_lendario", capturado: false, quantidade: 0, maiorCm: 0, primeiraEm: null },
+    { peixeId: "robalo_prateado", capturado: false, quantidade: 0, maiorCm: 0, primeiraEm: null },
+    { peixeId: "badejo", capturado: false, quantidade: 0, maiorCm: 0, primeiraEm: null },
+    { peixeId: "garoupa_azul", capturado: false, quantidade: 0, maiorCm: 0, primeiraEm: null },
+    { peixeId: "peixe_espada", capturado: false, quantidade: 0, maiorCm: 0, primeiraEm: null },
+  ],
+  desafio: {
+    dia: "2027-01-10",
+    localId: "lago_tranquilo",
+    alvoId: "pirarucu_dourado",
+    tentativasMax: 3,
+    entradaMf: 1000,
+    premioMf: 2000,
+    entradaPaga: false,
+    venceu: false,
+    resgatado: false,
+    ativo: false,
+    tentativasRestantes: 0,
+  },
+  conquistas: [
+    { id: "conquista_primeira_pescaria", recompensaMf: 1000, alcancada: true, resgatada: true },
+    { id: "conquista_5_especies", recompensaMf: 1000, alcancada: true, resgatada: false },
+    { id: "conquista_10_especies", recompensaMf: 1000, alcancada: false, resgatada: false },
+    { id: "conquista_lendario", recompensaMf: 2000, alcancada: false, resgatada: false },
+    { id: "conquista_livro_completo", recompensaMf: 1000, alcancada: false, resgatada: false },
+  ],
+};
+
+const PESCARIA_RANKING = {
+  entries: [
+    { rank: 1, username: "ana", name: "Ana", pontuacao: 912, especies: 9, capturas: 21, nivel: 7 },
+    {
+      rank: 2,
+      username: "bruno",
+      name: "Bruno",
+      pontuacao: 640,
+      especies: 7,
+      capturas: 14,
+      nivel: 5,
+    },
+  ],
+};
+
+export const Pescaria: StoryObj = {
+  render: () => (
+    <PescariaBolso
+      loading={false}
+      loadError={false}
+      onRetryLoad={noop}
+      state={PESCARIA_STATE}
+      pendingAction={null}
+      actionError={null}
+      soundEnabled
+      onToggleSound={noop}
+      backHref="#"
+      walletHref="#"
+      walletLabel="12 faíscas"
+      ranking={PESCARIA_RANKING}
+      rankingLoading={false}
+      onArremessar={noop}
+      onFisgar={noop}
+      onRecolher={noop}
+      onAbandonar={noop}
+      onIniciarDesafio={noop}
+      onResgatarDesafio={noop}
+      onComprarEquipamento={noop}
+      onVenderCaptura={noop}
+      onResgatarConquista={noop}
+    />
+  ),
+};
+
+export const PescariaFisga: StoryObj = {
+  render: () => (
+    <PescariaBolso
+      loading={false}
+      loadError={false}
+      onRetryLoad={noop}
+      state={{
+        ...PESCARIA_STATE,
+        situacao: "fisga",
+        ultimoResultado: null,
+        lance: {
+          id: 9,
+          modo: "normal",
+          localId: "lago_tranquilo",
+          fase: "fisga",
+          peixe: { id: "traira_pintada", raridade: "comum", tamanhoCm: 39, forca: 2 },
+          atrasoMs: 900,
+          janelaMs: 570,
+          duracaoMs: null,
+          zonaInicio: null,
+          zonaFim: null,
+          zonaPerfeitaInicio: null,
+          zonaPerfeitaFim: null,
+        },
+      }}
+      soundEnabled
+      onArremessar={noop}
+      onFisgar={noop}
+      onRecolher={noop}
+      onAbandonar={noop}
+      onIniciarDesafio={noop}
+      onResgatarDesafio={noop}
+      onComprarEquipamento={noop}
+      onVenderCaptura={noop}
+      onResgatarConquista={noop}
+    />
+  ),
+};
+
+export const PescariaRecolher: StoryObj = {
+  render: () => (
+    <PescariaBolso
+      loading={false}
+      loadError={false}
+      onRetryLoad={noop}
+      state={{
+        ...PESCARIA_STATE,
+        situacao: "recolher",
+        ultimoResultado: null,
+        desafio: { ...PESCARIA_STATE.desafio, ativo: true, tentativasRestantes: 2 },
+        lance: {
+          id: 10,
+          modo: "desafio",
+          localId: "lago_tranquilo",
+          fase: "recolher",
+          peixe: { id: "pirarucu_dourado", raridade: "lendaria", tamanhoCm: 128, forca: 4 },
+          atrasoMs: null,
+          janelaMs: null,
+          duracaoMs: 1_700,
+          zonaInicio: 320,
+          zonaFim: 520,
+          zonaPerfeitaInicio: 390,
+          zonaPerfeitaFim: 450,
+        },
+      }}
+      soundEnabled
+      onArremessar={noop}
+      onFisgar={noop}
+      onRecolher={noop}
+      onAbandonar={noop}
+      onIniciarDesafio={noop}
+      onResgatarDesafio={noop}
+      onComprarEquipamento={noop}
+      onVenderCaptura={noop}
+      onResgatarConquista={noop}
     />
   ),
 };

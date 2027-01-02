@@ -22,6 +22,7 @@ export { TavernaIdle } from "./taverna/taverna.js";
 export { MinaIdle } from "./mina/mina.js";
 export { CronicasRpg } from "./cronicas/cronicas.js";
 export { FortalezaDefense } from "./fortaleza/fortaleza.js";
+export { PescariaBolso } from "./pescaria/pescaria.js";
 export { ExperienciasFicha } from "./experiencias-ficha/experiencias-ficha.js";
 export { ExperienciasHub } from "./experiencias-hub/experiencias-hub.js";
 export { ExperienciasLoja } from "./experiencias-loja/experiencias-loja.js";
@@ -789,3 +790,78 @@ export type { FortalezaTorre } from "../../types/domain/games/fortaleza-torre.js
 export type { FortalezaTorreCatalogo } from "../../types/domain/games/fortaleza-torre-catalogo.js";
 export type { FortalezaTorreId } from "../../types/domain/games/fortaleza-torre-id.js";
 export type { FortalezaUltimoResultado } from "../../types/domain/games/fortaleza-ultimo-resultado.js";
+
+export {
+  PESCARIA_ATRASO_MAX_MS,
+  PESCARIA_ATRASO_MIN_MS,
+  PESCARIA_CATEGORIAS,
+  PESCARIA_CONQUISTAS_IDS,
+  PESCARIA_ENTRADA_MF,
+  PESCARIA_FISGA_POR_FORCA_MS,
+  PESCARIA_JANELA_MIN_MS,
+  PESCARIA_LOCAIS,
+  PESCARIA_MAX_REACAO_MS,
+  PESCARIA_MAX_XP,
+  PESCARIA_NIVEL_MAX,
+  PESCARIA_PEIXES,
+  PESCARIA_PREMIO_MF,
+  PESCARIA_RECOLHIDA_BASE_MS,
+  PESCARIA_RECOLHIDA_POR_FORCA_MS,
+  PESCARIA_SACO_CAPACIDADE,
+  PESCARIA_TENTATIVAS_DESAFIO,
+  PESCARIA_ZONA_BASE_PERCENT,
+  PESCARIA_ZONA_PERFEITA_PERCENT,
+  PESCARIA_ZONA_POR_FORCA_PERCENT,
+  duracaoRecolhidaMs,
+  equipamentoPorId,
+  janelaFisgaMs,
+  larguraZonaPermille,
+  localCatalogo,
+  melhorEquipamento,
+  nivelParaXp,
+  peixeCatalogo,
+  peixesDoLocal,
+  percentualXp,
+  pontuacaoColecao,
+  posicaoRecolhida,
+  podeIniciarDesafioPescaria,
+  podeResgatarConquista,
+  podeResgatarDesafioPescaria,
+  reacaoFisgaMs,
+  statusCompraEquipamento,
+  xpParaNivel,
+  xpProximoNivel,
+  zonaDaParada,
+} from "../../lib/games/pescaria.js";
+export type { PescariaActionKey } from "../../types/domain/games/pescaria-action-key.js";
+export type { PescariaCaptura } from "../../types/domain/games/pescaria-captura.js";
+export type { PescariaCompraStatus } from "../../types/domain/games/pescaria-compra-status.js";
+export type { PescariaConquista } from "../../types/domain/games/pescaria-conquista.js";
+export type { PescariaConquistaId } from "../../types/domain/games/pescaria-conquista-id.js";
+export type { PescariaDesafio } from "../../types/domain/games/pescaria-desafio.js";
+export type { PescariaDesfecho } from "../../types/domain/games/pescaria-desfecho.js";
+export type { PescariaEquipamento } from "../../types/domain/games/pescaria-equipamento.js";
+export type { PescariaEquipamentoCategoria } from "../../types/domain/games/pescaria-equipamento-categoria.js";
+export type { PescariaEquipamentoId } from "../../types/domain/games/pescaria-equipamento-id.js";
+export type { PescariaJogador } from "../../types/domain/games/pescaria-jogador.js";
+export type { PescariaLance } from "../../types/domain/games/pescaria-lance.js";
+export type { PescariaLanceFase } from "../../types/domain/games/pescaria-lance-fase.js";
+export type { PescariaLanceModo } from "../../types/domain/games/pescaria-lance-modo.js";
+export type { PescariaLancePeixe } from "../../types/domain/games/pescaria-lance-peixe.js";
+export type { PescariaLivroItem } from "../../types/domain/games/pescaria-livro-item.js";
+export type { PescariaLocal } from "../../types/domain/games/pescaria-local.js";
+export type { PescariaLocalCatalogo } from "../../types/domain/games/pescaria-local-catalogo.js";
+export type { PescariaLocalId } from "../../types/domain/games/pescaria-local-id.js";
+export type { PescariaPainelProps } from "../../types/domain/games/pescaria-painel-props.js";
+export type { PescariaPeixeCatalogo } from "../../types/domain/games/pescaria-peixe-catalogo.js";
+export type { PescariaPeixeId } from "../../types/domain/games/pescaria-peixe-id.js";
+export type { PescariaProps } from "../../types/domain/games/pescaria-props.js";
+export type { PescariaQualidade } from "../../types/domain/games/pescaria-qualidade.js";
+export type { PescariaRanking } from "../../types/domain/games/pescaria-ranking.js";
+export type { PescariaRankingEntry } from "../../types/domain/games/pescaria-ranking-entry.js";
+export type { PescariaRaridade } from "../../types/domain/games/pescaria-raridade.js";
+export type { PescariaSituacao } from "../../types/domain/games/pescaria-situacao.js";
+export type { PescariaSoundName } from "../../types/domain/games/pescaria-sound-name.js";
+export type { PescariaState } from "../../types/domain/games/pescaria-state.js";
+export type { PescariaUltimoResultado } from "../../types/domain/games/pescaria-ultimo-resultado.js";
+export type { PescariaZonaParada } from "../../types/domain/games/pescaria-zona-parada.js";
