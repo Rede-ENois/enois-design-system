@@ -8,6 +8,7 @@ import { DailyBlocks } from "./daily/daily-blocks.js";
 import { DailyGamesPanel } from "./daily/daily-games-panel.js";
 import { DailyMaze } from "./daily/daily-maze.js";
 import { DailyWord } from "./daily/daily-word.js";
+import { ExperienciasLoja } from "./experiencias-loja/experiencias-loja.js";
 import { GameAnalyticsCard } from "./game-analytics-card.js";
 import { GameCommentsSection } from "./game-comments-section.js";
 import { GameDetail } from "./game-detail.js";
@@ -504,6 +505,35 @@ export const Taverna: StoryObj = {
           },
         ],
       }}
+    />
+  ),
+};
+
+export const Loja: StoryObj = {
+  render: () => (
+    <ExperienciasLoja
+      loading={false}
+      loadError={false}
+      onRetryLoad={noop}
+      walletHref="#"
+      walletLabel="12 faíscas 345 fagulhas"
+      onBuy={noop}
+      items={[
+        {
+          id: "taverna_balcao_carvalho",
+          name: "Balcão de Carvalho",
+          description: "Deixa o balcão da taverna com acabamento em madeira nobre.",
+          priceLabel: "15 faíscas",
+          owned: false,
+        },
+        {
+          id: "taverna_luminaria",
+          name: "Luminária de Ferro",
+          description: "Luz quente para o salão.",
+          priceLabel: "10 faíscas",
+          owned: true,
+        },
+      ]}
     />
   ),
 };
