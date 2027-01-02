@@ -10,6 +10,7 @@ import {
   Grid2X2,
   History,
   Layers,
+  Lock,
   Music,
   Play,
   Rocket,
@@ -86,6 +87,7 @@ export function ExperienciasHub({
   items,
   highlights = [],
   history = [],
+  achievements = [],
   favorites = [],
   balanceLabel,
   balanceHref,
@@ -278,6 +280,86 @@ export function ExperienciasHub({
               </AppLink>
             ))}
           </div>
+        </section>
+      ) : null}
+
+      {achievements.length > 0 ? (
+        <section aria-labelledby="experiencias-achievements-title" className="space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <Trophy className="h-4 w-4 text-amber-500" aria-hidden="true" />
+
+              <h2
+                id="experiencias-achievements-title"
+                className="text-sm font-black uppercase tracking-wider text-primary"
+              >
+                {messages.achievementsTitle}
+              </h2>
+            </div>
+
+            <span
+              className="rounded-full border border-border/60 bg-muted/40 px-2.5 py-1 text-[11px] font-semibold tabular-nums text-muted-foreground"
+              data-testid="experiencias-achievements-progress"
+            >
+              {messages.achievementsProgress(
+                achievements.filter((achievement) => achievement.unlocked).length,
+                achievements.length,
+              )}
+            </span>
+          </div>
+
+          <ul className="grid gap-2 sm:grid-cols-2" data-testid="experiencias-achievements">
+            {achievements.map((achievement) => (
+              <li
+                key={achievement.id}
+                data-testid={`experiencias-achievement-${achievement.id}`}
+                data-unlocked={achievement.unlocked ? "true" : "false"}
+                className={cn(
+                  "flex items-start gap-2.5 rounded-xl border p-3",
+                  achievement.unlocked
+                    ? "border-amber-500/40 bg-amber-500/10"
+                    : "border-border/60 bg-muted/20 opacity-75",
+                )}
+              >
+                <span
+                  className={cn(
+                    "mt-0.5 grid h-7 w-7 shrink-0 place-items-center rounded-full",
+                    achievement.unlocked
+                      ? "bg-amber-500/20 text-amber-600 dark:text-amber-300"
+                      : "bg-muted text-muted-foreground",
+                  )}
+                >
+                  {achievement.unlocked ? (
+                    <Trophy className="h-3.5 w-3.5" aria-hidden="true" />
+                  ) : (
+                    <Lock className="h-3.5 w-3.5" aria-hidden="true" />
+                  )}
+                </span>
+
+                <div className="min-w-0">
+                  <p className="text-sm font-bold text-foreground">{achievement.title}</p>
+
+                  <p className="text-[11px] text-muted-foreground">{achievement.description}</p>
+
+                  <p
+                    className={cn(
+                      "mt-1 text-[10px] font-semibold uppercase tracking-wider",
+                      achievement.unlocked
+                        ? "text-amber-700 dark:text-amber-300"
+                        : "text-muted-foreground",
+                    )}
+                  >
+                    {achievement.unlocked
+                      ? messages.achievementUnlocked
+                      : messages.achievementLocked}
+                    {achievement.unlocked && achievement.achievedAtLabel
+                      ? ` · ${achievement.achievedAtLabel}`
+                      : ""}
+                  </p>
+                </div>
+              </li>
+            ))}
+          </ul>
         </section>
       ) : null}
 

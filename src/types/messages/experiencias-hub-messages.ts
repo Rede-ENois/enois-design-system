@@ -9,6 +9,10 @@ export type ExperienciasHubMessages = {
     highlightBadge: string;
     historyTitle: string;
     historyScore: (score: number) => string;
+    achievementsTitle: string;
+    achievementsProgress: (unlocked: number, total: number) => string;
+    achievementUnlocked: string;
+    achievementLocked: string;
     balanceTitle: string;
     balanceOpen: string;
     play: string;

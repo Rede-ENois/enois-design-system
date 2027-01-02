@@ -230,6 +230,7 @@ export type { EcoPad } from "../../types/domain/games/eco-pad.js";
 export type { EcoProps } from "../../types/domain/games/eco-props.js";
 export type { EcoRewardStatus } from "../../types/domain/games/eco-reward-status.js";
 export type { EcoRunResult } from "../../types/domain/games/eco-run-result.js";
+export type { ExperienciasHubAchievement } from "../../types/domain/games/experiencias-hub-achievement.js";
 export type { ExperienciasFichaCredit } from "../../types/domain/games/experiencias-ficha-credit.js";
 export type { ExperienciasFichaProps } from "../../types/domain/games/experiencias-ficha-props.js";
 export type { ExperienciasHubHighlight } from "../../types/domain/games/experiencias-hub-highlight.js";
