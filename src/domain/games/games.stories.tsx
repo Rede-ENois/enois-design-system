@@ -425,18 +425,18 @@ export const Taverna: StoryObj = {
         ultimaSincronizacao: 1_700_000_000_000,
         moedas: 500,
         moedasPorHora: 236,
-        reputacao: 12,
+        reputacao: 24,
         reputacaoPorHora: 12,
         producaoLimitadaOffline: false,
         melhorias: [
-          { id: "mesas", nivel: 2, nivelMax: 25, proximoCusto: 24, producaoPorHora: 120 },
-          { id: "cozinha", nivel: 1, nivelMax: 20, proximoCusto: 68, producaoPorHora: 45 },
+          { id: "mesas", nivel: 12, nivelMax: 25, proximoCusto: 24, producaoPorHora: 120 },
+          { id: "cozinha", nivel: 4, nivelMax: 20, proximoCusto: 68, producaoPorHora: 45 },
           { id: "adega", nivel: 20, nivelMax: 20, proximoCusto: null, producaoPorHora: 600 },
         ],
         funcionarios: [
           {
             id: "criado",
-            contratado: false,
+            contratado: true,
             custo: 120,
             requisitoMelhoria: null,
             requisitoNivel: null,
@@ -445,7 +445,7 @@ export const Taverna: StoryObj = {
           },
           {
             id: "cozinheira",
-            contratado: false,
+            contratado: true,
             custo: 260,
             requisitoMelhoria: "cozinha",
             requisitoNivel: 2,
@@ -454,7 +454,7 @@ export const Taverna: StoryObj = {
           },
           {
             id: "bardo",
-            contratado: false,
+            contratado: true,
             custo: 600,
             requisitoMelhoria: "mesas",
             requisitoNivel: 3,

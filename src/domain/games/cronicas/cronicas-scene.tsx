@@ -9,6 +9,7 @@ import type { KenneyToonSprite } from "../../../types/domain/cosmetics/kenney-to
 import type { CronicasCampSceneProps } from "../../../types/domain/games/cronicas-camp-scene-props.js";
 import type { CronicasCombatSceneProps } from "../../../types/domain/games/cronicas-combat-scene-props.js";
 import type { CronicasZonaId } from "../../../types/domain/games/cronicas-zona-id.js";
+import { KENNEY_PLATFORMER_SPRITES } from "../../cosmetics/kenney-platformer-sprites.js";
 import { KENNEY_TOON_SPRITES } from "../../cosmetics/kenney-toon-sprites.js";
 
 const SPRITES = KENNEY_TOON_SPRITES;
@@ -37,7 +38,8 @@ const DECOR_POR_ZONA: Record<
 
 /**
  * Palco 2D do combate das Crônicas: cenário ilustrado da zona (clareira, bosque, ruínas ou forja),
- * herói da classe em modelo Toon (pose de ataque ao agir) à esquerda e inimigo/chefe à direita,
+ * herói da classe em Platformer Characters (pose de ataque ao agir) à esquerda e inimigo/chefe
+ * do Platformer Art Deluxe à direita,
  * cada um com a barra de vida sobre o sprite. Sprites Kenney CC0.
  */
 export function CronicasCombatScene({
@@ -138,7 +140,7 @@ export function CronicasCombatScene({
         </div>
 
         <img
-          src={SPRITES[heroiSpriteCronicas(classe, atacando)]}
+          src={KENNEY_PLATFORMER_SPRITES[heroiSpriteCronicas(classe, atacando)]}
           alt=""
           className="cena-cronicas__sprite cena-cronicas__sprite--heroi"
           aria-hidden="true"
@@ -251,7 +253,7 @@ export function CronicasCampScene({ classe, nivel }: CronicasCampSceneProps) {
       </span>
 
       <img
-        src={SPRITES[heroiSpriteCronicas(classe, false)]}
+        src={KENNEY_PLATFORMER_SPRITES[heroiSpriteCronicas(classe, false)]}
         alt=""
         aria-hidden="true"
         className="cena-cronicas-campo__heroi"

@@ -270,5 +270,21 @@ describe("Taverna Idle — view", () => {
     expect(host.querySelector('[data-testid="taverna-cena-cozinheira"]')).not.toBeNull();
     expect(host.querySelector('[data-testid="taverna-cena-criado"]')).not.toBeNull();
     expect(host.querySelectorAll('[data-testid^="taverna-cena-mesa-"]').length).toBe(3);
+    const cenaCheia = host.querySelector('[data-testid="taverna-cena"]');
+    const srcs = Array.from(cenaCheia?.querySelectorAll("img") ?? []).map(
+      (img) => img.getAttribute("src") ?? "",
+    );
+    for (const arquivo of [
+      "mod-keeper.webp",
+      "mod-cook.webp",
+      "mod-bard.webp",
+      "mod-waiter.webp",
+      "mod-patron-1.webp",
+      "mod-patron-2.webp",
+      "mod-patron-3.webp",
+    ]) {
+      expect(srcs.filter((src) => src.includes(arquivo))).toHaveLength(1);
+    }
+    expect(srcs.some((src) => src.includes("tc-"))).toBe(false);
   });
 });

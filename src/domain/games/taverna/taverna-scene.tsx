@@ -3,15 +3,13 @@ import { Beer, CookingPot, Music, Sparkles } from "lucide-react";
 import { useMessages } from "../../../messages/messages-context.js";
 import type { TavernaMelhoriaId } from "../../../types/domain/games/taverna-melhoria-id.js";
 import type { TavernaSceneProps } from "../../../types/domain/games/taverna-scene-props.js";
+import { KENNEY_MODULAR_SPRITES } from "../../cosmetics/kenney-modular-sprites.js";
 import { KENNEY_TOON_SPRITES } from "../../cosmetics/kenney-toon-sprites.js";
 
 const SPRITES = KENNEY_TOON_SPRITES;
+const PERSONAGENS = KENNEY_MODULAR_SPRITES;
 
-const CLIENTES = [
-  "tc-female-person-talk",
-  "tc-male-adventurer-idle",
-  "tc-female-adventurer-cheer0",
-] as const;
+const CLIENTES = ["mod-patron-1", "mod-patron-2", "mod-patron-3"] as const;
 
 const BANDEIRINHAS = 12;
 
@@ -25,9 +23,9 @@ function contratado(funcionarios: TavernaSceneProps["funcionarios"], id: string)
 
 /**
  * Cena 2D ilustrada da Taverna Idle: salão de madeira com janela, lareira acesa, lustre, prateleira
- * de garrafas e bandeirinhas; balcão com o taverneiro, mesas com clientes em modelos Toon,
- * barris da adega e a equipe contratada (cozinheira, bardo e criado). As mesas, a lareira, os
- * barris e os personagens aparecem conforme as melhorias e contratações (Kenney CC0).
+ * de garrafas e bandeirinhas; balcão com o taverneiro, mesas com clientes, barris da adega e a
+ * equipe contratada (cozinheira, bardo e criado). Todo o elenco vem do pacote Modular Characters
+ * da Kenney (CC0), com um personagem próprio por papel; o cenário usa Background Elements.
  */
 export function TavernaScene({ melhorias, funcionarios, reputacao }: TavernaSceneProps) {
   const copy = useMessages().taverna;
@@ -118,7 +116,7 @@ export function TavernaScene({ melhorias, funcionarios, reputacao }: TavernaScen
       <div className="cena-taverna__sala" aria-hidden="true">
         {temCozinheira ? (
           <span className="cena-taverna__cozinheira" data-testid="taverna-cena-cozinheira">
-            <img src={SPRITES["tc-female-person-idle"]} alt="" draggable={false} />
+            <img src={PERSONAGENS["mod-cook"]} alt="" draggable={false} />
 
             <span className="cena-taverna__panela">
               <CookingPot className="h-5 w-5" />
@@ -128,7 +126,7 @@ export function TavernaScene({ melhorias, funcionarios, reputacao }: TavernaScen
 
         {temBardo ? (
           <span className="cena-taverna__bardo" data-testid="taverna-cena-bardo">
-            <img src={SPRITES["tc-male-adventurer-talk"]} alt="" draggable={false} />
+            <img src={PERSONAGENS["mod-bard"]} alt="" draggable={false} />
 
             <span className="cena-taverna__nota cena-taverna__nota--a">
               <Music className="h-4 w-4" />
@@ -146,7 +144,7 @@ export function TavernaScene({ melhorias, funcionarios, reputacao }: TavernaScen
 
         {temCriado ? (
           <span className="cena-taverna__criado" data-testid="taverna-cena-criado">
-            <img src={SPRITES["tc-male-person-hold"]} alt="" draggable={false} />
+            <img src={PERSONAGENS["mod-waiter"]} alt="" draggable={false} />
 
             <span className="cena-taverna__bandeja">
               <Beer className="h-4 w-4" />
@@ -156,7 +154,7 @@ export function TavernaScene({ melhorias, funcionarios, reputacao }: TavernaScen
 
         <div className="cena-taverna__balcao" data-testid="taverna-cena-balcao">
           <img
-            src={SPRITES["tc-male-person-talk"]}
+            src={PERSONAGENS["mod-keeper"]}
             alt=""
             className="cena-taverna__keeper"
             draggable={false}
@@ -183,7 +181,7 @@ export function TavernaScene({ melhorias, funcionarios, reputacao }: TavernaScen
           >
             {indice < clientesVisiveis ? (
               <img
-                src={SPRITES[CLIENTES[indice % CLIENTES.length] ?? CLIENTES[0]]}
+                src={PERSONAGENS[CLIENTES[indice % CLIENTES.length] ?? CLIENTES[0]]}
                 alt=""
                 className={`cena-taverna__cliente cena-taverna__cliente--${indice + 1}`}
                 draggable={false}

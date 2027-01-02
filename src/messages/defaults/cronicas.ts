@@ -481,6 +481,6 @@ export const cronicasMessages: CronicasMessages = {
       },
     },
     credits:
-      "Palco 2D com sprites CC0 da Kenney (Toon Characters, Platformer Art Deluxe e Background Elements) e ícones Lucide. Ouro, itens e materiais são recursos internos do jogo; Faíscas só pelas conquistas e caçada diária.",
+      "Palco 2D com sprites CC0 da Kenney (Platformer Characters, Platformer Art Deluxe e Background Elements) e ícones Lucide. Ouro, itens e materiais são recursos internos do jogo; Faíscas só pelas conquistas e caçada diária.",
   },
 };

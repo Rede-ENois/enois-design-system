@@ -30,8 +30,8 @@ import type { CronicasProps } from "../../../types/domain/games/cronicas-props.j
 import type { CronicasSoundName } from "../../../types/domain/games/cronicas-sound-name.js";
 import { AppLink } from "../../../ui/app-link.js";
 import { Button } from "../../../ui/button.js";
+import { KENNEY_PLATFORMER_SPRITES } from "../../cosmetics/kenney-platformer-sprites.js";
 import { KENNEY_SPRITES } from "../../cosmetics/kenney-sprites.js";
-import { KENNEY_TOON_SPRITES } from "../../cosmetics/kenney-toon-sprites.js";
 
 import { CronicasCombat } from "./cronicas-combat.js";
 import { CronicasHub } from "./cronicas-hub.js";
@@ -283,7 +283,7 @@ export function CronicasRpg({
                   <div className="flex items-center gap-2.5">
                     <span className="cena-cronicas__retrato-caixa" aria-hidden="true">
                       <img
-                        src={KENNEY_TOON_SPRITES[heroiSpriteCronicas(classe.id)]}
+                        src={KENNEY_PLATFORMER_SPRITES[heroiSpriteCronicas(classe.id)]}
                         alt=""
                         className="cena-cronicas__retrato"
                         draggable={false}

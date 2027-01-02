@@ -104,8 +104,7 @@ export const tavernaMessages: TavernaMessages = {
     },
     faiscas: fmtFaiscas,
     rewardClaimed: (amountMf) => `Você ganhou ${fmtFaiscas(amountMf)}!`,
-    credits:
-      "Cenário 2D com sprites CC0 da Kenney (Toon Characters, Platformer Art Deluxe e Background Elements).",
+    credits: "Cenário 2D com sprites CC0 da Kenney (Modular Characters e Background Elements).",
     progressLabel: (name) => `Progresso de ${name}`,
   },
 };

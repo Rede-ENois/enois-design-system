@@ -22,7 +22,6 @@ import type { PescariaUltimoResultado } from "../../../types/domain/games/pescar
 import { AppLink } from "../../../ui/app-link.js";
 import { Button } from "../../../ui/button.js";
 import { KENNEY_PESCARIA_SPRITES } from "../../cosmetics/kenney-pescaria-sprites.js";
-import { KENNEY_TOON_SPRITES } from "../../cosmetics/kenney-toon-sprites.js";
 
 import {
   PescariaConquistas,
@@ -200,14 +199,19 @@ export function PescariaBolso({
     <header className="relative overflow-hidden rounded-2xl border border-border/60 bg-gradient-to-b from-sky-500/20 via-cyan-500/10 to-transparent p-4 sm:p-5">
       <div className="pointer-events-none absolute inset-0" aria-hidden="true">
         <img
-          src={KENNEY_TOON_SPRITES["tc-male-adventurer-idle"]}
+          src={KENNEY_PESCARIA_SPRITES["fish-red"]}
           alt=""
-          className="absolute -bottom-4 right-1 h-24 w-20 select-none object-contain opacity-95 sm:right-4 sm:h-32 sm:w-26"
+          className="pescaria-header__peixe absolute bottom-2 right-2 h-16 w-16 select-none object-contain opacity-95 sm:right-4 sm:h-24 sm:w-24"
         />
         <img
           src={KENNEY_PESCARIA_SPRITES["fish-orange"]}
           alt=""
-          className="pescaria-header__peixe absolute bottom-12 right-16 h-9 w-9 select-none object-contain opacity-80 sm:bottom-16 sm:right-28 sm:h-12 sm:w-12"
+          className="pescaria-header__peixe pescaria-header__peixe--b absolute bottom-14 right-16 h-9 w-9 select-none object-contain opacity-85 sm:bottom-20 sm:right-28 sm:h-12 sm:w-12"
+        />
+        <img
+          src={KENNEY_PESCARIA_SPRITES["fish-green"]}
+          alt=""
+          className="pescaria-header__peixe pescaria-header__peixe--c absolute bottom-1 right-20 h-7 w-7 select-none object-contain opacity-80 sm:bottom-2 sm:right-32 sm:h-10 sm:w-10"
         />
         <img
           src={KENNEY_PESCARIA_SPRITES["bubble-a"]}
