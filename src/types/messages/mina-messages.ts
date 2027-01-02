@@ -1,0 +1,71 @@
+/** Microcopy da Mina Infinita (design system); o app pode sobrescrever via EnoisProvider. */
+export type MinaMessages = {
+  mina: {
+    kicker: string;
+    title: string;
+    subtitle: string;
+    loading: string;
+    loadError: string;
+    retry: string;
+    soundOn: string;
+    soundOff: string;
+    backToHub: string;
+    wallet: string;
+    oreLabel: string;
+    oreRate: (rate: number) => string;
+    crystalsLabel: string;
+    depthLabel: (depth: number, max: number) => string;
+    clickPower: (power: number) => string;
+    bonusPercentual: (percent: number) => string;
+    rockLabel: string;
+    mineButton: string;
+    mineHint: string;
+    floatingGain: (amount: number) => string;
+    bossTitle: (depth: number) => string;
+    bossHp: (hp: number, max: number) => string;
+    bossHitButton: string;
+    bossHitting: string;
+    bossHint: string;
+    bossDefeated: (depth: number) => string;
+    bossProgressLabel: (depth: number) => string;
+    improvementsTitle: string;
+    improvementsHint: string;
+    improvementLevel: (level: number, max: number) => string;
+    improvementProduction: (rate: number) => string;
+    oreCost: (cost: number) => string;
+    crystalCost: (cost: number) => string;
+    improveButton: string;
+    improving: string;
+    improvementMax: string;
+    locked: string;
+    improvementLocked: (requisito: number) => string;
+    improvements: Record<
+      "picareta" | "aprendiz" | "duende" | "forja",
+      { name: string; description: string; effect: string }
+    >;
+    digButton: string;
+    digCost: (cost: number) => string;
+    digging: string;
+    digMax: string;
+    digBossBlocked: string;
+    digNext: (depth: number) => string;
+    relicsTitle: string;
+    relicsHint: string;
+    relicsEmpty: string;
+    relicLabel: (depth: number) => string;
+    milestonesTitle: string;
+    milestonesHint: string;
+    milestoneDepth: (depth: number) => string;
+    milestoneReward: (amountMf: number) => string;
+    milestoneReached: string;
+    milestoneLocked: string;
+    claimButton: (amountMf: number) => string;
+    claiming: string;
+    claimed: string;
+    faiscas: (amountMf: number) => string;
+    offlineCapNotice: string;
+    offlineCapActive: string;
+    credits: string;
+    progressLabel: (name: string) => string;
+  };
+};

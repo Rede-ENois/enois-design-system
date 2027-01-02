@@ -45,6 +45,7 @@ import { jobsMessages } from "./defaults/jobs.js";
 import { labirintoMessages } from "./defaults/labirinto.js";
 import { legalMessages } from "./defaults/legal.js";
 import { marketplaceMessages } from "./defaults/marketplace.js";
+import { minaMessages } from "./defaults/mina.js";
 import { moderationMessages } from "./defaults/moderation.js";
 import { moderatorWorkspaceMessages } from "./defaults/moderator-workspace.js";
 import { muraisMessages } from "./defaults/murais.js";
@@ -121,6 +122,7 @@ export const defaultMessages: Messages = {
   ...conversationsMessages,
   ...groupAdminMessages,
   ...marketplaceMessages,
+  ...minaMessages,
   ...blogDraftsMessages,
   ...blogMessages,
   ...jobsMessages,

@@ -43,6 +43,7 @@ import type { JobsMessages } from "./jobs-messages.js";
 import type { LabirintoMessages } from "./labirinto-messages.js";
 import type { LegalMessages } from "./legal-messages.js";
 import type { MarketplaceMessages } from "./marketplace-messages.js";
+import type { MinaMessages } from "./mina-messages.js";
 import type { ModerationMessages } from "./moderation-messages.js";
 import type { ModeratorWorkspaceMessages } from "./moderator-workspace-messages.js";
 import type { MuraisMessages } from "./murais-messages.js";
@@ -126,6 +127,7 @@ export type Messages = SanctionsMessages &
   BlogDraftsMessages &
   BlogMessages &
   MarketplaceMessages &
+  MinaMessages &
   ConversationsMessages &
   GroupAdminMessages &
   SupportMessages &
