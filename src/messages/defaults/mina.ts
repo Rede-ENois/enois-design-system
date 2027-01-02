@@ -98,7 +98,7 @@ export const minaMessages: MinaMessages = {
     offlineCapNotice: "A produção automática continua por até 8 h enquanto você está fora.",
     offlineCapActive: "Você ficou fora bastante tempo: a mina guardou o limite de 8 h de produção.",
     credits:
-      "Cenário 2D com sprites CC0 da Kenney (Roguelike/RPG pack, Roguelike Characters, Micro Roguelike, Tiny Town, Background Elements, Foliage e Particle Pack).",
+      "Cenário 2D com sprites CC0 da Kenney (Toon Characters, Platformer Art Deluxe e Background Elements).",
     progressLabel: (name) => `Progresso de ${name}`,
   },
 };

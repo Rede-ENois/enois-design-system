@@ -1,22 +1,19 @@
+import { Flame, Pickaxe } from "lucide-react";
+
 import { vidaChefePercentual } from "../../../lib/games/mina.js";
+import { cn } from "../../../lib/utils.js";
 import { useMessages } from "../../../messages/messages-context.js";
 import type { MinaSceneProps } from "../../../types/domain/games/mina-scene-props.js";
 import { Button } from "../../../ui/button.js";
-import { KENNEY_PIXEL_SPRITES } from "../../cosmetics/kenney-pixel-sprites.js";
+import { KENNEY_TOON_SPRITES } from "../../cosmetics/kenney-toon-sprites.js";
 
-const SPRITES = KENNEY_PIXEL_SPRITES;
-
-const PAREDES = [
-  "rg-stone-wall-a",
-  "rg-stone-wall-b",
-  "rg-stone-wall-c",
-  "rg-stone-wall-d",
-] as const;
+const SPRITES = KENNEY_TOON_SPRITES;
 
 /**
- * Cena 2D da Mina Infinita: corte da caverna com paredes de pedra, minerador com picareta,
- * rocha de minério clicável, pepitas e o chefe (orc) que bloqueia a descida. As camadas e o
- * brilho mudam com a profundidade; tudo com sprites pixel-art CC0 da Kenney.
+ * Cena 2D ilustrada da Mina Infinita: caverna em camadas com estalactites, gemas, trilho e
+ * carrinho, minerador em modelo Toon que dá a picada ao clicar, rocha de minério com gemas e
+ * brilho e o chefe (robô) com barra de dureza. As cores e a luz mudam com a profundidade;
+ * sprites Kenney CC0 (Toon Characters, Platformer Art e Background Elements).
  */
 export function MinaScene({
   state,
@@ -27,7 +24,6 @@ export function MinaScene({
   onHitBoss,
 }: MinaSceneProps) {
   const copy = useMessages().mina;
-  const parede = PAREDES[Math.abs(state.profundidade) % PAREDES.length] ?? PAREDES[0];
   const bossPercent = vidaChefePercentual(state);
   const camada = Math.min(
     4,
@@ -36,60 +32,66 @@ export function MinaScene({
 
   return (
     <div
-      className={`cena-mina cena-mina--camada-${camada}`}
+      className={cn("cena-mina", `cena-mina--camada-${camada}`)}
       data-testid="mina-cena"
       role="group"
       aria-label={copy.sceneLabel(state.profundidade, bossAtivo)}
     >
-      <div
-        className="cena-mina__visual"
-        style={{
-          "--mina-parede": `url("${SPRITES[parede]}")`,
-          "--mina-piso": `url("${SPRITES["rg-stone-floor-b"]}")`,
-        }}
-      >
-        <div className="cena-mina__topo" aria-hidden="true">
-          <img src={SPRITES["rg-torch"]} alt="" className="cena-mina__tocha" draggable={false} />
+      <div className="cena-mina__visual">
+        <div className="cena-mina__fundo" aria-hidden="true">
+          <span className="cena-mina__brilho cena-mina__brilho--a" />
+          <span className="cena-mina__brilho cena-mina__brilho--b" />
+          <span className="cena-mina__estalactite cena-mina__estalactite--1" />
+          <span className="cena-mina__estalactite cena-mina__estalactite--2" />
+          <span className="cena-mina__estalactite cena-mina__estalactite--3" />
+          <span className="cena-mina__estalactite cena-mina__estalactite--4" />
           <img
-            src={SPRITES["rg-earth-mound"]}
+            src={SPRITES["pl-gem-blue"]}
             alt=""
-            className="cena-mina__rocha-fundo cena-mina__rocha-fundo--a"
+            className="cena-mina__gema-fundo cena-mina__gema-fundo--a"
             draggable={false}
           />
           <img
-            src={SPRITES["rg-rock-warm"]}
+            src={SPRITES["pl-gem-green"]}
             alt=""
-            className="cena-mina__rocha-fundo cena-mina__rocha-fundo--b"
+            className="cena-mina__gema-fundo cena-mina__gema-fundo--b"
             draggable={false}
           />
           <img
-            src={SPRITES["rg-silver-pile"]}
+            src={SPRITES["pl-gem-red"]}
             alt=""
-            className="cena-mina__pepita cena-mina__pepita--a"
+            className="cena-mina__gema-fundo cena-mina__gema-fundo--c"
             draggable={false}
           />
-          <img
-            src={SPRITES["rg-gold-small"]}
-            alt=""
-            className="cena-mina__pepita cena-mina__pepita--b"
-            draggable={false}
-          />
+          <img src={SPRITES["pl-bat"]} alt="" className="cena-mina__morcego" draggable={false} />
+
+          <span className="cena-mina__tocha">
+            <span className="cena-mina__chama" />
+            <Flame className="cena-mina__chama-icone" aria-hidden="true" />
+          </span>
+
+          <span className="cena-mina__trilho" />
+
+          <span className="cena-mina__carrinho">
+            <img src={SPRITES["pl-coin-gold"]} alt="" draggable={false} />
+          </span>
         </div>
 
         <div className="cena-mina__palco">
           <div className="cena-mina__mineiro" data-golpe={gain ? "sim" : "nao"} aria-hidden="true">
             <img
-              src={SPRITES["rc-miner"]}
+              src={SPRITES["tc-male-adventurer-idle"]}
               alt=""
-              className="cena-mina__mineiro-sprite"
+              className="cena-mina__mineiro-idle"
               draggable={false}
             />
             <img
-              src={SPRITES["tt-pickaxe"]}
+              src={SPRITES["tc-male-adventurer-attack0"]}
               alt=""
-              className="cena-mina__picareta"
+              className="cena-mina__mineiro-golpe"
               draggable={false}
             />
+            <Pickaxe className="cena-mina__picareta" aria-hidden="true" />
           </div>
 
           <button
@@ -99,22 +101,44 @@ export function MinaScene({
             aria-label={copy.mineButton}
             className="cena-mina__rocha"
           >
-            <img
-              src={SPRITES["rg-rock-warm"]}
-              alt=""
-              className="cena-mina__rocha-base"
-              aria-hidden="true"
-              draggable={false}
-            />
-            <img
-              src={SPRITES["rg-gold-pile"]}
-              alt=""
-              className="cena-mina__rocha-minerio"
-              aria-hidden="true"
-              draggable={false}
-            />
-            <span className="cena-mina__rocha-brilho" aria-hidden="true" />
+            <span className="cena-mina__rocha-corpo" aria-hidden="true">
+              <span className="cena-mina__rocha-rachadura cena-mina__rocha-rachadura--a" />
+              <span className="cena-mina__rocha-rachadura cena-mina__rocha-rachadura--b" />
+              <img
+                src={SPRITES["pl-gem-yellow"]}
+                alt=""
+                className="cena-mina__rocha-gema cena-mina__rocha-gema--a"
+                draggable={false}
+              />
+              <img
+                src={SPRITES["pl-gem-yellow"]}
+                alt=""
+                className="cena-mina__rocha-gema cena-mina__rocha-gema--b"
+                draggable={false}
+              />
+              <img
+                src={SPRITES["pl-gem-blue"]}
+                alt=""
+                className="cena-mina__rocha-gema cena-mina__rocha-gema--c"
+                draggable={false}
+              />
+              <img
+                src={SPRITES["pl-coin-gold"]}
+                alt=""
+                className="cena-mina__rocha-moeda"
+                draggable={false}
+              />
+            </span>
 
+            <span className="cena-mina__rocha-brilho" aria-hidden="true" />
+            {gain ? (
+              <span key={gain.id} className="cena-mina__faiscas" aria-hidden="true">
+                <span className="cena-mina__faisca cena-mina__faisca--1" />
+                <span className="cena-mina__faisca cena-mina__faisca--2" />
+                <span className="cena-mina__faisca cena-mina__faisca--3" />
+                <span className="cena-mina__faisca cena-mina__faisca--4" />
+              </span>
+            ) : null}
             <span className="cena-mina__rocha-texto">{copy.mineButton}</span>
           </button>
 
@@ -125,13 +149,18 @@ export function MinaScene({
           ) : null}
         </div>
 
-        <div className="cena-mina__chao" aria-hidden="true" />
+        <div className="cena-mina__chao" aria-hidden="true">
+          <span className="cena-mina__pedra cena-mina__pedra--a" />
+          <span className="cena-mina__pedra cena-mina__pedra--b" />
+          <span className="cena-mina__pedra cena-mina__pedra--c" />
+        </div>
       </div>
 
       {bossAtivo ? (
         <div data-testid="mina-chefe" className="cena-mina__chefe">
+          <span className="cena-mina__chefe-aura" aria-hidden="true" />
           <img
-            src={SPRITES["rc-orc-boss"]}
+            src={SPRITES["tc-robot-attack0"]}
             alt=""
             className="cena-mina__chefe-sprite"
             aria-hidden="true"

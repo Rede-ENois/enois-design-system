@@ -129,13 +129,24 @@ async function montar(props: Partial<Parameters<typeof KofHtmlFrame>[0]> = {}) {
  * é um só, e um handler de montagem anterior pode consumir um "primeiro" anúncio.
  */
 const abrirConversa = async (receber: (dados: unknown, origem?: string) => Promise<void>) => {
+  const postsDaMontagem = () =>
+    (montagens.atual?.posts ?? []) as Array<Record<string, unknown>>;
   for (let tentativa = 0; tentativa < 4; tentativa++) {
     await receber(anuncio());
-    const posts = (montagens.atual?.posts ?? []) as Array<Record<string, unknown>>;
-    const token = posts.find((p) => p.tipo === "KOF_INICIAR")?.token;
+    const token = postsDaMontagem().find((p) => p.tipo === "KOF_INICIAR")?.token;
     if (typeof token === "string") return token;
+    if (postsDaMontagem().some((p) => p.tipo === "KOF_TEMA")) break;
   }
-  throw new Error("o quadro não abriu a conversa");
+  // O runtime é preparado de forma assíncrona (busca do pacote + SHA-256 via crypto.subtle), que
+  // pode resolver depois do tick do anúncio sob carga; espera o KOF_INICIAR sem afrouxar a checagem.
+  await vi.waitFor(
+    () => {
+      const token = postsDaMontagem().find((p) => p.tipo === "KOF_INICIAR")?.token;
+      expect(typeof token).toBe("string");
+    },
+    { timeout: 3_000, interval: 5 },
+  );
+  return postsDaMontagem().find((p) => p.tipo === "KOF_INICIAR")?.token as string;
 };
 
 const anuncio = (token: string | null = null) => ({
