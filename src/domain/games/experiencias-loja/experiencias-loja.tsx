@@ -24,7 +24,7 @@ export function ExperienciasLoja({
 
   return (
     <section
-      className="surface-card space-y-4 p-4 sm:p-5"
+      className="surface-card mx-auto mt-4 w-full max-w-3xl space-y-4 p-4 sm:p-5"
       aria-labelledby="experiencias-loja-title"
       data-testid="experiencias-loja"
     >
