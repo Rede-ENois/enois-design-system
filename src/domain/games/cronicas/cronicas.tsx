@@ -30,8 +30,8 @@ import type { CronicasProps } from "../../../types/domain/games/cronicas-props.j
 import type { CronicasSoundName } from "../../../types/domain/games/cronicas-sound-name.js";
 import { AppLink } from "../../../ui/app-link.js";
 import { Button } from "../../../ui/button.js";
-import { KENNEY_PIXEL_SPRITES } from "../../cosmetics/kenney-pixel-sprites.js";
 import { KENNEY_SPRITES } from "../../cosmetics/kenney-sprites.js";
+import { KENNEY_TOON_SPRITES } from "../../cosmetics/kenney-toon-sprites.js";
 
 import { CronicasCombat } from "./cronicas-combat.js";
 import { CronicasHub } from "./cronicas-hub.js";
@@ -280,14 +280,15 @@ export function CronicasRpg({
                   data-testid={`cronicas-classe-${classe.id}`}
                   className="flex flex-col rounded-xl border border-border/60 bg-muted/20 p-3"
                 >
-                  <div className="flex items-center gap-2">
-                    <img
-                      src={KENNEY_PIXEL_SPRITES[heroiSpriteCronicas(classe.id)]}
-                      alt=""
-                      aria-hidden="true"
-                      className="cena-cronicas__retrato"
-                      draggable={false}
-                    />
+                  <div className="flex items-center gap-2.5">
+                    <span className="cena-cronicas__retrato-caixa" aria-hidden="true">
+                      <img
+                        src={KENNEY_TOON_SPRITES[heroiSpriteCronicas(classe.id)]}
+                        alt=""
+                        className="cena-cronicas__retrato"
+                        draggable={false}
+                      />
+                    </span>
 
                     <p className="text-sm font-bold text-foreground">{info.name}</p>
                   </div>

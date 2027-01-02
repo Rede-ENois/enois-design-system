@@ -1,12 +1,19 @@
+import { Beer, CookingPot, Music, Sparkles } from "lucide-react";
+
 import { useMessages } from "../../../messages/messages-context.js";
 import type { TavernaMelhoriaId } from "../../../types/domain/games/taverna-melhoria-id.js";
 import type { TavernaSceneProps } from "../../../types/domain/games/taverna-scene-props.js";
-import { KENNEY_PIXEL_SPRITES } from "../../cosmetics/kenney-pixel-sprites.js";
+import { KENNEY_TOON_SPRITES } from "../../cosmetics/kenney-toon-sprites.js";
 
-const SPRITES = KENNEY_PIXEL_SPRITES;
+const SPRITES = KENNEY_TOON_SPRITES;
 
-const MESAS = ["rg-table-plain", "rg-table-feast", "rg-table-food", "rg-table-cheese"] as const;
-const CLIENTES = ["rc-patron-a", "rc-patron-b", "rc-rogue"] as const;
+const CLIENTES = [
+  "tc-female-person-talk",
+  "tc-male-adventurer-idle",
+  "tc-female-adventurer-cheer0",
+] as const;
+
+const BANDEIRINHAS = 12;
 
 function nivelDa(melhorias: TavernaSceneProps["melhorias"], id: TavernaMelhoriaId): number {
   return melhorias.find((melhoria) => melhoria.id === id)?.nivel ?? 1;
@@ -17,10 +24,10 @@ function contratado(funcionarios: TavernaSceneProps["funcionarios"], id: string)
 }
 
 /**
- * Cena 2D da Taverna Idle: interior em corte com parede e piso de madeira, lareira acesa,
- * balcão com o taverneiro, mesas com clientes, barris da adega e a equipe contratada
- * (cozinheira e bardo). Mesas, lareira, barris e personagens aparecem conforme as melhorias
- * e contratações; sprites pixel-art CC0 da Kenney.
+ * Cena 2D ilustrada da Taverna Idle: salão de madeira com janela, lareira acesa, lustre, prateleira
+ * de garrafas e bandeirinhas; balcão com o taverneiro, mesas com clientes em modelos Toon,
+ * barris da adega e a equipe contratada (cozinheira, bardo e criado). As mesas, a lareira, os
+ * barris e os personagens aparecem conforme as melhorias e contratações (Kenney CC0).
  */
 export function TavernaScene({ melhorias, funcionarios, reputacao }: TavernaSceneProps) {
   const copy = useMessages().taverna;
@@ -41,100 +48,131 @@ export function TavernaScene({ melhorias, funcionarios, reputacao }: TavernaScen
       data-testid="taverna-cena"
       role="img"
       aria-label={copy.sceneLabel}
-      style={{
-        "--cena-parede": `url("${SPRITES["rg-wood-wall-b"]}")`,
-        "--cena-piso": `url("${SPRITES["rg-wood-floor-b"]}")`,
-      }}
     >
       <div className="cena-taverna__parede" aria-hidden="true">
-        <img
-          src={SPRITES["tt-wood-window"]}
-          alt=""
-          className="cena-taverna__janela"
-          draggable={false}
-        />
-        <img
-          src={SPRITES[lareiraGrande ? "rg-fireplace" : "rg-fireplace-small"]}
-          alt=""
-          className="cena-taverna__lareira"
-          draggable={false}
-        />
-        <span className="cena-taverna__brasa" />
-        <img
-          src={SPRITES["rg-chandelier"]}
-          alt=""
-          className="cena-taverna__lustre"
-          draggable={false}
-        />
-        <img src={SPRITES["rg-torch"]} alt="" className="cena-taverna__tocha" draggable={false} />
-        <img
-          src={SPRITES[cozinha >= 2 ? "rg-bookshelf-b" : "rg-bookshelf-a"]}
-          alt=""
-          className="cena-taverna__estante"
-          draggable={false}
-        />
-        <img src={SPRITES["rg-plant"]} alt="" className="cena-taverna__planta" draggable={false} />
-        <span className="cena-taverna__fumaca cena-taverna__fumaca--a" />
-        <span className="cena-taverna__fumaca cena-taverna__fumaca--b" />
+        <span className="cena-taverna__bandeirinhas">
+          {Array.from({ length: BANDEIRINHAS }, (_, indice) => (
+            <span
+              key={indice}
+              className={`cena-taverna__bandeira cena-taverna__bandeira--${(indice % 4) + 1}`}
+            />
+          ))}
+        </span>
+
+        <span className="cena-taverna__janela">
+          <img
+            src={SPRITES["bg-cloud2"]}
+            alt=""
+            className="cena-taverna__janela-nuvem"
+            draggable={false}
+          />
+          <img
+            src={SPRITES["bg-tree-round"]}
+            alt=""
+            className="cena-taverna__janela-arvore"
+            draggable={false}
+          />
+          <span className="cena-taverna__janela-cortina cena-taverna__janela-cortina--a" />
+          <span className="cena-taverna__janela-cortina cena-taverna__janela-cortina--b" />
+        </span>
+
+        <span className="cena-taverna__prateleira">
+          <span className="cena-taverna__garrafa cena-taverna__garrafa--1" />
+          <span className="cena-taverna__garrafa cena-taverna__garrafa--2" />
+          <span className="cena-taverna__garrafa cena-taverna__garrafa--3" />
+          <span className="cena-taverna__garrafa cena-taverna__garrafa--4" />
+          <span className="cena-taverna__garrafa cena-taverna__garrafa--5" />
+        </span>
+
+        <span
+          className={`cena-taverna__lareira ${
+            lareiraGrande ? "cena-taverna__lareira--grande" : "cena-taverna__lareira--pequena"
+          }`}
+        >
+          <span className="cena-taverna__lareira-arco" />
+
+          <span className="cena-taverna__lareira-boca">
+            <span className="cena-taverna__chama cena-taverna__chama--a" />
+            <span className="cena-taverna__chama cena-taverna__chama--b" />
+            <span className="cena-taverna__chama cena-taverna__chama--c" />
+            <span className="cena-taverna__lenha" />
+          </span>
+
+          <span className="cena-taverna__fumaca cena-taverna__fumaca--a" />
+          <span className="cena-taverna__fumaca cena-taverna__fumaca--b" />
+        </span>
+
+        <span className="cena-taverna__lustre">
+          <span className="cena-taverna__lustre-corrente" />
+
+          <span className="cena-taverna__lustre-lampadas">
+            <span className="cena-taverna__lampada" />
+            <span className="cena-taverna__lampada" />
+            <span className="cena-taverna__lampada" />
+          </span>
+
+          <span className="cena-taverna__lustre-brilho" />
+        </span>
       </div>
 
       <div className="cena-taverna__sala" aria-hidden="true">
         {temCozinheira ? (
-          <img
-            src={SPRITES["rc-cook"]}
-            alt=""
-            className="cena-taverna__pessoa cena-taverna__pessoa--cozinheira"
-            data-testid="taverna-cena-cozinheira"
-            draggable={false}
-          />
+          <span className="cena-taverna__cozinheira" data-testid="taverna-cena-cozinheira">
+            <img src={SPRITES["tc-female-person-idle"]} alt="" draggable={false} />
+
+            <span className="cena-taverna__panela">
+              <CookingPot className="h-5 w-5" />
+            </span>
+          </span>
         ) : null}
 
         {temBardo ? (
           <span className="cena-taverna__bardo" data-testid="taverna-cena-bardo">
-            <img
-              src={SPRITES["rc-bard"]}
-              alt=""
-              className="cena-taverna__pessoa cena-taverna__pessoa--bardo"
-              draggable={false}
-            />
-            <img
-              src={SPRITES["mr-sparkle"]}
-              alt=""
-              className="cena-taverna__nota"
-              draggable={false}
-            />
+            <img src={SPRITES["tc-male-adventurer-talk"]} alt="" draggable={false} />
+
+            <span className="cena-taverna__nota cena-taverna__nota--a">
+              <Music className="h-4 w-4" />
+            </span>
+
+            <span className="cena-taverna__nota cena-taverna__nota--b">
+              <Music className="h-3 w-3" />
+            </span>
+
+            <span className="cena-taverna__nota cena-taverna__nota--c">
+              <Sparkles className="h-3.5 w-3.5" />
+            </span>
           </span>
         ) : null}
 
         {temCriado ? (
-          <img
-            src={SPRITES["rc-patron-a"]}
-            alt=""
-            className="cena-taverna__pessoa cena-taverna__pessoa--criado"
-            data-testid="taverna-cena-criado"
-            draggable={false}
-          />
+          <span className="cena-taverna__criado" data-testid="taverna-cena-criado">
+            <img src={SPRITES["tc-male-person-hold"]} alt="" draggable={false} />
+
+            <span className="cena-taverna__bandeja">
+              <Beer className="h-4 w-4" />
+            </span>
+          </span>
         ) : null}
 
         <div className="cena-taverna__balcao" data-testid="taverna-cena-balcao">
           <img
-            src={SPRITES["rc-keeper"]}
+            src={SPRITES["tc-male-person-talk"]}
             alt=""
-            className="cena-taverna__pessoa cena-taverna__pessoa--keeper"
+            className="cena-taverna__keeper"
             draggable={false}
           />
-          <img
-            src={SPRITES["rg-counter-b"]}
-            alt=""
-            className="cena-taverna__balcao-sprite"
-            draggable={false}
-          />
-          <img
-            src={SPRITES["rg-table-bottle"]}
-            alt=""
-            className="cena-taverna__caneca"
-            draggable={false}
-          />
+
+          <span className="cena-taverna__balcao-frente">
+            <span className="cena-taverna__balcao-topo" />
+
+            <span className="cena-taverna__caneca">
+              <Beer className="h-5 w-5" />
+            </span>
+
+            <span className="cena-taverna__caneca cena-taverna__caneca--b">
+              <Beer className="h-4 w-4" />
+            </span>
+          </span>
         </div>
 
         {Array.from({ length: mesasVisiveis }, (_, indice) => (
@@ -151,29 +189,30 @@ export function TavernaScene({ melhorias, funcionarios, reputacao }: TavernaScen
                 draggable={false}
               />
             ) : null}
+            <span className="cena-taverna__mesa-tampo">
+              <span className="cena-taverna__prato" />
 
-            <img
-              src={SPRITES[MESAS[indice % MESAS.length] ?? MESAS[0]]}
-              alt=""
-              className="cena-taverna__mesa-sprite"
-              draggable={false}
-            />
+              <span className="cena-taverna__mesa-caneca">
+                <Beer className="h-4 w-4" />
+              </span>
+            </span>
+
+            <span className="cena-taverna__mesa-pe" />
           </span>
         ))}
 
         {Array.from({ length: barrisVisiveis }, (_, indice) => (
-          <img
+          <span
             key={indice}
-            src={SPRITES["tt-barrel"]}
-            alt=""
             className={`cena-taverna__barril cena-taverna__barril--${indice + 1}`}
             data-testid={`taverna-cena-barril-${indice + 1}`}
-            draggable={false}
-          />
+          >
+            <span className="cena-taverna__barril-topo" />
+          </span>
         ))}
-      </div>
 
-      <div className="cena-taverna__chao" aria-hidden="true" />
+        <span className="cena-taverna__tapete" />
+      </div>
     </div>
   );
 }
