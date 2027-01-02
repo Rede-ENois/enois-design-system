@@ -9868,6 +9868,13 @@ html[data-batata] .profile-scope {
   pointer-events: none;
 }
 
+.pescaria-cena__jogo img,
+.pescaria-cena__fundo img,
+.pescaria-cena__ocioso img,
+.pescaria-boia {
+  pointer-events: none;
+}
+
 .pescaria-cena__luz {
   position: absolute;
   top: -25%;
@@ -10081,6 +10088,8 @@ html[data-batata] .profile-scope {
 }
 
 .pescaria-cena__fase-acoes {
+  position: relative;
+  z-index: 3;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
