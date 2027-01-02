@@ -11,6 +11,8 @@ export const experienciasHubMessages: ExperienciasHubMessages = {
     highlightBadge: "Destaque",
     historyTitle: "Últimas partidas",
     historyScore: (score) => `${score} pontos`,
+    balanceTitle: "Saldo",
+    balanceOpen: "Abrir carteira",
     play: "Jogar",
     best: (score) => `Recorde: ${score}`,
     noBest: "Sem recorde ainda",
