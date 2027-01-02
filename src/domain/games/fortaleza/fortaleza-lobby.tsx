@@ -73,6 +73,7 @@ export function FortalezaLobby({
   const podeResgatar = podeResgatarDesafio(desafio);
   const rankingMapa = ranking?.mapa ?? mapaSel;
   const rankingDificuldade = ranking?.dificuldade ?? dificuldade;
+  const pontos = (valor: number) => Math.max(0, Math.round(valor)).toLocaleString("pt-BR");
 
   function selecionarMapa(id: FortalezaMapaId) {
     onSound("select");
@@ -481,7 +482,7 @@ export function FortalezaLobby({
                     {copy.rankingEntry(
                       entry.rank,
                       entry.name.trim() ? entry.name : entry.username,
-                      copy.scoreValue(entry.pontuacao),
+                      pontos(entry.pontuacao),
                       entry.ondas,
                     )}
                   </span>
