@@ -18,6 +18,7 @@ import type { CompaniesMessages } from "./companies-messages.js";
 import type { ConfessionarioMessages } from "./confessionario-messages.js";
 import type { ConversationsMessages } from "./conversations-messages.js";
 import type { CosmeticsMessages } from "./cosmetics-messages.js";
+import type { CronicasMessages } from "./cronicas-messages.js";
 import type { DesabafosMessages } from "./desabafos-messages.js";
 import type { DesafiosMessages } from "./desafios-messages.js";
 import type { DesviaMessages } from "./desvia-messages.js";
@@ -183,4 +184,5 @@ export type Messages = SanctionsMessages &
   QuebraCabecaMessages &
   ParesMessages &
   GatosMessages &
-  TavernaMessages;
+  TavernaMessages &
+  CronicasMessages;

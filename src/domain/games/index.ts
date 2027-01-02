@@ -20,6 +20,7 @@ export { Traco } from "./traco/traco.js";
 export { QuebraCabeca } from "./quebra-cabeca/quebra-cabeca.js";
 export { TavernaIdle } from "./taverna/taverna.js";
 export { MinaIdle } from "./mina/mina.js";
+export { CronicasRpg } from "./cronicas/cronicas.js";
 export { ExperienciasFicha } from "./experiencias-ficha/experiencias-ficha.js";
 export { ExperienciasHub } from "./experiencias-hub/experiencias-hub.js";
 export { ExperienciasLoja } from "./experiencias-loja/experiencias-loja.js";
@@ -652,3 +653,63 @@ export type { MinaPreview } from "../../types/domain/games/mina-preview.js";
 export type { MinaProps } from "../../types/domain/games/mina-props.js";
 export type { MinaSoundName } from "../../types/domain/games/mina-sound-name.js";
 export type { MinaState } from "../../types/domain/games/mina-state.js";
+export {
+  CRONICAS_ALVO_DIARIA,
+  CRONICAS_APOSTA_MAXIMA,
+  CRONICAS_APOSTA_MINIMA,
+  CRONICAS_CLASSES,
+  CRONICAS_COMPORTAMENTOS,
+  CRONICAS_CONSUMIVEIS,
+  CRONICAS_ITEM_TIPO,
+  CRONICAS_MAX_NIVEL,
+  CRONICAS_PASSOS_EXPEDICAO,
+  apostaMaximaCronicas,
+  classeCronicas,
+  comportamentoCronicas,
+  consumiveisCronicas,
+  pagamentoApostaCronicas,
+  percentualCronicas,
+  podeIniciarExpedicaoCronicas,
+  statusApostaCronicas,
+  tipoItemCronicas,
+  tomIntencaoCronicas,
+  xpNecessarioCronicas,
+} from "../../lib/games/cronicas.js";
+export type { CronicasAcao } from "../../types/domain/games/cronicas-acao.js";
+export type { CronicasActionKey } from "../../types/domain/games/cronicas-action-key.js";
+export type { CronicasApostaStatus } from "../../types/domain/games/cronicas-aposta-status.js";
+export type { CronicasAtributoId } from "../../types/domain/games/cronicas-atributo-id.js";
+export type { CronicasAtributos } from "../../types/domain/games/cronicas-atributos.js";
+export type { CronicasClasseId } from "../../types/domain/games/cronicas-classe-id.js";
+export type { CronicasClasseInfo } from "../../types/domain/games/cronicas-classe-info.js";
+export type { CronicasCombatProps } from "../../types/domain/games/cronicas-combat-props.js";
+export type { CronicasComportamento } from "../../types/domain/games/cronicas-comportamento.js";
+export type { CronicasConquista } from "../../types/domain/games/cronicas-conquista.js";
+export type { CronicasConquistaId } from "../../types/domain/games/cronicas-conquista-id.js";
+export type { CronicasDiaria } from "../../types/domain/games/cronicas-diaria.js";
+export type { CronicasEquipamento } from "../../types/domain/games/cronicas-equipamento.js";
+export type { CronicasEvento } from "../../types/domain/games/cronicas-evento.js";
+export type { CronicasExpedicao } from "../../types/domain/games/cronicas-expedicao.js";
+export type { CronicasHabilidade } from "../../types/domain/games/cronicas-habilidade.js";
+export type { CronicasHabilidadeId } from "../../types/domain/games/cronicas-habilidade-id.js";
+export type { CronicasHubProps } from "../../types/domain/games/cronicas-hub-props.js";
+export type { CronicasInimigo } from "../../types/domain/games/cronicas-inimigo.js";
+export type { CronicasInimigoId } from "../../types/domain/games/cronicas-inimigo-id.js";
+export type { CronicasIntencao } from "../../types/domain/games/cronicas-intencao.js";
+export type { CronicasIntencaoTom } from "../../types/domain/games/cronicas-intencao-tom.js";
+export type { CronicasItemId } from "../../types/domain/games/cronicas-item-id.js";
+export type { CronicasItemInventario } from "../../types/domain/games/cronicas-item-inventario.js";
+export type { CronicasItemTipo } from "../../types/domain/games/cronicas-item-tipo.js";
+export type { CronicasLojaItem } from "../../types/domain/games/cronicas-loja-item.js";
+export type { CronicasMissao } from "../../types/domain/games/cronicas-missao.js";
+export type { CronicasMissaoId } from "../../types/domain/games/cronicas-missao-id.js";
+export type { CronicasMissaoTipo } from "../../types/domain/games/cronicas-missao-tipo.js";
+export type { CronicasProps } from "../../types/domain/games/cronicas-props.js";
+export type { CronicasReceita } from "../../types/domain/games/cronicas-receita.js";
+export type { CronicasReceitaId } from "../../types/domain/games/cronicas-receita-id.js";
+export type { CronicasSlotId } from "../../types/domain/games/cronicas-slot-id.js";
+export type { CronicasSoundName } from "../../types/domain/games/cronicas-sound-name.js";
+export type { CronicasState } from "../../types/domain/games/cronicas-state.js";
+export type { CronicasVeneno } from "../../types/domain/games/cronicas-veneno.js";
+export type { CronicasZona } from "../../types/domain/games/cronicas-zona.js";
+export type { CronicasZonaId } from "../../types/domain/games/cronicas-zona-id.js";

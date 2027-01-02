@@ -20,6 +20,7 @@ import { companiesMessages } from "./defaults/companies.js";
 import { confessionarioMessages } from "./defaults/confessionario.js";
 import { conversationsMessages } from "./defaults/conversations.js";
 import { cosmeticsMessages } from "./defaults/cosmetics.js";
+import { cronicasMessages } from "./defaults/cronicas.js";
 import { desabafosMessages } from "./defaults/desabafos.js";
 import { desafiosMessages } from "./defaults/desafios.js";
 import { desviaMessages } from "./defaults/desvia.js";
@@ -180,4 +181,5 @@ export const defaultMessages: Messages = {
   ...paresMessages,
   ...gatosMessages,
   ...tavernaMessages,
+  ...cronicasMessages,
 };

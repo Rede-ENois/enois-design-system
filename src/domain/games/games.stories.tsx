@@ -4,6 +4,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 
 import type { DailyShareStatus } from "../../types/domain/games/daily-share-status.js";
 
+import { CronicasRpg } from "./cronicas/cronicas.js";
 import { DailyBlocks } from "./daily/daily-blocks.js";
 import { DailyGamesPanel } from "./daily/daily-games-panel.js";
 import { DailyMaze } from "./daily/daily-maze.js";
@@ -636,6 +637,244 @@ export const Mina: StoryObj = {
             recompensaMf: 5000,
             alcancado: false,
             resgatado: true,
+          },
+        ],
+      }}
+    />
+  ),
+};
+
+const CRONICAS_STATE = {
+  game: "cronicas" as const,
+  version: 3,
+  servidorEm: 1_700_000_000_000,
+  classe: "guerreiro" as const,
+  iniciado: true,
+  nivel: 2,
+  nivelMax: 20,
+  xp: 15,
+  xpProximo: 75,
+  pontosAtributo: 1,
+  atributos: { forca: 6, agilidade: 3, intelecto: 2, vitalidade: 6 },
+  hp: 32,
+  hpMax: 40,
+  mp: 10,
+  mpMax: 10,
+  ataque: 11,
+  defesa: 3,
+  criticoPercent: 11,
+  esquivaPercent: 3,
+  ouro: 65,
+  equipamento: { arma: "arma_graveto", armadura: null, acessorio: null },
+  inventario: [
+    { id: "pocao_pequena" as const, qtd: 2 },
+    { id: "espada_curta" as const, qtd: 1 },
+    { id: "pele_curtida" as const, qtd: 2 },
+    { id: "teia_seda" as const, qtd: 1 },
+  ],
+  habilidades: [{ id: "golpe_firme" as const, custoMp: 3 }],
+  zonas: [
+    {
+      id: "clareira" as const,
+      desbloqueada: true,
+      chefeDerrotado: true,
+      requisitoChefeId: null,
+      chefeId: "guardiao_clareira" as const,
+    },
+    {
+      id: "bosque" as const,
+      desbloqueada: true,
+      chefeDerrotado: false,
+      requisitoChefeId: "guardiao_clareira" as const,
+      chefeId: "loba_alfa" as const,
+    },
+    {
+      id: "ruinas" as const,
+      desbloqueada: false,
+      chefeDerrotado: false,
+      requisitoChefeId: "loba_alfa" as const,
+      chefeId: "golem_escoria" as const,
+    },
+    {
+      id: "forja" as const,
+      desbloqueada: false,
+      chefeDerrotado: false,
+      requisitoChefeId: "golem_escoria" as const,
+      chefeId: "senhor_forja" as const,
+    },
+  ],
+  expedicao: null,
+  veneno: null,
+  missoes: [
+    {
+      id: "principal_guardiao" as const,
+      tipo: "principal" as const,
+      progresso: 1,
+      alvo: 1,
+      concluida: true,
+      resgatada: false,
+      recompensaOuro: 30,
+      recompensaItemId: "pocao_pequena" as const,
+      recompensaItemQtd: 1,
+    },
+    {
+      id: "secundaria_cacada" as const,
+      tipo: "secundaria" as const,
+      progresso: 2,
+      alvo: 5,
+      concluida: false,
+      resgatada: false,
+      recompensaOuro: 25,
+      recompensaItemId: null,
+      recompensaItemQtd: 0,
+    },
+  ],
+  conquistas: [
+    {
+      id: "conquista_guardiao" as const,
+      recompensaMf: 2000,
+      alcancada: true,
+      resgatada: false,
+    },
+    {
+      id: "conquista_loba" as const,
+      recompensaMf: 2000,
+      alcancada: false,
+      resgatada: false,
+    },
+  ],
+  receitas: [
+    {
+      id: "receita_cota_malha" as const,
+      itemId: "cota_malha" as const,
+      ouro: 25,
+      materiais: [
+        { id: "pele_curtida" as const, qtd: 2 },
+        { id: "teia_seda" as const, qtd: 1 },
+      ],
+      disponivel: true,
+    },
+  ],
+  loja: [
+    { id: "espada_curta" as const, precoOuro: 30 },
+    { id: "pocao_pequena" as const, precoOuro: 8 },
+  ],
+  diaria: {
+    dia: "2027-01-10",
+    abates: 2,
+    alvo: 3,
+    concluida: false,
+    resgatada: false,
+    recompensaMf: 1000,
+  },
+  log: [],
+};
+
+export const Cronicas: StoryObj = {
+  render: () => (
+    <CronicasRpg
+      loading={false}
+      loadError={false}
+      onRetryLoad={noop}
+      pendingAction={null}
+      actionError={null}
+      soundEnabled
+      onToggleSound={noop}
+      backHref="#"
+      walletHref="#"
+      walletLabel="12 faíscas"
+      onStart={noop}
+      onSpendAttribute={noop}
+      onStartExpedition={noop}
+      onAction={noop}
+      onRest={noop}
+      onEquip={noop}
+      onUnequip={noop}
+      onBuy={noop}
+      onCraft={noop}
+      onClaimMission={noop}
+      onClaimAchievement={noop}
+      onClaimDaily={noop}
+      state={CRONICAS_STATE}
+    />
+  ),
+};
+
+export const CronicasCombate: StoryObj = {
+  render: () => (
+    <CronicasRpg
+      loading={false}
+      loadError={false}
+      onRetryLoad={noop}
+      pendingAction={null}
+      actionError={null}
+      soundEnabled
+      onToggleSound={noop}
+      backHref="#"
+      walletHref="#"
+      walletLabel="12 faíscas"
+      onStart={noop}
+      onSpendAttribute={noop}
+      onStartExpedition={noop}
+      onAction={noop}
+      onRest={noop}
+      onEquip={noop}
+      onUnequip={noop}
+      onBuy={noop}
+      onCraft={noop}
+      onClaimMission={noop}
+      onClaimAchievement={noop}
+      onClaimDaily={noop}
+      state={{
+        ...CRONICAS_STATE,
+        version: 4,
+        veneno: { turnos: 1, dano: 3 },
+        expedicao: {
+          zona: "bosque",
+          passo: 4,
+          totalPassos: 4,
+          chefe: true,
+          apostaOuro: 20,
+          inimigo: {
+            id: "loba_alfa",
+            hp: 58,
+            hpMax: 130,
+            ataque: 14,
+            defesa: 4,
+            comportamento: "furia",
+            intencao: "ataque",
+            turno: 4,
+            enfurecido: true,
+            esquivo: false,
+          },
+        },
+        log: [
+          {
+            tipo: "dano",
+            alvo: "inimigo",
+            valor: 18,
+            valorSecundario: 0,
+            critico: false,
+            esquiva: false,
+            ref: "ataque",
+          },
+          {
+            tipo: "dano",
+            alvo: "jogador",
+            valor: 9,
+            valorSecundario: 0,
+            critico: false,
+            esquiva: false,
+            ref: "furia",
+          },
+          {
+            tipo: "veneno",
+            alvo: "jogador",
+            valor: 3,
+            valorSecundario: 0,
+            critico: false,
+            esquiva: false,
+            ref: "aplicado",
           },
         ],
       }}
