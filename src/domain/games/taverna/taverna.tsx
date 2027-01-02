@@ -20,6 +20,7 @@ import { AppLink } from "../../../ui/app-link.js";
 import { Button } from "../../../ui/button.js";
 import { KENNEY_SPRITES } from "../../cosmetics/kenney-sprites.js";
 
+import { TavernaScene } from "./taverna-scene.js";
 import {
   TavernaEmployees,
   TavernaImprovements,
@@ -296,6 +297,11 @@ export function TavernaIdle({
         {state.producaoLimitadaOffline ? messages.offlineCapActive : messages.offlineCapNotice}
       </p>
 
+      <TavernaScene
+        melhorias={state.melhorias}
+        funcionarios={state.funcionarios}
+        reputacao={preview.reputacao}
+      />
       <TavernaImprovements
         melhorias={state.melhorias}
         moedas={preview.moedas}

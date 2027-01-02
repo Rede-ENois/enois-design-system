@@ -250,4 +250,25 @@ describe("Taverna Idle — view", () => {
     act(() => soundButton?.click());
     expect(onToggleSound).toHaveBeenCalledTimes(1);
   });
+
+  it("mostra a cena 2D com mesas, barris e equipe conforme o snapshot", () => {
+    render(baseProps());
+    const cena = host.querySelector('[data-testid="taverna-cena"]');
+    expect(cena?.getAttribute("aria-label")).toBe(messages.sceneLabel);
+    expect(host.querySelectorAll('[data-testid^="taverna-cena-mesa-"]').length).toBe(1);
+    expect(host.querySelectorAll('[data-testid^="taverna-cena-barril-"]').length).toBe(4);
+    expect(host.querySelector('[data-testid="taverna-cena-bardo"]')).toBeNull();
+    const contratados = STATE.funcionarios.map((funcionario) => ({
+      ...funcionario,
+      contratado: true,
+    }));
+    const melhoradas = STATE.melhorias.map((melhoria) =>
+      melhoria.id === "mesas" ? { ...melhoria, nivel: 12 } : melhoria,
+    );
+    render(baseProps({ state: { ...STATE, funcionarios: contratados, melhorias: melhoradas } }));
+    expect(host.querySelector('[data-testid="taverna-cena-bardo"]')).not.toBeNull();
+    expect(host.querySelector('[data-testid="taverna-cena-cozinheira"]')).not.toBeNull();
+    expect(host.querySelector('[data-testid="taverna-cena-criado"]')).not.toBeNull();
+    expect(host.querySelectorAll('[data-testid^="taverna-cena-mesa-"]').length).toBe(3);
+  });
 });

@@ -28,6 +28,10 @@ export const minaMessages: MinaMessages = {
     clickPower: (power) => `+${fmt(power)} por clique`,
     bonusPercentual: (percent) => `+${percent - 100}% de bônus`,
     rockLabel: "Rocha da mina",
+    sceneLabel: (profundidade, comChefe) =>
+      comChefe
+        ? `Mina na profundidade ${profundidade}, com um chefe bloqueando a descida`
+        : `Mina na profundidade ${profundidade}, com minério para extrair`,
     mineButton: "Minerar",
     mineHint: "Clique ou toque na rocha (ou aperte Espaço) para tirar minério.",
     floatingGain: (amount) => `+${fmt(amount)}`,
@@ -94,7 +98,7 @@ export const minaMessages: MinaMessages = {
     offlineCapNotice: "A produção automática continua por até 8 h enquanto você está fora.",
     offlineCapActive: "Você ficou fora bastante tempo: a mina guardou o limite de 8 h de produção.",
     credits:
-      "Cenário e partículas com sprites CC0 da Kenney (Particle Pack, Background Elements e Smoke Particles).",
+      "Cenário 2D com sprites CC0 da Kenney (Roguelike/RPG pack, Roguelike Characters, Micro Roguelike, Tiny Town, Background Elements, Foliage e Particle Pack).",
     progressLabel: (name) => `Progresso de ${name}`,
   },
 };

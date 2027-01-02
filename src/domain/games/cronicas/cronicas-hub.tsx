@@ -31,6 +31,8 @@ import type { CronicasItemTipo } from "../../../types/domain/games/cronicas-item
 import type { CronicasSlotId } from "../../../types/domain/games/cronicas-slot-id.js";
 import { Button } from "../../../ui/button.js";
 
+import { CronicasCampScene } from "./cronicas-scene.js";
+
 const TIPOS_ITEM: readonly CronicasItemTipo[] = [
   "arma",
   "armadura",
@@ -80,6 +82,8 @@ export function CronicasHub({
 
   return (
     <div className="space-y-4">
+      <CronicasCampScene classe={state.classe} nivel={state.nivel} />
+
       <div className="grid gap-3 sm:grid-cols-2">
         <section
           className="surface-card flex flex-col justify-between gap-3 p-4"

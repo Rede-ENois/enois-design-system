@@ -262,4 +262,21 @@ describe("Mina Infinita — view", () => {
     act(() => soundButton?.click());
     expect(onToggleSound).toHaveBeenCalledTimes(1);
   });
+
+  it("mostra a cena 2D com minerador, rocha, ganho e chefe", () => {
+    render();
+    const cena = host.querySelector('[data-testid="mina-cena"]');
+    expect(cena?.getAttribute("aria-label")).toBe(messages.sceneLabel(STATE.profundidade, false));
+    expect(cena?.querySelector('[data-testid="mina-minerar"]')).not.toBeNull();
+    act(() => button("mina-minerar").click());
+    expect(cena?.querySelector('[data-testid="mina-ganho"]')?.textContent).toContain("+2");
+    expect(cena?.querySelector(".cena-mina__mineiro")?.getAttribute("data-golpe")).toBe("sim");
+    render({ state: { ...STATE, chefeHp: 75, chefeMaxHp: 125 } });
+    expect(host.querySelector('[data-testid="mina-cena"]')?.getAttribute("aria-label")).toBe(
+      messages.sceneLabel(STATE.profundidade, true),
+    );
+    expect(
+      host.querySelector('[data-testid="mina-cena"] [data-testid="mina-chefe"]'),
+    ).not.toBeNull();
+  });
 });

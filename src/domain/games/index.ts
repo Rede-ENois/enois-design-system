@@ -714,6 +714,10 @@ export type { CronicasState } from "../../types/domain/games/cronicas-state.js";
 export type { CronicasVeneno } from "../../types/domain/games/cronicas-veneno.js";
 export type { CronicasZona } from "../../types/domain/games/cronicas-zona.js";
 export type { CronicasZonaId } from "../../types/domain/games/cronicas-zona-id.js";
+export type { CronicasCampSceneProps } from "../../types/domain/games/cronicas-camp-scene-props.js";
+export type { CronicasCombatSceneProps } from "../../types/domain/games/cronicas-combat-scene-props.js";
+export type { MinaSceneProps } from "../../types/domain/games/mina-scene-props.js";
+export type { TavernaSceneProps } from "../../types/domain/games/taverna-scene-props.js";
 export {
   FORTALEZA_COLUNAS,
   FORTALEZA_CONQUISTAS_IDS,
