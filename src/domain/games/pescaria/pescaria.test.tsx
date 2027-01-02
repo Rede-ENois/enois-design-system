@@ -342,6 +342,11 @@ describe("Pescaria de Bolso — view", () => {
     expect(byTestId("pescaria-wallet-label").textContent).toBe("12 faíscas");
     expect(host.querySelector('a[href="/experiencias"]')).not.toBeNull();
     expect(host.querySelector('a[href="/carteira"]')).not.toBeNull();
+    const srcs = Array.from(host.querySelectorAll("img")).map(
+      (img) => img.getAttribute("src") ?? "",
+    );
+    expect(srcs.length).toBeGreaterThan(0);
+    expect(srcs.some((src) => src.includes("tc-") || src.includes("kenney-toon"))).toBe(false);
     expect(byTestId("pescaria-som").getAttribute("aria-label")).toBe(copy.soundOff);
     act(() => byTestId<HTMLButtonElement>("pescaria-som").click());
     expect(onToggleSound).toHaveBeenCalledTimes(1);

@@ -24,7 +24,7 @@ export const pescariaMessages: PescariaMessages = {
     backToHub: "Todas as brincadeiras",
     wallet: "Ver carteira",
     faiscas: fmtFaiscas,
-    credits: "Peixes e cenário: Fish Pack e Toon Characters da Kenney (CC0).",
+    credits: "Peixes e cenário: Fish Pack 2.0 da Kenney (CC0).",
     playerTitle: "Sua pescaria",
     levelLabel: (nivel) => `Nível ${nivel}`,
     xpLabel: (xp, alvo) => (alvo === null ? `${fmt(xp)} XP` : `${fmt(xp)} / ${fmt(alvo)} XP`),

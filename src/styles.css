@@ -10317,6 +10317,14 @@ html[data-batata] .profile-scope {
   animation: pescaria-header-nada 3.8s ease-in-out infinite alternate;
 }
 
+.pescaria-header__peixe--b {
+  animation-delay: 0.9s;
+}
+
+.pescaria-header__peixe--c {
+  animation-delay: 1.6s;
+}
+
 @keyframes pescaria-nada-a {
   from {
     transform: translateX(-14px) translateY(0) rotate(-3deg);
