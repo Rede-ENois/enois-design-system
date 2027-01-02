@@ -75,6 +75,7 @@ export {
   ANZOL_HOOK_X,
   ANZOL_PERFECT_WINDOW_PX,
   ANZOL_REFERENCE_WIDTH_PX,
+  ANZOL_MAX_FRAME_MS,
   ANZOL_MAX_MISTAKES,
   ANZOL_MAX_SCORE,
   ANZOL_PERFECT_WINDOW,
@@ -152,6 +153,7 @@ export {
 } from "../../lib/games/ritmo.js";
 export {
   EMPILHA_COLORS,
+  EMPILHA_MAX_FRAME_MS,
   EMPILHA_MAX_MISTAKES,
   EMPILHA_MAX_SCORE,
   EMPILHA_MAX_SPEED,
@@ -185,6 +187,7 @@ export {
   tickEco,
 } from "../../lib/games/eco.js";
 export {
+  NA_MOSCA_MAX_FRAME_MS,
   NA_MOSCA_MAX_SCORE,
   accuracyOfNaMosca,
   createNaMoscaRng,

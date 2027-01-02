@@ -259,4 +259,21 @@ describe("motor do Labirinto", () => {
     });
     expect(finishLabirinto(manual.state, NOW + 5_000).state).toBe(manual.state);
   });
+
+  it("um quadro de 250 ms move a bola igual a passos de 10 ms (independente de FPS)", () => {
+    const rng = createLabirintoRng(5);
+    const base = startedState({
+      grid: openGrid(),
+      stars: [],
+      tiltX: 1,
+      tiltY: 0.4,
+    });
+    const big = tickLabirinto(base, NOW + 250, rng);
+    let small = base;
+    for (let passo = 1; passo <= 25; passo += 1) {
+      small = tickLabirinto(small, NOW + passo * 10, rng).state;
+    }
+    expect(big.state.ballX).toBeCloseTo(small.ballX, 2);
+    expect(big.state.ballY).toBeCloseTo(small.ballY, 2);
+  });
 });

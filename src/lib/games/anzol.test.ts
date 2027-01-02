@@ -77,7 +77,7 @@ describe("motor do Anzol", () => {
     expect(spawned.events).toEqual([]);
   });
 
-  it("move a entidade na direção dela, limitada a 120 ms por quadro, e é determinístico", () => {
+  it("move a entidade na direção dela, limitada a 250 ms por quadro, e é determinístico", () => {
     const a = spawnFirst(11);
     const b = spawnFirst(11);
     const movedA = tickAnzol(a.state, NOW + ANZOL_FIRST_SPAWN_MS + 100, a.rng);
@@ -89,9 +89,28 @@ describe("motor do Anzol", () => {
 
     const hugeDt = tickAnzol(a.state, NOW + ANZOL_FIRST_SPAWN_MS + 4_000, a.rng);
     expect(Math.abs(hugeDt.state.entity!.x - a.state.entity!.x)).toBeCloseTo(
-      a.state.entity!.speed * 0.12,
+      a.state.entity!.speed * 0.25,
       10,
     );
+  });
+
+  it("nasce no horário agendado e já avança o tempo do quadro longo", () => {
+    const rngBig = createAnzolRng(11);
+    const big = tickAnzol(startAnzol(NOW, rngBig), NOW + ANZOL_FIRST_SPAWN_MS + 250, rngBig);
+    const entity = big.state.entity!;
+    expect(entity.spawnedAt).toBe(NOW + ANZOL_FIRST_SPAWN_MS);
+    expect(Math.abs(entity.x)).toBeCloseTo(1.12 - entity.speed * 0.25, 8);
+
+    const rngSmall = createAnzolRng(11);
+    let small = startAnzol(NOW, rngSmall);
+    small = tickAnzol(small, NOW + ANZOL_FIRST_SPAWN_MS, rngSmall).state;
+    small = tickAnzol(small, NOW + ANZOL_FIRST_SPAWN_MS + 250, rngSmall).state;
+    expect(small.entity).toMatchObject({
+      id: entity.id,
+      species: entity.species,
+      spawnedAt: entity.spawnedAt,
+    });
+    expect(small.entity!.x).toBeCloseTo(entity.x, 10);
   });
 
   it("fisgar no centro perfeito ou na borda boa soma pontos, combo e agenda o próximo", () => {

@@ -264,4 +264,17 @@ describe("motor do Na Mosca", () => {
     });
     expect(accuracyOfNaMosca({ hits: 0, misses: 0 })).toBe(0);
   });
+
+  it("um quadro de 200 ms move a mosca igual a passos de 10 ms (independente de FPS)", () => {
+    const rngBig = createNaMoscaRng(11);
+    const big = tickNaMosca(startNaMosca(NOW, rngBig), NOW + 200, rngBig);
+    const rngSmall = createNaMoscaRng(11);
+    let small = startNaMosca(NOW, rngSmall);
+    for (let passo = 1; passo <= 20; passo += 1) {
+      small = tickNaMosca(small, NOW + passo * 10, rngSmall).state;
+    }
+    expect(big.state.fly!.x).toBeCloseTo(small.fly!.x, 8);
+    expect(big.state.fly!.y).toBeCloseTo(small.fly!.y, 8);
+    expect(big.state.fly).toMatchObject({ kind: small.fly!.kind, id: small.fly!.id });
+  });
 });

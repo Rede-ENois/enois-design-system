@@ -26,7 +26,7 @@ export const BALANCA_SPAWN_MIN_MS = 1_500;
 export const BALANCA_SPAWN_MAX_MS = 2_200;
 export const BALANCA_TIP_RESPAWN_MS = 900;
 
-const MAX_FRAME_MS = 100;
+const MAX_FRAME_MS = 250;
 
 function clamp(value: number, min: number, max: number): number {
   return Math.min(max, Math.max(min, value));
@@ -103,7 +103,7 @@ export function nudgeFulcrum(
   if (state.status !== "playing" || direction === 0 || dtMs <= 0) return state;
   return setFulcrum(
     state,
-    state.fulcrum + direction * BALANCA_KEY_SPEED * (clamp(dtMs, 0, 100) / 1_000),
+    state.fulcrum + direction * BALANCA_KEY_SPEED * (clamp(dtMs, 0, MAX_FRAME_MS) / 1_000),
   );
 }
 

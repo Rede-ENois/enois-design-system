@@ -14,6 +14,8 @@ export const EMPILHA_SPEED_STEP = 0.035;
 export const EMPILHA_MAX_SPEED = 1.8;
 export const EMPILHA_PERFECT_TOLERANCE = 0.022;
 export const EMPILHA_COLORS = 6;
+/** Teto por quadro: 250 ms como no Desvia, para 4–120 FPS jogarem no mesmo ritmo. */
+export const EMPILHA_MAX_FRAME_MS = 250;
 
 /** RNG determinístico (mulberry32) para testes; o jogo usa Math.random. */
 export function createEmpilhaRng(seed: number): EmpilhaRng {
@@ -101,7 +103,7 @@ export function tickEmpilha(
   _rng: EmpilhaRng,
 ): { state: EmpilhaState; events: EmpilhaEvent[] } {
   if (state.status !== "playing") return { state, events: [] };
-  const dtMs = clamp(now - state.lastTickAt, 0, 120);
+  const dtMs = clamp(now - state.lastTickAt, 0, EMPILHA_MAX_FRAME_MS);
   if (dtMs <= 0) return { state, events: [] };
   const speed = empilhaSpeed(state.placed);
   const range = movingRange(state.width);
