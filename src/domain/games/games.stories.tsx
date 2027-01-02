@@ -14,6 +14,7 @@ import { GameDetail } from "./game-detail.js";
 import { GamePlayer } from "./game-player.js";
 import { GameReviewsSection } from "./game-reviews-section.js";
 import { GameStatsLine } from "./game-stats-line.js";
+import { TavernaIdle } from "./taverna/taverna.js";
 import { TodayGamesCard } from "./today-games-card.js";
 
 const meta: Meta = {
@@ -391,6 +392,118 @@ export const DailyBlocksShareError: StoryObj = {
       ranking={ranking}
       onShare={noop}
       shareStatus="error"
+    />
+  ),
+};
+
+export const Taverna: StoryObj = {
+  render: () => (
+    <TavernaIdle
+      loading={false}
+      loadError={false}
+      onRetryLoad={noop}
+      pendingAction={null}
+      actionError={null}
+      soundEnabled
+      onToggleSound={noop}
+      backHref="#"
+      walletHref="#"
+      walletLabel="12 faíscas 345 fagulhas"
+      onImprove={noop}
+      onHire={noop}
+      onClaim={noop}
+      state={{
+        game: "taverna",
+        version: 3,
+        servidorEm: 1_700_000_000_000,
+        ultimaSincronizacao: 1_700_000_000_000,
+        moedas: 500,
+        moedasPorHora: 236,
+        reputacao: 12,
+        reputacaoPorHora: 12,
+        producaoLimitadaOffline: false,
+        melhorias: [
+          { id: "mesas", nivel: 2, nivelMax: 25, proximoCusto: 24, producaoPorHora: 120 },
+          { id: "cozinha", nivel: 1, nivelMax: 20, proximoCusto: 68, producaoPorHora: 45 },
+          { id: "adega", nivel: 20, nivelMax: 20, proximoCusto: null, producaoPorHora: 600 },
+        ],
+        funcionarios: [
+          {
+            id: "criado",
+            contratado: false,
+            custo: 120,
+            requisitoMelhoria: null,
+            requisitoNivel: null,
+            bonusProducaoPercentual: 15,
+            bonusReputacaoPorHora: 0,
+          },
+          {
+            id: "cozinheira",
+            contratado: false,
+            custo: 260,
+            requisitoMelhoria: "cozinha",
+            requisitoNivel: 2,
+            bonusProducaoPercentual: 25,
+            bonusReputacaoPorHora: 0,
+          },
+          {
+            id: "bardo",
+            contratado: false,
+            custo: 600,
+            requisitoMelhoria: "mesas",
+            requisitoNivel: 3,
+            bonusProducaoPercentual: 10,
+            bonusReputacaoPorHora: 2,
+          },
+        ],
+        receitas: [
+          {
+            id: "sopa_raizes",
+            desbloqueada: true,
+            requisitoCozinha: 1,
+            bonusProducaoPercentual: 5,
+          },
+          {
+            id: "ensopado_viajante",
+            desbloqueada: false,
+            requisitoCozinha: 3,
+            bonusProducaoPercentual: 5,
+          },
+          {
+            id: "assado_casa",
+            desbloqueada: false,
+            requisitoCozinha: 5,
+            bonusProducaoPercentual: 5,
+          },
+        ],
+        dia: "2027-01-02",
+        objetivos: [
+          {
+            id: "melhorias",
+            progresso: 1,
+            alvo: 2,
+            recompensaMf: 2000,
+            concluido: false,
+            resgatado: false,
+          },
+          {
+            id: "moedas",
+            progresso: 300,
+            alvo: 300,
+            recompensaMf: 2000,
+            concluido: true,
+            resgatado: false,
+          },
+          {
+            id: "reputacao",
+            progresso: 4,
+            alvo: 4,
+            recompensaMf: 1000,
+            concluido: true,
+            resgatado: true,
+          },
+        ],
+      }}
     />
   ),
 };

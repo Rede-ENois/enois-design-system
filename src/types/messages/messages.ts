@@ -76,6 +76,7 @@ import type { StudyPairsMessages } from "./study-pairs-messages.js";
 import type { SupportMessages } from "./support-messages.js";
 import type { SupportUsMessages } from "./support-us-messages.js";
 import type { TalentBankMessages } from "./talent-bank-messages.js";
+import type { TavernaMessages } from "./taverna-messages.js";
 import type { TermometroMessages } from "./termometro-messages.js";
 import type { TracoMessages } from "./traco-messages.js";
 import type { UiMessages } from "./ui-messages.js";
@@ -177,4 +178,5 @@ export type Messages = SanctionsMessages &
   TracoMessages &
   QuebraCabecaMessages &
   ParesMessages &
-  GatosMessages;
+  GatosMessages &
+  TavernaMessages;

@@ -78,6 +78,7 @@ import { studyPairsMessages } from "./defaults/study-pairs.js";
 import { supportUsMessages } from "./defaults/support-us.js";
 import { supportMessages } from "./defaults/support.js";
 import { talentBankMessages } from "./defaults/talent-bank.js";
+import { tavernaMessages } from "./defaults/taverna.js";
 import { termometroMessages } from "./defaults/termometro.js";
 import { tracoMessages } from "./defaults/traco.js";
 import { uiMessages } from "./defaults/ui.js";
@@ -174,4 +175,5 @@ export const defaultMessages: Messages = {
   ...quebraCabecaMessages,
   ...paresMessages,
   ...gatosMessages,
+  ...tavernaMessages,
 };
