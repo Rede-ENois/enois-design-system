@@ -21,6 +21,7 @@ export { QuebraCabeca } from "./quebra-cabeca/quebra-cabeca.js";
 export { TavernaIdle } from "./taverna/taverna.js";
 export { MinaIdle } from "./mina/mina.js";
 export { CronicasRpg } from "./cronicas/cronicas.js";
+export { FortalezaDefense } from "./fortaleza/fortaleza.js";
 export { ExperienciasFicha } from "./experiencias-ficha/experiencias-ficha.js";
 export { ExperienciasHub } from "./experiencias-hub/experiencias-hub.js";
 export { ExperienciasLoja } from "./experiencias-loja/experiencias-loja.js";
@@ -713,3 +714,56 @@ export type { CronicasState } from "../../types/domain/games/cronicas-state.js";
 export type { CronicasVeneno } from "../../types/domain/games/cronicas-veneno.js";
 export type { CronicasZona } from "../../types/domain/games/cronicas-zona.js";
 export type { CronicasZonaId } from "../../types/domain/games/cronicas-zona-id.js";
+export {
+  FORTALEZA_COLUNAS,
+  FORTALEZA_CONQUISTAS_IDS,
+  FORTALEZA_DIFICULDADES,
+  FORTALEZA_LINHAS,
+  FORTALEZA_MAPAS_IDS,
+  FORTALEZA_MAX_TORRES,
+  FORTALEZA_TICK_MS,
+  FORTALEZA_TORRES,
+  celulaNoCaminho,
+  celulasNoAlcance,
+  contarEventos,
+  mapaState,
+  ordemEspecializacoes,
+  percentualOnda,
+  percentualVida,
+  podeIniciarDesafio,
+  podeResgatarDesafio,
+  statusConstrucao,
+  torreCatalogo,
+  torreNaCelula,
+} from "../../lib/games/fortaleza.js";
+export type { FortalezaActionKey } from "../../types/domain/games/fortaleza-action-key.js";
+export type { FortalezaBattleProps } from "../../types/domain/games/fortaleza-battle-props.js";
+export type { FortalezaCelula } from "../../types/domain/games/fortaleza-celula.js";
+export type { FortalezaConquista } from "../../types/domain/games/fortaleza-conquista.js";
+export type { FortalezaConquistaId } from "../../types/domain/games/fortaleza-conquista-id.js";
+export type { FortalezaConstrucaoStatus } from "../../types/domain/games/fortaleza-construcao-status.js";
+export type { FortalezaDesafio } from "../../types/domain/games/fortaleza-desafio.js";
+export type { FortalezaDificuldadeId } from "../../types/domain/games/fortaleza-dificuldade-id.js";
+export type { FortalezaEspecInfo } from "../../types/domain/games/fortaleza-espec-info.js";
+export type { FortalezaEspecializacaoId } from "../../types/domain/games/fortaleza-especializacao-id.js";
+export type { FortalezaEvento } from "../../types/domain/games/fortaleza-evento.js";
+export type { FortalezaEventoTipo } from "../../types/domain/games/fortaleza-evento-tipo.js";
+export type { FortalezaInimigoId } from "../../types/domain/games/fortaleza-inimigo-id.js";
+export type { FortalezaLobbyProps } from "../../types/domain/games/fortaleza-lobby-props.js";
+export type { FortalezaMapa } from "../../types/domain/games/fortaleza-mapa.js";
+export type { FortalezaMapaId } from "../../types/domain/games/fortaleza-mapa-id.js";
+export type { FortalezaModo } from "../../types/domain/games/fortaleza-modo.js";
+export type { FortalezaPartida } from "../../types/domain/games/fortaleza-partida.js";
+export type { FortalezaProps } from "../../types/domain/games/fortaleza-props.js";
+export type { FortalezaRanking } from "../../types/domain/games/fortaleza-ranking.js";
+export type { FortalezaRankingEntry } from "../../types/domain/games/fortaleza-ranking-entry.js";
+export type { FortalezaRelatorio } from "../../types/domain/games/fortaleza-relatorio.js";
+export type { FortalezaReportProps } from "../../types/domain/games/fortaleza-report-props.js";
+export type { FortalezaSituacao } from "../../types/domain/games/fortaleza-situacao.js";
+export type { FortalezaSoundName } from "../../types/domain/games/fortaleza-sound-name.js";
+export type { FortalezaState } from "../../types/domain/games/fortaleza-state.js";
+export type { FortalezaTipoDano } from "../../types/domain/games/fortaleza-tipo-dano.js";
+export type { FortalezaTorre } from "../../types/domain/games/fortaleza-torre.js";
+export type { FortalezaTorreCatalogo } from "../../types/domain/games/fortaleza-torre-catalogo.js";
+export type { FortalezaTorreId } from "../../types/domain/games/fortaleza-torre-id.js";
+export type { FortalezaUltimoResultado } from "../../types/domain/games/fortaleza-ultimo-resultado.js";
