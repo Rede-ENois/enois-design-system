@@ -21,4 +21,6 @@ export type DesviaProps = {
   onRunStarted: () => void | Promise<void>;
   onRunFinished: (result: DesviaRunResult) => void;
   onRetryReward: () => void;
+  /** Draws the physical hitbox circles over the ship and meteors (visual debugging). */
+  debugHitboxes?: boolean;
 };

@@ -111,13 +111,44 @@ describe("view do Desvia", () => {
     now = 1_100;
     act(() => pendingFrame!(now));
     expect(Number(board.dataset.shipX)).toBeLessThan(0.5);
+
+    // Aceleração suave: 100 ms depois ainda está longe da velocidade máxima (2,1 antigas).
+    const afterFirstMove = Number(board.dataset.shipX);
+    now = 1_116;
+    act(() => pendingFrame!(now));
+    const secondMove = afterFirstMove - Number(board.dataset.shipX);
+    expect(secondMove).toBeGreaterThan(0);
+    expect(secondMove).toBeLessThan(0.08);
+
+    // Vertical: ArrowDown desce a altura da nave dentro da faixa jogável.
     act(() => {
-      window.dispatchEvent(new KeyboardEvent("keyup", { key: "ArrowLeft" }));
+      window.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowDown" }));
     });
-    const stoppedX = board.dataset.shipX;
     now = 1_200;
     act(() => pendingFrame!(now));
-    expect(board.dataset.shipX).toBe(stoppedX);
+    expect(Number(board.dataset.shipY)).toBeGreaterThan(0.84);
+    act(() => {
+      window.dispatchEvent(new KeyboardEvent("keydown", { key: "s" }));
+      window.dispatchEvent(new KeyboardEvent("keyup", { key: "s" }));
+    });
+
+    act(() => {
+      window.dispatchEvent(new KeyboardEvent("keyup", { key: "ArrowLeft" }));
+      window.dispatchEvent(new KeyboardEvent("keyup", { key: "ArrowDown" }));
+    });
+    const stoppedX = board.dataset.shipX;
+    // Freia suavemente: ainda desliza um pouco antes de parar de vez.
+    now = 1_216;
+    act(() => pendingFrame!(now));
+    expect(Number(board.dataset.shipX)).toBeLessThanOrEqual(Number(stoppedX));
+    for (let frame = 0; frame < 30; frame += 1) {
+      now += 16;
+      act(() => pendingFrame!(now));
+    }
+    const settledX = board.dataset.shipX;
+    now += 16;
+    act(() => pendingFrame!(now));
+    expect(board.dataset.shipX).toBe(settledX);
 
     vi.spyOn(board, "getBoundingClientRect").mockReturnValue({
       x: 0,
@@ -131,9 +162,20 @@ describe("view do Desvia", () => {
       toJSON: () => ({}),
     });
     act(() => {
-      board.dispatchEvent(new MouseEvent("pointermove", { bubbles: true, clientX: 320 }));
+      board.dispatchEvent(
+        new MouseEvent("pointermove", { bubbles: true, clientX: 320, clientY: 308 }),
+      );
     });
     expect(board.dataset.shipX).toBe("0.800");
+    expect(board.dataset.shipY).toBe("0.700");
+  });
+
+  it("mostra as hitboxes de debug e expõe a altura da nave", () => {
+    render(baseProps({ debugHitboxes: true }));
+    act(() => byTestId("desvia-start")!.click());
+    const board = byTestId("desvia-board")!;
+    expect(board.dataset.shipY).toBe("0.840");
+    expect(byTestId("desvia-hitbox-ship")).not.toBeNull();
   });
 
   it("pega estrela, bate três vezes e mostra resumo, recompensa, perda e reinício", () => {

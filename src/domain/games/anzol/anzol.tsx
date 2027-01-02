@@ -84,6 +84,7 @@ export function Anzol({
   const callbacksRef = useRef({ onRunStarted, onRunFinished });
   const finishReportedRef = useRef(false);
   const bestAtStartRef = useRef(bestScore);
+  const boardRef = useRef<HTMLDivElement | null>(null);
   const [floats, setFloats] = useState<
     Array<{
       id: number;
@@ -256,7 +257,7 @@ export function Anzol({
   const hookFish = useCallback(() => {
     if (stateRef.current.status !== "playing") return;
     const now = performance.now();
-    applyResult(hookAnzol(stateRef.current, now, rngRef.current));
+    applyResult(hookAnzol(stateRef.current, now, rngRef.current, boardRef.current?.clientWidth));
   }, [applyResult]);
 
   const finishRun = useCallback(() => {
@@ -477,6 +478,7 @@ export function Anzol({
 
           <div className="relative mx-auto mt-4 w-full max-w-[500px]">
             <div
+              ref={boardRef}
               role="application"
               tabIndex={0}
               aria-label={messages.arenaLabel}

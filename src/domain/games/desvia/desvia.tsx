@@ -18,8 +18,11 @@ import {
 
 import { createDesviaSound } from "../../../lib/games/desvia-sound.js";
 import {
+  DESVIA_FAST_METEOR_HITBOX_RADIUS_PX,
   DESVIA_MAX_MISTAKES,
+  DESVIA_METEOR_HITBOX_RADIUS_PX,
   DESVIA_ROUTE_MS,
+  DESVIA_SHIP_HITBOX_RADIUS_PX,
   DESVIA_SHIP_Y,
   finishDesvia,
   idleDesvia,
@@ -27,6 +30,7 @@ import {
   resultOfDesvia,
   startDesvia,
   steerDesvia,
+  steerDesviaY,
   tickDesvia,
 } from "../../../lib/games/desvia.js";
 import { cn } from "../../../lib/utils.js";
@@ -74,6 +78,7 @@ export function Desvia({
   onRunStarted,
   onRunFinished,
   onRetryReward,
+  debugHitboxes = false,
 }: DesviaProps) {
   const messages = useMessages().desvia;
   const [state, setState] = useState<DesviaState>(() => idleDesvia());
@@ -85,6 +90,7 @@ export function Desvia({
   const finishReportedRef = useRef(false);
   const bestAtStartRef = useRef(bestScore);
   const keysRef = useRef<Set<string>>(new Set());
+  const boardRef = useRef<HTMLDivElement | null>(null);
   const [floats, setFloats] = useState<
     Array<{
       id: number;
@@ -207,7 +213,15 @@ export function Desvia({
     let frame = 0;
     const loop = () => {
       const now = performance.now();
-      const result = tickDesvia(stateRef.current, now, rngRef.current);
+      const board = boardRef.current;
+      const width = board?.clientWidth ?? 0;
+      const height = board?.clientHeight ?? 0;
+      const result = tickDesvia(
+        stateRef.current,
+        now,
+        rngRef.current,
+        width > 0 && height > 0 ? { width, height } : undefined,
+      );
       if (result.state !== stateRef.current) applyResult(result);
       if (stateRef.current.status === "playing") {
         frame = window.requestAnimationFrame(loop);
@@ -260,11 +274,15 @@ export function Desvia({
     launch();
   }, [bestScore, sound]);
 
-  const moveShipTo = useCallback((clientX: number, target: HTMLElement) => {
+  const moveShipTo = useCallback((clientX: number, clientY: number, target: HTMLElement) => {
     if (stateRef.current.status !== "playing") return;
     const rect = target.getBoundingClientRect();
-    if (rect.width <= 0) return;
-    const next = pointDesvia(stateRef.current, (clientX - rect.left) / rect.width);
+    if (rect.width <= 0 || rect.height <= 0) return;
+    const next = pointDesvia(
+      stateRef.current,
+      (clientX - rect.left) / rect.width,
+      (clientY - rect.top) / rect.height,
+    );
     if (next !== stateRef.current) {
       stateRef.current = next;
       setState(next);
@@ -304,8 +322,12 @@ export function Desvia({
       if (stateRef.current.status !== "playing") return;
       const left = keys.has("ArrowLeft") || keys.has("a") || keys.has("A");
       const right = keys.has("ArrowRight") || keys.has("d") || keys.has("D");
+      const up = keys.has("ArrowUp") || keys.has("w") || keys.has("W");
+      const down = keys.has("ArrowDown") || keys.has("s") || keys.has("S");
       const direction: -1 | 0 | 1 = left && !right ? -1 : right && !left ? 1 : 0;
-      const next = steerDesvia(stateRef.current, direction);
+      const vertical: -1 | 0 | 1 = up && !down ? -1 : down && !up ? 1 : 0;
+      let next = steerDesvia(stateRef.current, direction);
+      next = steerDesviaY(next, vertical);
       if (next !== stateRef.current) {
         stateRef.current = next;
         setState(next);
@@ -324,10 +346,16 @@ export function Desvia({
       if (
         key !== "ArrowLeft" &&
         key !== "ArrowRight" &&
+        key !== "ArrowUp" &&
+        key !== "ArrowDown" &&
         key !== "a" &&
         key !== "A" &&
         key !== "d" &&
-        key !== "D"
+        key !== "D" &&
+        key !== "w" &&
+        key !== "W" &&
+        key !== "s" &&
+        key !== "S"
       ) {
         return;
       }
@@ -357,6 +385,7 @@ export function Desvia({
     };
   }, []);
 
+  const shipY = state.shipY ?? DESVIA_SHIP_Y;
   const elapsedMs =
     state.status === "playing"
       ? Math.min(DESVIA_ROUTE_MS, Math.max(0, state.lastTickAt - state.startedAt))
@@ -541,6 +570,7 @@ export function Desvia({
 
           <div className="relative mx-auto mt-4 w-full max-w-[500px]">
             <div
+              ref={boardRef}
               role="application"
               tabIndex={0}
               aria-label={messages.arenaLabel}
@@ -550,9 +580,14 @@ export function Desvia({
               data-stars={state.stars}
               data-near-misses={state.nearMisses}
               data-ship-x={state.shipX.toFixed(3)}
+              data-ship-y={shipY.toFixed(3)}
               data-finish-reason={state.finishReason ?? ""}
-              onPointerDown={(event) => moveShipTo(event.clientX, event.currentTarget)}
-              onPointerMove={(event) => moveShipTo(event.clientX, event.currentTarget)}
+              onPointerDown={(event) =>
+                moveShipTo(event.clientX, event.clientY, event.currentTarget)
+              }
+              onPointerMove={(event) =>
+                moveShipTo(event.clientX, event.clientY, event.currentTarget)
+              }
               className={cn(
                 "desvia-arena relative h-[400px] w-full touch-none select-none overflow-hidden rounded-2xl border-2 border-border bg-card outline-none focus-visible:ring-2 focus-visible:ring-primary sm:h-[460px]",
                 state.status === "playing" && "cursor-pointer",
@@ -598,9 +633,24 @@ export function Desvia({
                     style={{
                       "--desvia-x": `${entity.x * 100}%`,
                       "--desvia-y": `${entity.y * 100}%`,
+                      "--desvia-hitbox-size": `${
+                        (entity.fast
+                          ? DESVIA_FAST_METEOR_HITBOX_RADIUS_PX
+                          : DESVIA_METEOR_HITBOX_RADIUS_PX) * 2
+                      }px`,
                     }}
                   >
                     <span className="desvia-meteor-core" />
+                    {debugHitboxes ? (
+                      <span
+                        data-testid="desvia-hitbox-meteor"
+                        aria-hidden="true"
+                        className={cn(
+                          "desvia-hitbox desvia-hitbox-meteor",
+                          entity.fast && "desvia-hitbox-fast",
+                        )}
+                      />
+                    ) : null}
                   </span>
                 ),
               )}
@@ -615,12 +665,25 @@ export function Desvia({
                 )}
                 style={{
                   "--desvia-x": `${state.shipX * 100}%`,
-                  "--desvia-y": `${DESVIA_SHIP_Y * 100}%`,
+                  "--desvia-y": `${shipY * 100}%`,
                 }}
               >
                 <span className="desvia-thruster" />
                 <Rocket className="relative h-9 w-9 -rotate-45 text-primary drop-shadow-lg" />
               </span>
+
+              {debugHitboxes ? (
+                <span
+                  data-testid="desvia-hitbox-ship"
+                  aria-hidden="true"
+                  className="desvia-hitbox desvia-hitbox-ship"
+                  style={{
+                    "--desvia-x": `${state.shipX * 100}%`,
+                    "--desvia-y": `${shipY * 100}%`,
+                    "--desvia-hitbox-size": `${DESVIA_SHIP_HITBOX_RADIUS_PX * 2}px`,
+                  }}
+                />
+              ) : null}
 
               {floats.map((float) => (
                 <span

@@ -5,10 +5,12 @@ import type { AnzolState } from "../../types/domain/games/anzol-state.js";
 
 import {
   ANZOL_FIRST_SPAWN_MS,
+  ANZOL_GOOD_WINDOW_PX,
   ANZOL_HOOK_X,
   ANZOL_MAX_MISTAKES,
   ANZOL_MAX_SCORE,
-  ANZOL_PERFECT_WINDOW,
+  ANZOL_PERFECT_WINDOW_PX,
+  ANZOL_REFERENCE_WIDTH_PX,
   accuracyOfAnzol,
   anzolSpeedScale,
   createAnzolRng,
@@ -138,13 +140,46 @@ describe("motor do Anzol", () => {
       lastTickAt: NOW + 900,
     });
     const fast = hookAnzol(fastState, NOW + 900, rng);
-    const perfectEdge = ANZOL_HOOK_X + ANZOL_PERFECT_WINDOW;
+    const perfectEdge = ANZOL_HOOK_X + (ANZOL_PERFECT_WINDOW_PX - 1) / ANZOL_REFERENCE_WIDTH_PX;
     expect(fast.events[0]).toMatchObject({ species: "fast", perfect: true, combo: 3 });
     expect(fast.state.score).toBe(90 + 340 + 200 + 30);
     const edgeState = withEntity(fast.state, "common", perfectEdge, {
       lastTickAt: NOW + 1_200,
     });
     expect(hookAnzol(edgeState, NOW + 1_200, rng).events[0]).toMatchObject({ perfect: true });
+  });
+
+  it("usa janelas de fisga em pixels, iguais em qualquer largura de arena", () => {
+    const rng = createAnzolRng(29);
+    const base = startAnzol(NOW, rng);
+    const width = ANZOL_REFERENCE_WIDTH_PX;
+    const goodEdge = ANZOL_HOOK_X + (ANZOL_GOOD_WINDOW_PX - 0.5) / width;
+    const goodOut = ANZOL_HOOK_X + (ANZOL_GOOD_WINDOW_PX + 0.5) / width;
+    const perfectEdge = ANZOL_HOOK_X + (ANZOL_PERFECT_WINDOW_PX - 0.5) / width;
+    const perfectOut = ANZOL_HOOK_X + (ANZOL_PERFECT_WINDOW_PX + 0.5) / width;
+
+    const good = hookAnzol(withEntity(base, "common", goodEdge), NOW, rng, width);
+    expect(good.events[0]).toMatchObject({ type: "catch", perfect: false });
+    const fail = hookAnzol(withEntity(base, "common", goodOut), NOW, rng, width);
+    expect(fail.events[0]).toMatchObject({ type: "miss", reason: "empty" });
+    const perfect = hookAnzol(withEntity(base, "common", perfectEdge), NOW, rng, width);
+    expect(perfect.events[0]).toMatchObject({ type: "catch", perfect: true });
+    const almost = hookAnzol(withEntity(base, "common", perfectOut), NOW, rng, width);
+    expect(almost.events[0]).toMatchObject({ type: "catch", perfect: false });
+
+    // Mesma posição normalizada tem resultado físico coerente: 0,04 da largura são 20 px numa
+    // arena de 500 px (bate) e 40 px numa de 1000 px (fora da janela de 38 px).
+    const normalized = ANZOL_HOOK_X + 0.04;
+    expect(
+      hookAnzol(withEntity(base, "common", normalized), NOW, rng, 500).events[0],
+    ).toMatchObject({ type: "catch" });
+    expect(
+      hookAnzol(withEntity(base, "common", normalized), NOW, rng, 1_000).events[0],
+    ).toMatchObject({ type: "miss", reason: "empty" });
+    // Sem largura informada, usa a arena de referência (500 px).
+    expect(hookAnzol(withEntity(base, "common", goodEdge), NOW, rng).events[0]).toMatchObject({
+      type: "catch",
+    });
   });
 
   it("lixo fisgado ou peixe fora da janela contam erro e limpam a entidade", () => {

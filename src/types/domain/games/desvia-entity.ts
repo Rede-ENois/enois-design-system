@@ -11,6 +11,8 @@ export type DesviaEntity = {
   x: number;
   y: number;
   speed: number;
+  /** Horizontal drift in arena widths per second; optional diagonal meteors bounce inside the arena. */
+  drift?: number;
   fast: boolean;
   resolved: boolean;
   spawnedAt: number;

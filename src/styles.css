@@ -5723,7 +5723,7 @@ html[data-batata] .profile-scope {
   position: absolute;
   left: 50%;
   top: 50%;
-  width: 22%;
+  width: 84px;
   aspect-ratio: 1;
   z-index: 2;
   display: grid;
@@ -5906,6 +5906,28 @@ html[data-batata] .profile-scope {
 
 .desvia-ship-hit {
   filter: drop-shadow(0 0 10px color-mix(in oklab, var(--destructive) 80%, transparent));
+}
+
+.desvia-hitbox {
+  position: absolute;
+  left: var(--desvia-x, 50%);
+  top: var(--desvia-y, 50%);
+  width: var(--desvia-hitbox-size, 20px);
+  height: var(--desvia-hitbox-size, 20px);
+  transform: translate(-50%, -50%);
+  border-radius: 9999px;
+  border: 1.5px dashed color-mix(in oklab, var(--primary) 90%, transparent);
+  background: color-mix(in oklab, var(--primary) 14%, transparent);
+  pointer-events: none;
+  z-index: 7;
+}
+
+.desvia-hitbox-meteor {
+  left: 50%;
+  top: 50%;
+  border-color: color-mix(in oklab, var(--destructive) 90%, transparent);
+  background: color-mix(in oklab, var(--destructive) 14%, transparent);
+  z-index: 2;
 }
 
 .desvia-meteor {
