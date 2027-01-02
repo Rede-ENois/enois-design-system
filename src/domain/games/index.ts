@@ -19,6 +19,7 @@ export { Balanca } from "./balanca/balanca.js";
 export { Traco } from "./traco/traco.js";
 export { QuebraCabeca } from "./quebra-cabeca/quebra-cabeca.js";
 export { TavernaIdle } from "./taverna/taverna.js";
+export { MinaIdle } from "./mina/mina.js";
 export { ExperienciasFicha } from "./experiencias-ficha/experiencias-ficha.js";
 export { ExperienciasHub } from "./experiencias-hub/experiencias-hub.js";
 export { ExperienciasLoja } from "./experiencias-loja/experiencias-loja.js";
@@ -620,4 +621,34 @@ export type { TavernaReceita } from "../../types/domain/games/taverna-receita.js
 export type { TavernaReceitaId } from "../../types/domain/games/taverna-receita-id.js";
 export type { TavernaState } from "../../types/domain/games/taverna-state.js";
 export type { ExperienciasLojaItem } from "../../types/domain/games/experiencias-loja-item.js";
+export {
+  MINA_INTERVALO_CHEFE,
+  MINA_MAX_CLIQUES,
+  MINA_MAX_OFFLINE_MS,
+  MINA_MAX_RELIQUIAS,
+  MINA_MS_PER_HOUR,
+  chefeMaxHpMina,
+  cliquesParaQuebrarChefe,
+  cristaisChefeMina,
+  custoMelhoriaMina,
+  custoProfundidadeMina,
+  ehChefeMina,
+  percentualMina,
+  poderPorCliqueMina,
+  previewMina,
+  proximaProfundidadeMina,
+  reliquiaIdMina,
+  vidaChefePercentual,
+} from "../../lib/games/mina.js";
 export type { ExperienciasLojaProps } from "../../types/domain/games/experiencias-loja-props.js";
+export type { MinaActionKey } from "../../types/domain/games/mina-action-key.js";
+export type { MinaImprovementsProps } from "../../types/domain/games/mina-improvements-props.js";
+export type { MinaMarco } from "../../types/domain/games/mina-marco.js";
+export type { MinaMarcoId } from "../../types/domain/games/mina-marco-id.js";
+export type { MinaMelhoria } from "../../types/domain/games/mina-melhoria.js";
+export type { MinaMelhoriaId } from "../../types/domain/games/mina-melhoria-id.js";
+export type { MinaMilestonesProps } from "../../types/domain/games/mina-milestones-props.js";
+export type { MinaPreview } from "../../types/domain/games/mina-preview.js";
+export type { MinaProps } from "../../types/domain/games/mina-props.js";
+export type { MinaSoundName } from "../../types/domain/games/mina-sound-name.js";
+export type { MinaState } from "../../types/domain/games/mina-state.js";

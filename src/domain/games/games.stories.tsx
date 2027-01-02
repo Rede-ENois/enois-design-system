@@ -15,6 +15,7 @@ import { GameDetail } from "./game-detail.js";
 import { GamePlayer } from "./game-player.js";
 import { GameReviewsSection } from "./game-reviews-section.js";
 import { GameStatsLine } from "./game-stats-line.js";
+import { MinaIdle } from "./mina/mina.js";
 import { TavernaIdle } from "./taverna/taverna.js";
 import { TodayGamesCard } from "./today-games-card.js";
 
@@ -534,6 +535,110 @@ export const Loja: StoryObj = {
           owned: true,
         },
       ]}
+    />
+  ),
+};
+
+export const Mina: StoryObj = {
+  render: () => (
+    <MinaIdle
+      loading={false}
+      loadError={false}
+      onRetryLoad={noop}
+      pendingAction={null}
+      actionError={null}
+      soundEnabled
+      onToggleSound={noop}
+      backHref="#"
+      walletHref="#"
+      walletLabel="12 faíscas 345 fagulhas"
+      onMine={noop}
+      onHitBoss={noop}
+      onImprove={noop}
+      onDig={noop}
+      onClaim={noop}
+      state={{
+        game: "mina",
+        version: 3,
+        servidorEm: 1_700_000_000_000,
+        ultimaSincronizacao: 1_700_000_000_000,
+        minerio: 100,
+        minerioPorHora: 180,
+        cristais: 1,
+        profundidade: 4,
+        profundidadeMax: 50,
+        poderPorClique: 2,
+        bonusPercentual: 105,
+        producaoLimitadaOffline: false,
+        chefeHp: 75,
+        chefeMaxHp: 125,
+        melhorias: [
+          {
+            id: "picareta",
+            nivel: 2,
+            nivelMax: 20,
+            proximoCusto: 23,
+            usaCristais: false,
+            desbloqueada: true,
+            requisitoProfundidade: 0,
+            producaoPorHora: 0,
+          },
+          {
+            id: "aprendiz",
+            nivel: 1,
+            nivelMax: 25,
+            proximoCusto: 47,
+            usaCristais: false,
+            desbloqueada: true,
+            requisitoProfundidade: 0,
+            producaoPorHora: 180,
+          },
+          {
+            id: "duende",
+            nivel: 0,
+            nivelMax: 15,
+            proximoCusto: 300,
+            usaCristais: false,
+            desbloqueada: false,
+            requisitoProfundidade: 5,
+            producaoPorHora: 0,
+          },
+          {
+            id: "forja",
+            nivel: 0,
+            nivelMax: 10,
+            proximoCusto: 1,
+            usaCristais: true,
+            desbloqueada: true,
+            requisitoProfundidade: 0,
+            producaoPorHora: 0,
+          },
+        ],
+        reliquias: ["reliquia_5"],
+        marcos: [
+          {
+            id: "profundidade_5",
+            profundidade: 5,
+            recompensaMf: 2000,
+            alcancado: true,
+            resgatado: false,
+          },
+          {
+            id: "profundidade_10",
+            profundidade: 10,
+            recompensaMf: 3000,
+            alcancado: false,
+            resgatado: false,
+          },
+          {
+            id: "profundidade_20",
+            profundidade: 20,
+            recompensaMf: 5000,
+            alcancado: false,
+            resgatado: true,
+          },
+        ],
+      }}
     />
   ),
 };
