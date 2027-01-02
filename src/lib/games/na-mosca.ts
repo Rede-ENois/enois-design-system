@@ -7,6 +7,8 @@ import type { NaMoscaState } from "../../types/domain/games/na-mosca-state.js";
 
 /** Partida infinita: sem tempo limite, sem vidas; só encerra quando a pessoa manda. */
 export const NA_MOSCA_MAX_SCORE = 50_000;
+/** Teto por quadro: 250 ms como no Desvia, para 4–120 FPS jogarem no mesmo ritmo. */
+export const NA_MOSCA_MAX_FRAME_MS = 250;
 
 /** A partir daqui aparecem vespas; a dificuldade sobe de forma assintótica ao longo do tempo. */
 const WASP_START_MS = 8_000;
@@ -225,7 +227,7 @@ export function tickNaMosca(
   rng: NaMoscaRng,
 ): { state: NaMoscaState; events: NaMoscaEvent[] } {
   if (state.status !== "playing") return { state, events: [] };
-  const dtMs = clamp(now - state.lastTickAt, 0, 120);
+  const dtMs = clamp(now - state.lastTickAt, 0, NA_MOSCA_MAX_FRAME_MS);
   const fly = state.fly ? moveFly(state.fly, dtMs, now, rng) : null;
   if (fly && now >= fly.expiresAt) {
     const escaped = fly;

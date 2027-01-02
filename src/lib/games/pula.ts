@@ -36,7 +36,7 @@ export const PULA_BIRD_H = 0.055;
 export const PULA_BIRD_Y = 0.6;
 export const PULA_COIN_SIZE = 0.05;
 
-const MAX_FRAME_MS = 100;
+const MAX_FRAME_MS = 250;
 const SUBSTEP_MS = 16;
 
 function clamp(value: number, min: number, max: number): number {

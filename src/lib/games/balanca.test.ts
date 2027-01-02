@@ -228,4 +228,13 @@ describe("motor da Balança", () => {
     });
     expect(finishBalanca(manual.state, NOW + 100).state).toBe(manual.state);
   });
+
+  it("teclado move o apoio por quadro de até 250 ms, igual a passos curtos", () => {
+    const state = startBalanca(NOW, createBalancaRng(1));
+    const big = nudgeFulcrum(state, 1, 250);
+    const small = nudgeFulcrum(nudgeFulcrum(state, 1, 125), 1, 125);
+    expect(big.fulcrum).toBeCloseTo(small.fulcrum, 10);
+    const capped = nudgeFulcrum(state, 1, 1_000);
+    expect(capped.fulcrum).toBeCloseTo(big.fulcrum, 10);
+  });
 });

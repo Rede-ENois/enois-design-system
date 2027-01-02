@@ -192,4 +192,26 @@ describe("motor do Empilha", () => {
     expect(fromRight.direction).toBe(-1);
     expect(fromRight.movingX).toBeCloseTo(1 - EMPILHA_START_WIDTH / 2, 5);
   });
+
+  it("um quadro de 250 ms move o bloco igual a passos curtos (independente de FPS)", () => {
+    const rngBig = createEmpilhaRng(11);
+    const big = tickEmpilha(startEmpilha(NOW, rngBig), NOW + 250, rngBig);
+    const rngSmall = createEmpilhaRng(11);
+    let small = startEmpilha(NOW, rngSmall);
+    for (let passo = 1; passo <= 25; passo += 1) {
+      small = tickEmpilha(small, NOW + passo * 10, rngSmall).state;
+    }
+    expect(big.state.movingX).toBeCloseTo(small.movingX, 10);
+    expect(big.state.direction).toBe(small.direction);
+    const capped = tickEmpilha(
+      startEmpilha(NOW, createEmpilhaRng(11)),
+      NOW + 1_000,
+      createEmpilhaRng(11),
+    );
+    expect(capped.state.movingX).toBeCloseTo(
+      tickEmpilha(startEmpilha(NOW, createEmpilhaRng(11)), NOW + 250, createEmpilhaRng(11)).state
+        .movingX,
+      10,
+    );
+  });
 });

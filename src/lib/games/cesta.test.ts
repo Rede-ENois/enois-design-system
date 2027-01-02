@@ -227,4 +227,17 @@ describe("motor do Cesta", () => {
     expect(last.x > 1.08 || last.y > 1.05 || last.x < -0.08).toBe(true);
     expect(cestaTrajectory(0, 0, 0.5)).toEqual([]);
   });
+
+  it("um quadro de 250 ms avança a bola igual a passos de 10 ms (independente de FPS)", () => {
+    const started = startCesta(NOW, createCestaRng(3));
+    const shot = shootCesta(started, NOW).state;
+    const big = tickCesta(shot, NOW + 250);
+    let small = shot;
+    for (let passo = 1; passo <= 25; passo += 1) {
+      small = tickCesta(small, NOW + passo * 10).state;
+    }
+    expect(big.state.ballX).toBeCloseTo(small.ballX, 2);
+    expect(big.state.ballY).toBeCloseTo(small.ballY, 2);
+    expect(big.state.flying).toBe(true);
+  });
 });

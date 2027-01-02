@@ -211,4 +211,17 @@ describe("motor do Pula", () => {
     expect(first.entities.some((item) => item.kind === "coin")).toBe(true);
     expect(first.entities.every((item) => item.x <= 1.08)).toBe(true);
   });
+
+  it("um quadro de 250 ms avança o pulo igual a passos de 10 ms (independente de FPS)", () => {
+    const rng = createPulaRng(3);
+    const jumped = jumpPula(playingState()).state;
+    const big = tickPula(jumped, NOW + 250, rng);
+    let small = jumped;
+    for (let passo = 1; passo <= 25; passo += 1) {
+      small = tickPula(small, NOW + passo * 10, rng).state;
+    }
+    expect(big.state.playerY).toBeCloseTo(small.playerY, 2);
+    expect(big.state.vy).toBeCloseTo(small.vy, 2);
+    expect(big.state.grounded).toBe(small.grounded);
+  });
 });

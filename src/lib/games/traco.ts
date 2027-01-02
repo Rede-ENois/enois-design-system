@@ -26,7 +26,7 @@ export const TRACO_REST_SPEED = 0.12;
 export const TRACO_REST_MS = 900;
 export const TRACO_WALL_RESTITUTION = 0.15;
 
-const MAX_FRAME_MS = 100;
+const MAX_FRAME_MS = 250;
 const SUBSTEP_MS = 8;
 const POINT_MARGIN = 0.02;
 

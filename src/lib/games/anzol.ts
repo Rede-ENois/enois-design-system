@@ -24,6 +24,8 @@ export const ANZOL_REFERENCE_WIDTH_PX = 500;
 export const ANZOL_GOOD_WINDOW = 0.085;
 export const ANZOL_PERFECT_WINDOW = 0.032;
 export const ANZOL_FIRST_SPAWN_MS = 350;
+/** Teto por quadro: 250 ms como no Desvia, para 4–120 FPS jogarem no mesmo ritmo. */
+export const ANZOL_MAX_FRAME_MS = 250;
 
 const SPAWN_EDGE_X = 1.12;
 const SPAWN_DELAY_BASE_MS = 560;
@@ -193,7 +195,13 @@ export function tickAnzol(
     if (now < state.nextSpawnAt) {
       return { state, events: [] };
     }
-    const entity = createEntity(state, now, rng);
+    const spawnedAt = state.nextSpawnAt;
+    const created = createEntity(state, spawnedAt, rng);
+    const advanceMs = clamp(now - spawnedAt, 0, ANZOL_MAX_FRAME_MS);
+    const entity =
+      advanceMs > 0
+        ? { ...created, x: created.x + created.direction * created.speed * (advanceMs / 1_000) }
+        : created;
     return {
       state: {
         ...state,
@@ -206,7 +214,7 @@ export function tickAnzol(
       events: [],
     };
   }
-  const dtMs = clamp(now - state.lastTickAt, 0, 120);
+  const dtMs = clamp(now - state.lastTickAt, 0, ANZOL_MAX_FRAME_MS);
   if (dtMs <= 0) return { state, events: [] };
   const entity = state.entity;
   const x = entity.x + entity.direction * entity.speed * (dtMs / 1_000);

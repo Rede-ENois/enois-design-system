@@ -34,7 +34,7 @@ export const LABIRINTO_START_ROW = 1;
 export const LABIRINTO_EXIT_COL = LABIRINTO_COLS - 2;
 export const LABIRINTO_EXIT_ROW = LABIRINTO_ROWS - 2;
 
-const MAX_FRAME_MS = 100;
+const MAX_FRAME_MS = 250;
 const SUBSTEP_MS = 8;
 
 /** Deterministic mulberry32 RNG for tests; the game itself uses Math.random. */

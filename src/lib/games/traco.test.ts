@@ -239,4 +239,17 @@ describe("motor do Traço", () => {
       }
     }
   });
+
+  it("um quadro de 250 ms avança a bola igual a passos de 10 ms (independente de FPS)", () => {
+    const rng = createTracoRng(7);
+    const launched = launchTraco(drawRamp(startTraco(NOW, rng)), NOW).state;
+    const big = tickTraco(launched, NOW + 250, rng);
+    let small = launched;
+    for (let passo = 1; passo <= 25; passo += 1) {
+      small = tickTraco(small, NOW + passo * 10, rng).state;
+    }
+    expect(big.state.ballX).toBeCloseTo(small.ballX, 2);
+    expect(big.state.ballY).toBeCloseTo(small.ballY, 2);
+    expect(big.state.flying).toBe(true);
+  });
 });
