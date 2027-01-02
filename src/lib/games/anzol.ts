@@ -13,6 +13,14 @@ import type { AnzolState } from "../../types/domain/games/anzol-state.js";
 export const ANZOL_MAX_SCORE = 10_000;
 export const ANZOL_MAX_MISTAKES = 3;
 export const ANZOL_HOOK_X = 0.5;
+/** Janelas de fisga em pixels CSS: o peixe tem 48 px de sprite e o anzol tem 84 px de diâmetro. */
+export const ANZOL_GOOD_WINDOW_PX = 38;
+export const ANZOL_PERFECT_WINDOW_PX = 14;
+export const ANZOL_REFERENCE_WIDTH_PX = 500;
+/**
+ * Frações antigas da largura da arena (mantidas por compatibilidade). Elas cresciam com a tela:
+ * no desktop o peixe era fisgado a até ~54 px do centro; a fisga agora usa as janelas em px.
+ */
 export const ANZOL_GOOD_WINDOW = 0.085;
 export const ANZOL_PERFECT_WINDOW = 0.032;
 export const ANZOL_FIRST_SPAWN_MS = 350;
@@ -229,6 +237,7 @@ export function hookAnzol(
   state: AnzolState,
   now: number,
   rng: AnzolRng,
+  arenaWidthPx?: number,
 ): { state: AnzolState; events: AnzolEvent[] } {
   const evolved = tickAnzol(state, now, rng);
   const current = evolved.state;
@@ -238,15 +247,19 @@ export function hookAnzol(
   if (!entity) {
     return missAndMaybeFinish(current, now, rng, "empty", ANZOL_HOOK_X, 0.5, events);
   }
-  const diff = Math.abs(entity.x - ANZOL_HOOK_X);
+  const width =
+    arenaWidthPx !== undefined && Number.isFinite(arenaWidthPx) && arenaWidthPx > 0
+      ? arenaWidthPx
+      : ANZOL_REFERENCE_WIDTH_PX;
+  const diffPx = Math.abs(entity.x - ANZOL_HOOK_X) * width;
   if (entity.species === "trash") {
-    const reason = diff <= ANZOL_GOOD_WINDOW + 1e-9 ? "trash" : "empty";
+    const reason = diffPx <= ANZOL_GOOD_WINDOW_PX + 1e-6 ? "trash" : "empty";
     return missAndMaybeFinish(current, now, rng, reason, entity.x, entity.y, events);
   }
-  if (diff > ANZOL_GOOD_WINDOW + 1e-9) {
+  if (diffPx > ANZOL_GOOD_WINDOW_PX + 1e-6) {
     return missAndMaybeFinish(current, now, rng, "empty", entity.x, entity.y, events);
   }
-  const perfect = diff <= ANZOL_PERFECT_WINDOW + 1e-9;
+  const perfect = diffPx <= ANZOL_PERFECT_WINDOW_PX + 1e-6;
   const points = SPECIES_POINTS[entity.species][perfect ? "perfect" : "good"];
   const combo = current.combo + 1;
   const total = Math.min(ANZOL_MAX_SCORE, current.score + points + Math.min(combo, 10) * 10);

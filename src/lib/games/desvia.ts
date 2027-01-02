@@ -1,35 +1,79 @@
+import type { DesviaArena } from "../../types/domain/games/desvia-arena.js";
 import type { DesviaEntity } from "../../types/domain/games/desvia-entity.js";
 import type { DesviaEvent } from "../../types/domain/games/desvia-event.js";
 import type { DesviaFinishReason } from "../../types/domain/games/desvia-finish-reason.js";
 import type { DesviaRng } from "../../types/domain/games/desvia-rng.js";
 import type { DesviaRunResult } from "../../types/domain/games/desvia-run-result.js";
 import type { DesviaState } from "../../types/domain/games/desvia-state.js";
+import type { DesviaWork } from "../../types/domain/games/desvia-work.js";
 
 /**
  * Desvia: pilote a nave para desviar dos meteoros e pegar estrelas ao longo de uma rota de 45 s.
  * A pontuação vem da distância percorrida, das estrelas e dos rasantes perigosos; cada batida
  * custa uma vida (até 3) e encerra a viagem na terceira. Sem tempo ocioso: a rota termina sozinha
  * em 45 s ou no botão Encerrar.
+ *
+ * Colisão: as hitboxes são círculos em pixels CSS, menores que os sprites (estilo bullet hell) e
+ * independentes da resolução da arena. O motor recebe as dimensões renderizadas da arena para
+ * converter as posições normalizadas em pixels; sem elas, usa a arena de referência 500×460.
+ *
+ * Movimento: 2D (horizontal e vertical) com velocidade limitada, aceleração/desaceleração
+ * exponenciais em delta time e diagonal normalizada (mesma velocidade em qualquer direção).
  */
 export const DESVIA_MAX_SCORE = 10_000;
 export const DESVIA_MAX_MISTAKES = 3;
 export const DESVIA_ROUTE_MS = 45_000;
 export const DESVIA_SHIP_Y = 0.84;
+export const DESVIA_SHIP_Y_MIN = 0.55;
+export const DESVIA_SHIP_Y_MAX = 0.92;
 export const DESVIA_SHIP_MARGIN = 0.08;
-export const DESVIA_SHIP_SPEED = 2.1;
+export const DESVIA_SHIP_SPEED = 0.92;
+export const DESVIA_SHIP_ACCEL_TAU_MS = 55;
+export const DESVIA_SHIP_BRAKE_TAU_MS = 40;
 export const DESVIA_DISTANCE_POINTS_PER_SEC = 16;
 export const DESVIA_STAR_POINTS = 60;
 export const DESVIA_NEAR_MISS_POINTS = 25;
-export const DESVIA_COLLISION_WIDTH = 0.095;
-export const DESVIA_NEAR_MISS_WIDTH = 0.2;
-export const DESVIA_STAR_CATCH_WIDTH = 0.11;
 export const DESVIA_HIT_INVULNERABLE_MS = 1_100;
 export const DESVIA_FIRST_METEOR_MS = 700;
 export const DESVIA_FIRST_STAR_MS = 1_500;
 
-const MAX_FRAME_MS = 120;
+/** Hitboxes físicas em pixels CSS (referência: sprites de 36 px da nave, 30 px e 24 px de meteoro). */
+export const DESVIA_SHIP_HITBOX_RADIUS_PX = 10;
+export const DESVIA_METEOR_HITBOX_RADIUS_PX = 11;
+export const DESVIA_FAST_METEOR_HITBOX_RADIUS_PX = 8;
+export const DESVIA_STAR_CATCH_RADIUS_PX = 14;
+export const DESVIA_NEAR_MISS_GAP_PX = 18;
+
+/** Tamanho usado quando a view ainda não mediu a arena (SSR, testes puros). */
+export const DESVIA_REFERENCE_WIDTH_PX = 500;
+export const DESVIA_REFERENCE_HEIGHT_PX = 460;
+
+export const DESVIA_MAX_FRAME_MS = 250;
+export const DESVIA_SUBSTEP_MS = 8;
+
+/**
+ * Valores antigos em fração da largura da arena. Ficam exportados por compatibilidade, mas não
+ * são mais usados na colisão: eles cresciam com a largura da tela e geravam batidas fantasmas no
+ * desktop. A colisão agora usa as hitboxes em pixels acima.
+ */
+export const DESVIA_COLLISION_WIDTH = 0.095;
+export const DESVIA_NEAR_MISS_WIDTH = 0.2;
+export const DESVIA_STAR_CATCH_WIDTH = 0.11;
+
 const METEOR_SPAWN_Y = -0.05;
 const ENTITY_OFF_Y = 1.12;
+const DRIFT_MIN_X = 0.06;
+const DRIFT_MAX_X = 0.94;
+const DRIFT_START_MS = 14_000;
+const DRIFT_CHANCE = 0.3;
+const FAST_START_MS = 10_000;
+const FAST_CHANCE = 0.22;
+const FAST_SPEED_MULT = 1.28;
+const SHIP_ACCEL_TAU_S = DESVIA_SHIP_ACCEL_TAU_MS / 1_000;
+const SHIP_BRAKE_TAU_S = DESVIA_SHIP_BRAKE_TAU_MS / 1_000;
+const SHIP_RADIUS_SQ = DESVIA_SHIP_HITBOX_RADIUS_PX * DESVIA_SHIP_HITBOX_RADIUS_PX;
+const STAR_CATCH_SUM_PX = DESVIA_SHIP_HITBOX_RADIUS_PX + DESVIA_STAR_CATCH_RADIUS_PX;
+const STAR_CATCH_SUM_SQ = STAR_CATCH_SUM_PX * STAR_CATCH_SUM_PX;
 
 /** Deterministic mulberry32 RNG for tests; the game itself uses Math.random. */
 export function createDesviaRng(seed: number): DesviaRng {
@@ -51,16 +95,32 @@ function roll(rng: DesviaRng): number {
   return clamp(rng(), 0, 0.999999);
 }
 
+function arenaSize(arena?: DesviaArena): { width: number; height: number } {
+  const width =
+    arena && Number.isFinite(arena.width) && arena.width > 0
+      ? arena.width
+      : DESVIA_REFERENCE_WIDTH_PX;
+  const height =
+    arena && Number.isFinite(arena.height) && arena.height > 0
+      ? arena.height
+      : DESVIA_REFERENCE_HEIGHT_PX;
+  return { width, height };
+}
+
+function meteorRadiusPx(fast: boolean): number {
+  return fast ? DESVIA_FAST_METEOR_HITBOX_RADIUS_PX : DESVIA_METEOR_HITBOX_RADIUS_PX;
+}
+
 /** Intervalo entre meteoros: aperta com o tempo, com piso para continuar justo. */
 export function desviaMeteorIntervalMs(elapsedMs: number): number {
   const seconds = Math.max(0, elapsedMs) / 1_000;
-  return Math.max(430, 920 - seconds * 10.5);
+  return Math.max(360, 780 - seconds * 11);
 }
 
-/** Velocidade dos meteoros (alturas de arena por segundo): sobe até 0,62. */
+/** Velocidade dos meteoros (alturas de arena por segundo): sobe até 0,70. */
 export function desviaMeteorSpeed(elapsedMs: number): number {
   const seconds = Math.max(0, elapsedMs) / 1_000;
-  return Math.min(0.62, 0.3 + seconds * 0.0065);
+  return Math.min(0.7, 0.34 + seconds * 0.0075);
 }
 
 /** Velocidade das estrelas: bem mais mansa que os meteoros para dar tempo de perseguir. */
@@ -69,23 +129,28 @@ export function desviaStarSpeed(elapsedMs: number): number {
   return Math.min(0.34, 0.2 + seconds * 0.002);
 }
 
-function createMeteor(id: number, now: number, elapsed: number, rng: DesviaRng): DesviaEntity {
-  const fast = elapsed >= 10_000 && roll(rng) < 0.22;
+function createMeteor(id: number, spawnAt: number, elapsed: number, rng: DesviaRng): DesviaEntity {
+  const fast = elapsed >= FAST_START_MS && roll(rng) < FAST_CHANCE;
   const x = 0.09 + roll(rng) * 0.82;
   const jitter = 0.88 + roll(rng) * 0.24;
-  return {
+  const meteor: DesviaEntity = {
     id,
     kind: "meteor",
     x,
     y: METEOR_SPAWN_Y,
-    speed: desviaMeteorSpeed(elapsed) * (fast ? 1.35 : 1) * jitter,
+    speed: desviaMeteorSpeed(elapsed) * (fast ? FAST_SPEED_MULT : 1) * jitter,
     fast,
     resolved: false,
-    spawnedAt: now,
+    spawnedAt: spawnAt,
   };
+  if (elapsed >= DRIFT_START_MS && roll(rng) < DRIFT_CHANCE) {
+    const magnitude = 0.045 + roll(rng) * 0.05;
+    meteor.drift = roll(rng) < 0.5 ? -magnitude : magnitude;
+  }
+  return meteor;
 }
 
-function createStar(id: number, now: number, elapsed: number, rng: DesviaRng): DesviaEntity {
+function createStar(id: number, spawnAt: number, elapsed: number, rng: DesviaRng): DesviaEntity {
   const x = 0.12 + roll(rng) * 0.76;
   const jitter = 0.9 + roll(rng) * 0.2;
   return {
@@ -96,7 +161,7 @@ function createStar(id: number, now: number, elapsed: number, rng: DesviaRng): D
     speed: desviaStarSpeed(elapsed) * jitter,
     fast: false,
     resolved: false,
-    spawnedAt: now,
+    spawnedAt: spawnAt,
   };
 }
 
@@ -112,7 +177,11 @@ export function idleDesvia(): DesviaState {
   return {
     status: "idle",
     shipX: 0.5,
+    shipY: DESVIA_SHIP_Y,
     steer: 0,
+    steerY: 0,
+    vx: 0,
+    vy: 0,
     entities: [],
     nextEntityId: 1,
     nextMeteorAt: 0,
@@ -143,12 +212,28 @@ export function startDesvia(now: number, _rng: DesviaRng): DesviaState {
   };
 }
 
-/** Move a nave direto para a posição horizontal apontada (dedo/mouse). */
-export function pointDesvia(state: DesviaState, x: number): DesviaState {
+/**
+ * Move a nave direto para a posição apontada (dedo/mouse). `y` é opcional para manter a chamada
+ * antiga (só horizontal) compatível; quando informado, fica limitado à faixa jogável vertical.
+ */
+export function pointDesvia(state: DesviaState, x: number, y?: number): DesviaState {
   if (state.status !== "playing") return state;
   const shipX = clamp(x, DESVIA_SHIP_MARGIN, 1 - DESVIA_SHIP_MARGIN);
-  if (shipX === state.shipX && state.steer === 0) return state;
-  return { ...state, shipX, steer: 0 };
+  const shipY =
+    y !== undefined && Number.isFinite(y)
+      ? clamp(y, DESVIA_SHIP_Y_MIN, DESVIA_SHIP_Y_MAX)
+      : (state.shipY ?? DESVIA_SHIP_Y);
+  if (
+    shipX === state.shipX &&
+    shipY === (state.shipY ?? DESVIA_SHIP_Y) &&
+    state.steer === 0 &&
+    (state.steerY ?? 0) === 0 &&
+    (state.vx ?? 0) === 0 &&
+    (state.vy ?? 0) === 0
+  ) {
+    return state;
+  }
+  return { ...state, shipX, shipY, steer: 0, steerY: 0, vx: 0, vy: 0 };
 }
 
 /** Teclado: -1 para a esquerda, 1 para a direita, 0 solta. */
@@ -158,144 +243,260 @@ export function steerDesvia(state: DesviaState, direction: -1 | 0 | 1): DesviaSt
   return { ...state, steer: direction };
 }
 
+/** Teclado vertical: -1 para cima, 1 para baixo, 0 solta. */
+export function steerDesviaY(state: DesviaState, direction: -1 | 0 | 1): DesviaState {
+  if (state.status !== "playing") return state;
+  if ((state.steerY ?? 0) === direction) return state;
+  return { ...state, steerY: direction };
+}
+
+function stepShip(
+  work: DesviaWork,
+  steerX: -1 | 0 | 1,
+  steerY: -1 | 0 | 1,
+  dt: number,
+  width: number,
+  height: number,
+): void {
+  let inputX = steerX;
+  let inputY = steerY;
+  if (inputX !== 0 && inputY !== 0) {
+    inputX = inputX * Math.SQRT1_2;
+    inputY = inputY * Math.SQRT1_2;
+  }
+  const targetVx = inputX * DESVIA_SHIP_SPEED;
+  const targetVy = inputY * DESVIA_SHIP_SPEED * (width / height);
+  const tauX = inputX !== 0 ? SHIP_ACCEL_TAU_S : SHIP_BRAKE_TAU_S;
+  const tauY = inputY !== 0 ? SHIP_ACCEL_TAU_S : SHIP_BRAKE_TAU_S;
+  const previousVx = work.vx;
+  const previousVy = work.vy;
+  work.vx += (targetVx - work.vx) * (1 - Math.exp(-dt / tauX));
+  work.vy += (targetVy - work.vy) * (1 - Math.exp(-dt / tauY));
+
+  let nextX = work.shipX + ((previousVx + work.vx) / 2) * dt;
+  if (nextX <= DESVIA_SHIP_MARGIN) {
+    nextX = DESVIA_SHIP_MARGIN;
+    work.vx = Math.max(0, work.vx);
+  } else if (nextX >= 1 - DESVIA_SHIP_MARGIN) {
+    nextX = 1 - DESVIA_SHIP_MARGIN;
+    work.vx = Math.min(0, work.vx);
+  }
+  work.shipX = nextX;
+
+  let nextY = work.shipY + ((previousVy + work.vy) / 2) * dt;
+  if (nextY <= DESVIA_SHIP_Y_MIN) {
+    nextY = DESVIA_SHIP_Y_MIN;
+    work.vy = Math.max(0, work.vy);
+  } else if (nextY >= DESVIA_SHIP_Y_MAX) {
+    nextY = DESVIA_SHIP_Y_MAX;
+    work.vy = Math.min(0, work.vy);
+  }
+  work.shipY = nextY;
+}
+
+function stepEntities(work: DesviaWork, dt: number): void {
+  for (const entity of work.entities) {
+    entity.y += entity.speed * dt;
+    if (entity.drift) {
+      entity.x += entity.drift * dt;
+      if (entity.x <= DRIFT_MIN_X) {
+        entity.x = DRIFT_MIN_X + (DRIFT_MIN_X - entity.x);
+        entity.drift = Math.abs(entity.drift);
+      } else if (entity.x >= DRIFT_MAX_X) {
+        entity.x = DRIFT_MAX_X - (entity.x - DRIFT_MAX_X);
+        entity.drift = -Math.abs(entity.drift);
+      }
+      entity.x = clamp(entity.x, DRIFT_MIN_X, DRIFT_MAX_X);
+    }
+  }
+}
+
+function spawnDue(work: DesviaWork, simTime: number, startedAt: number, rng: DesviaRng): void {
+  while (work.nextMeteorAt <= simTime) {
+    const spawnAt = work.nextMeteorAt;
+    const elapsed = Math.max(0, spawnAt - startedAt);
+    work.entities.push(createMeteor(work.nextEntityId, spawnAt, elapsed, rng));
+    work.nextEntityId += 1;
+    work.meteorCount += 1;
+    work.nextMeteorAt = spawnAt + meteorDelay(rng, elapsed);
+  }
+  while (work.nextStarAt <= simTime) {
+    const spawnAt = work.nextStarAt;
+    const elapsed = Math.max(0, spawnAt - startedAt);
+    work.entities.push(createStar(work.nextEntityId, spawnAt, elapsed, rng));
+    work.nextEntityId += 1;
+    work.starSpawnCount += 1;
+    work.nextStarAt = spawnAt + starDelay(rng);
+  }
+}
+
+function resolveCollisions(
+  work: DesviaWork,
+  simTime: number,
+  width: number,
+  height: number,
+  events: DesviaEvent[],
+): void {
+  const shipPxX = work.shipX * width;
+  const shipPxY = work.shipY * height;
+  const kept: DesviaEntity[] = [];
+  for (const entity of work.entities) {
+    if (entity.y > ENTITY_OFF_Y) continue;
+    if (work.finished) {
+      kept.push(entity);
+      continue;
+    }
+    const entityPxX = entity.x * width;
+    const entityPxY = entity.y * height;
+    const dx = entityPxX - shipPxX;
+    const dy = entityPxY - shipPxY;
+    const distanceSq = dx * dx + dy * dy;
+
+    if (entity.kind === "star") {
+      if (!entity.resolved) {
+        if (distanceSq <= STAR_CATCH_SUM_SQ) {
+          work.stars += 1;
+          work.bonusScore += DESVIA_STAR_POINTS;
+          events.push({
+            type: "collect",
+            points: DESVIA_STAR_POINTS,
+            x: entity.x,
+            y: work.shipY,
+          });
+          continue;
+        }
+        if (entity.y >= work.shipY) {
+          entity.resolved = true;
+        }
+      }
+      kept.push(entity);
+      continue;
+    }
+
+    const radius = meteorRadiusPx(entity.fast);
+    const hitSum = DESVIA_SHIP_HITBOX_RADIUS_PX + radius;
+    const nearSum = hitSum + DESVIA_NEAR_MISS_GAP_PX;
+    const invulnerable = simTime < work.invulnerableUntil;
+    if (!invulnerable && distanceSq <= hitSum * hitSum) {
+      work.mistakes += 1;
+      work.invulnerableUntil = simTime + DESVIA_HIT_INVULNERABLE_MS;
+      events.push({ type: "hit", mistakes: work.mistakes, x: entity.x, y: work.shipY });
+      if (work.mistakes >= DESVIA_MAX_MISTAKES) {
+        work.finished = true;
+        work.finishReason = "mistakes";
+        work.finishedAt = simTime;
+      }
+      continue;
+    }
+    if (invulnerable && !entity.resolved && distanceSq <= hitSum * hitSum) {
+      entity.resolved = true;
+    }
+    if (!entity.resolved && entity.y >= work.shipY) {
+      entity.resolved = true;
+      if (!invulnerable && dx * dx <= nearSum * nearSum) {
+        work.nearMisses += 1;
+        work.bonusScore += DESVIA_NEAR_MISS_POINTS;
+        events.push({
+          type: "nearMiss",
+          points: DESVIA_NEAR_MISS_POINTS,
+          x: entity.x,
+          y: work.shipY,
+        });
+      }
+    }
+    kept.push(entity);
+  }
+  work.entities = kept;
+}
+
 /**
- * Avança o relógio: move a nave pelo leque do teclado, faz meteoros e estrelas caírem, resolve
- * coleções/rasantes/batidas na faixa da nave e encerra na terceira batida ou no fim da rota.
+ * Avança o relógio em substeps fixos: move a nave com aceleração suave e bordas, faz meteoros e
+ * estrelas caírem (com deriva lateral opcional), resolve coletas/rasantes/batidas em pixels e
+ * encerra na terceira batida ou no fim da rota.
  */
 export function tickDesvia(
   state: DesviaState,
   now: number,
   rng: DesviaRng,
+  arena?: DesviaArena,
 ): { state: DesviaState; events: DesviaEvent[] } {
   if (state.status !== "playing") return { state, events: [] };
+  const { width, height } = arenaSize(arena);
   const events: DesviaEvent[] = [];
-  const elapsed = Math.max(0, now - state.startedAt);
-  const dtMs = clamp(now - state.lastTickAt, 0, MAX_FRAME_MS);
-  let shipX = state.shipX;
-  if (state.steer !== 0 && dtMs > 0) {
-    shipX = clamp(
-      shipX + state.steer * DESVIA_SHIP_SPEED * (dtMs / 1_000),
-      DESVIA_SHIP_MARGIN,
-      1 - DESVIA_SHIP_MARGIN,
-    );
+  const frameMs = Math.max(0, now - state.lastTickAt);
+  if (frameMs <= 0) return { state, events: [] };
+
+  const routeEndAt = state.startedAt + DESVIA_ROUTE_MS;
+  const simulatedMs = Math.min(frameMs, DESVIA_MAX_FRAME_MS);
+  const simulationEnd = Math.min(state.lastTickAt + simulatedMs, routeEndAt);
+
+  const work: DesviaWork = {
+    shipX: state.shipX,
+    shipY: state.shipY ?? DESVIA_SHIP_Y,
+    vx: state.vx ?? 0,
+    vy: state.vy ?? 0,
+    entities: state.entities.map((entity) => ({ ...entity })),
+    nextEntityId: state.nextEntityId,
+    nextMeteorAt: state.nextMeteorAt,
+    nextStarAt: state.nextStarAt,
+    meteorCount: state.meteorCount,
+    starSpawnCount: state.starSpawnCount,
+    stars: state.stars,
+    nearMisses: state.nearMisses,
+    mistakes: state.mistakes,
+    bonusScore: state.bonusScore,
+    invulnerableUntil: state.invulnerableUntil,
+    finished: false,
+    finishReason: null,
+    finishedAt: 0,
+  };
+
+  let simTime = state.lastTickAt;
+  while (!work.finished && simTime < simulationEnd) {
+    const stepMs = Math.min(DESVIA_SUBSTEP_MS, simulationEnd - simTime);
+    const dt = stepMs / 1_000;
+    simTime += stepMs;
+    stepShip(work, state.steer, state.steerY ?? 0, dt, width, height);
+    stepEntities(work, dt);
+    spawnDue(work, simTime, state.startedAt, rng);
+    resolveCollisions(work, simTime, width, height, events);
   }
 
-  let nextEntityId = state.nextEntityId;
-  let nextMeteorAt = state.nextMeteorAt;
-  let nextStarAt = state.nextStarAt;
-  let meteorCount = state.meteorCount;
-  let starSpawnCount = state.starSpawnCount;
-
-  const entities = state.entities.map((entity) => ({
-    ...entity,
-    y: entity.y + entity.speed * (dtMs / 1_000),
-  }));
-
-  if (now >= nextMeteorAt) {
-    entities.push(createMeteor(nextEntityId++, now, elapsed, rng));
-    meteorCount += 1;
-    nextMeteorAt = now + meteorDelay(rng, elapsed);
+  if (!work.finished && now - state.startedAt >= DESVIA_ROUTE_MS) {
+    work.finished = true;
+    work.finishReason = "route";
+    work.finishedAt = routeEndAt;
   }
-  if (now >= nextStarAt) {
-    entities.push(createStar(nextEntityId++, now, elapsed, rng));
-    starSpawnCount += 1;
-    nextStarAt = now + starDelay(rng);
-  }
+  if (work.finished) events.push({ type: "finish" });
 
-  let stars = state.stars;
-  let nearMisses = state.nearMisses;
-  let mistakes = state.mistakes;
-  let bonusScore = state.bonusScore;
-  let invulnerableUntil = state.invulnerableUntil;
-  let finished = false;
-  let finishReason: DesviaFinishReason | null = null;
-  let finishedAt = 0;
-  const kept: DesviaEntity[] = [];
-
-  for (const entity of entities) {
-    if (entity.y > ENTITY_OFF_Y) continue;
-    if (finished) {
-      kept.push(entity);
-      continue;
-    }
-    if (entity.resolved || entity.y < DESVIA_SHIP_Y) {
-      kept.push(entity);
-      continue;
-    }
-    const dx = Math.abs(entity.x - shipX);
-    if (entity.kind === "star") {
-      if (dx <= DESVIA_STAR_CATCH_WIDTH + 1e-9) {
-        stars += 1;
-        bonusScore += DESVIA_STAR_POINTS;
-        events.push({
-          type: "collect",
-          points: DESVIA_STAR_POINTS,
-          x: entity.x,
-          y: DESVIA_SHIP_Y,
-        });
-        continue;
-      }
-      kept.push({ ...entity, resolved: true });
-      continue;
-    }
-    if (now < invulnerableUntil) {
-      kept.push({ ...entity, resolved: true });
-      continue;
-    }
-    if (dx <= DESVIA_COLLISION_WIDTH + 1e-9) {
-      mistakes += 1;
-      invulnerableUntil = now + DESVIA_HIT_INVULNERABLE_MS;
-      events.push({ type: "hit", mistakes, x: entity.x, y: DESVIA_SHIP_Y });
-      if (mistakes >= DESVIA_MAX_MISTAKES) {
-        finished = true;
-        finishReason = "mistakes";
-        finishedAt = now;
-      }
-      continue;
-    }
-    if (dx <= DESVIA_NEAR_MISS_WIDTH + 1e-9) {
-      nearMisses += 1;
-      bonusScore += DESVIA_NEAR_MISS_POINTS;
-      events.push({
-        type: "nearMiss",
-        points: DESVIA_NEAR_MISS_POINTS,
-        x: entity.x,
-        y: DESVIA_SHIP_Y,
-      });
-    }
-    kept.push({ ...entity, resolved: true });
-  }
-
-  if (!finished && elapsed >= DESVIA_ROUTE_MS) {
-    finished = true;
-    finishReason = "route";
-    finishedAt = state.startedAt + DESVIA_ROUTE_MS;
-  }
-
-  const scoredElapsed = Math.min(elapsed, DESVIA_ROUTE_MS);
+  const scoredElapsed = Math.min(Math.max(0, now - state.startedAt), DESVIA_ROUTE_MS);
   const base = Math.floor((scoredElapsed * DESVIA_DISTANCE_POINTS_PER_SEC) / 1_000);
-  const score = Math.min(DESVIA_MAX_SCORE, base + bonusScore);
-  if (finished) events.push({ type: "finish" });
+  const score = Math.min(DESVIA_MAX_SCORE, base + work.bonusScore);
 
   return {
     state: {
       ...state,
-      status: finished ? "finished" : "playing",
-      shipX,
-      entities: kept,
-      nextEntityId,
-      nextMeteorAt,
-      nextStarAt,
-      meteorCount,
-      starSpawnCount,
-      stars,
-      nearMisses,
-      mistakes,
-      bonusScore,
+      status: work.finished ? "finished" : "playing",
+      shipX: work.shipX,
+      shipY: work.shipY,
+      steer: work.finished ? 0 : state.steer,
+      steerY: work.finished ? 0 : (state.steerY ?? 0),
+      vx: work.finished ? 0 : work.vx,
+      vy: work.finished ? 0 : work.vy,
+      entities: work.entities,
+      nextEntityId: work.nextEntityId,
+      nextMeteorAt: work.nextMeteorAt,
+      nextStarAt: work.nextStarAt,
+      meteorCount: work.meteorCount,
+      starSpawnCount: work.starSpawnCount,
+      stars: work.stars,
+      nearMisses: work.nearMisses,
+      mistakes: work.mistakes,
+      bonusScore: work.bonusScore,
       score,
-      finishedAt: finished ? finishedAt : 0,
-      finishReason: finished ? finishReason : state.finishReason,
-      invulnerableUntil,
+      finishedAt: work.finished ? work.finishedAt : 0,
+      finishReason: work.finished ? work.finishReason : state.finishReason,
+      invulnerableUntil: work.invulnerableUntil,
       lastTickAt: now,
     },
     events,
@@ -318,6 +519,9 @@ export function finishDesvia(
       finishedAt: now,
       finishReason: "manual",
       steer: 0,
+      steerY: 0,
+      vx: 0,
+      vy: 0,
       lastTickAt: now,
     },
     events: [{ type: "finish" }],

@@ -32,7 +32,7 @@ export const desviaMessages: DesviaMessages = {
     startTitle: "Pilote pela rota",
     startDescription: (loss) =>
       `Arraste o dedo, mova o mouse ou use as setas para desviar dos meteoros e pegar estrelas. Rasantes valem bônus; cada batida custa uma vida e ${loss} do seu saldo, que voltam para o cofre.`,
-    keyboardHint: "No teclado: setas ou A/D movem a nave.",
+    keyboardHint: "No teclado: setas ou W/A/S/D movem a nave.",
     startButton: "Jogar",
     arenaLabel: "Arena do Desvia. Arraste ou use as setas para mover a nave.",
     finishTitle: "Fim da viagem",

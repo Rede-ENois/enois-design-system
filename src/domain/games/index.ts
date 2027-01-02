@@ -70,7 +70,10 @@ export {
 export {
   ANZOL_FIRST_SPAWN_MS,
   ANZOL_GOOD_WINDOW,
+  ANZOL_GOOD_WINDOW_PX,
   ANZOL_HOOK_X,
+  ANZOL_PERFECT_WINDOW_PX,
+  ANZOL_REFERENCE_WIDTH_PX,
   ANZOL_MAX_MISTAKES,
   ANZOL_MAX_SCORE,
   ANZOL_PERFECT_WINDOW,
@@ -87,19 +90,32 @@ export {
 export {
   DESVIA_COLLISION_WIDTH,
   DESVIA_DISTANCE_POINTS_PER_SEC,
+  DESVIA_FAST_METEOR_HITBOX_RADIUS_PX,
   DESVIA_FIRST_METEOR_MS,
   DESVIA_FIRST_STAR_MS,
   DESVIA_HIT_INVULNERABLE_MS,
+  DESVIA_MAX_FRAME_MS,
   DESVIA_MAX_MISTAKES,
   DESVIA_MAX_SCORE,
+  DESVIA_METEOR_HITBOX_RADIUS_PX,
+  DESVIA_NEAR_MISS_GAP_PX,
   DESVIA_NEAR_MISS_POINTS,
   DESVIA_NEAR_MISS_WIDTH,
+  DESVIA_REFERENCE_HEIGHT_PX,
+  DESVIA_REFERENCE_WIDTH_PX,
   DESVIA_ROUTE_MS,
+  DESVIA_SHIP_ACCEL_TAU_MS,
+  DESVIA_SHIP_BRAKE_TAU_MS,
+  DESVIA_SHIP_HITBOX_RADIUS_PX,
   DESVIA_SHIP_MARGIN,
   DESVIA_SHIP_SPEED,
   DESVIA_SHIP_Y,
+  DESVIA_SHIP_Y_MAX,
+  DESVIA_SHIP_Y_MIN,
+  DESVIA_STAR_CATCH_RADIUS_PX,
   DESVIA_STAR_CATCH_WIDTH,
   DESVIA_STAR_POINTS,
+  DESVIA_SUBSTEP_MS,
   createDesviaRng,
   desviaMeteorIntervalMs,
   desviaMeteorSpeed,
@@ -110,6 +126,7 @@ export {
   resultOfDesvia,
   startDesvia,
   steerDesvia,
+  steerDesviaY,
   tickDesvia,
 } from "../../lib/games/desvia.js";
 export {
@@ -267,6 +284,7 @@ export type { AnzolRunResult } from "../../types/domain/games/anzol-run-result.j
 export type { AnzolRng } from "../../types/domain/games/anzol-rng.js";
 export type { AnzolSpecies } from "../../types/domain/games/anzol-species.js";
 export type { AnzolState } from "../../types/domain/games/anzol-state.js";
+export type { DesviaArena } from "../../types/domain/games/desvia-arena.js";
 export type { DesviaEntity } from "../../types/domain/games/desvia-entity.js";
 export type { DesviaEntityKind } from "../../types/domain/games/desvia-entity-kind.js";
 export type { DesviaEvent } from "../../types/domain/games/desvia-event.js";
