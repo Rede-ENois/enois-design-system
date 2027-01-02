@@ -59,6 +59,7 @@ import { onboardingMessages } from "./defaults/onboarding.js";
 import { paporetoMessages } from "./defaults/paporeto.js";
 import { paresMessages } from "./defaults/pares.js";
 import { patternsMessages } from "./defaults/patterns.js";
+import { pescariaMessages } from "./defaults/pescaria.js";
 import { portfolioExploreMessages } from "./defaults/portfolio-explore.js";
 import { portfolioMessages } from "./defaults/portfolio.js";
 import { postDestinosMessages } from "./defaults/post-destinos.js";
@@ -184,4 +185,5 @@ export const defaultMessages: Messages = {
   ...tavernaMessages,
   ...cronicasMessages,
   ...fortalezaMessages,
+  ...pescariaMessages,
 };
