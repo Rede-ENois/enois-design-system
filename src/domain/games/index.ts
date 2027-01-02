@@ -18,6 +18,7 @@ export { Pula } from "./pula/pula.js";
 export { Balanca } from "./balanca/balanca.js";
 export { Traco } from "./traco/traco.js";
 export { QuebraCabeca } from "./quebra-cabeca/quebra-cabeca.js";
+export { TavernaIdle } from "./taverna/taverna.js";
 export { ExperienciasFicha } from "./experiencias-ficha/experiencias-ficha.js";
 export { ExperienciasHub } from "./experiencias-hub/experiencias-hub.js";
 export { ExperienciasPerfil } from "./experiencias-perfil/experiencias-perfil.js";
@@ -567,6 +568,20 @@ export {
   startGatos,
   tickGatos,
 } from "../../lib/games/gatos.js";
+export {
+  TAVERNA_MAX_OFFLINE_MS,
+  TAVERNA_MELHORIAS,
+  TAVERNA_MS_PER_HOUR,
+  custoMelhoria,
+  faiscasDeMf,
+  percentualObjetivo,
+  podeContratar,
+  podeMelhorar,
+  podeResgatar,
+  previewTaverna,
+  producaoMelhoria,
+  requisitoCumprido,
+} from "../../lib/games/taverna.js";
 export type { ParesCard } from "../../types/domain/games/pares-card.js";
 export type { ParesEvent } from "../../types/domain/games/pares-event.js";
 export type { ParesLossState } from "../../types/domain/games/pares-loss-state.js";
@@ -585,3 +600,21 @@ export type { GatosRng } from "../../types/domain/games/gatos-rng.js";
 export type { GatosRotation } from "../../types/domain/games/gatos-rotation.js";
 export type { GatosRunResult } from "../../types/domain/games/gatos-run-result.js";
 export type { GatosState } from "../../types/domain/games/gatos-state.js";
+export type { TavernaActionKey } from "../../types/domain/games/taverna-action-key.js";
+export type { TavernaFuncionario } from "../../types/domain/games/taverna-funcionario.js";
+export type { TavernaFuncionarioId } from "../../types/domain/games/taverna-funcionario-id.js";
+export type { TavernaMelhoria } from "../../types/domain/games/taverna-melhoria.js";
+export type { TavernaMelhoriaConfig } from "../../types/domain/games/taverna-melhoria-config.js";
+export type { TavernaEmployeesProps } from "../../types/domain/games/taverna-employees-props.js";
+export type { TavernaImprovementsProps } from "../../types/domain/games/taverna-improvements-props.js";
+export type { TavernaObjectivesProps } from "../../types/domain/games/taverna-objectives-props.js";
+export type { TavernaRecipesProps } from "../../types/domain/games/taverna-recipes-props.js";
+export type { TavernaSoundName } from "../../types/domain/games/taverna-sound-name.js";
+export type { TavernaMelhoriaId } from "../../types/domain/games/taverna-melhoria-id.js";
+export type { TavernaObjetivo } from "../../types/domain/games/taverna-objetivo.js";
+export type { TavernaObjetivoId } from "../../types/domain/games/taverna-objetivo-id.js";
+export type { TavernaPreview } from "../../types/domain/games/taverna-preview.js";
+export type { TavernaProps } from "../../types/domain/games/taverna-props.js";
+export type { TavernaReceita } from "../../types/domain/games/taverna-receita.js";
+export type { TavernaReceitaId } from "../../types/domain/games/taverna-receita-id.js";
+export type { TavernaState } from "../../types/domain/games/taverna-state.js";
