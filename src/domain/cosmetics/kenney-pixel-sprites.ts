@@ -1,0 +1,77 @@
+// Kenney (CC0 1.0) pixel-art sprites, see `src/assets/kenney-pixel/LICENSE.md`.
+// `new URL(..., import.meta.url)` keeps the module loadable by plain Node (SSR, tests).
+export const KENNEY_PIXEL_SPRITES = {
+  "mr-boar": new URL("../../assets/kenney-pixel/mr-boar.webp", import.meta.url).href,
+  "mr-demon": new URL("../../assets/kenney-pixel/mr-demon.webp", import.meta.url).href,
+  "mr-fiend": new URL("../../assets/kenney-pixel/mr-fiend.webp", import.meta.url).href,
+  "mr-fire": new URL("../../assets/kenney-pixel/mr-fire.webp", import.meta.url).href,
+  "mr-fort": new URL("../../assets/kenney-pixel/mr-fort.webp", import.meta.url).href,
+  "mr-ghost": new URL("../../assets/kenney-pixel/mr-ghost.webp", import.meta.url).href,
+  "mr-golem": new URL("../../assets/kenney-pixel/mr-golem.webp", import.meta.url).href,
+  "mr-hero-mage": new URL("../../assets/kenney-pixel/mr-hero-mage.webp", import.meta.url).href,
+  "mr-hero-rogue": new URL("../../assets/kenney-pixel/mr-hero-rogue.webp", import.meta.url).href,
+  "mr-hero-warrior": new URL("../../assets/kenney-pixel/mr-hero-warrior.webp", import.meta.url)
+    .href,
+  "mr-orc": new URL("../../assets/kenney-pixel/mr-orc.webp", import.meta.url).href,
+  "mr-slime": new URL("../../assets/kenney-pixel/mr-slime.webp", import.meta.url).href,
+  "mr-sparkle": new URL("../../assets/kenney-pixel/mr-sparkle.webp", import.meta.url).href,
+  "mr-spider": new URL("../../assets/kenney-pixel/mr-spider.webp", import.meta.url).href,
+  "mr-statue": new URL("../../assets/kenney-pixel/mr-statue.webp", import.meta.url).href,
+  "mr-tomb": new URL("../../assets/kenney-pixel/mr-tomb.webp", import.meta.url).href,
+  "mr-tree-a": new URL("../../assets/kenney-pixel/mr-tree-a.webp", import.meta.url).href,
+  "mr-tree-b": new URL("../../assets/kenney-pixel/mr-tree-b.webp", import.meta.url).href,
+  "mr-tree-pine": new URL("../../assets/kenney-pixel/mr-tree-pine.webp", import.meta.url).href,
+  "mr-wolf": new URL("../../assets/kenney-pixel/mr-wolf.webp", import.meta.url).href,
+  "rc-bard": new URL("../../assets/kenney-pixel/rc-bard.webp", import.meta.url).href,
+  "rc-cook": new URL("../../assets/kenney-pixel/rc-cook.webp", import.meta.url).href,
+  "rc-keeper": new URL("../../assets/kenney-pixel/rc-keeper.webp", import.meta.url).href,
+  "rc-miner": new URL("../../assets/kenney-pixel/rc-miner.webp", import.meta.url).href,
+  "rc-orc-boss": new URL("../../assets/kenney-pixel/rc-orc-boss.webp", import.meta.url).href,
+  "rc-patron-a": new URL("../../assets/kenney-pixel/rc-patron-a.webp", import.meta.url).href,
+  "rc-patron-b": new URL("../../assets/kenney-pixel/rc-patron-b.webp", import.meta.url).href,
+  "rc-rogue": new URL("../../assets/kenney-pixel/rc-rogue.webp", import.meta.url).href,
+  "rg-bookshelf-a": new URL("../../assets/kenney-pixel/rg-bookshelf-a.webp", import.meta.url).href,
+  "rg-bookshelf-b": new URL("../../assets/kenney-pixel/rg-bookshelf-b.webp", import.meta.url).href,
+  "rg-campfire": new URL("../../assets/kenney-pixel/rg-campfire.webp", import.meta.url).href,
+  "rg-chandelier": new URL("../../assets/kenney-pixel/rg-chandelier.webp", import.meta.url).href,
+  "rg-counter-b": new URL("../../assets/kenney-pixel/rg-counter-b.webp", import.meta.url).href,
+  "rg-dirt-a": new URL("../../assets/kenney-pixel/rg-dirt-a.webp", import.meta.url).href,
+  "rg-earth-mound": new URL("../../assets/kenney-pixel/rg-earth-mound.webp", import.meta.url).href,
+  "rg-fireplace": new URL("../../assets/kenney-pixel/rg-fireplace.webp", import.meta.url).href,
+  "rg-fireplace-small": new URL(
+    "../../assets/kenney-pixel/rg-fireplace-small.webp",
+    import.meta.url,
+  ).href,
+  "rg-gold-pile": new URL("../../assets/kenney-pixel/rg-gold-pile.webp", import.meta.url).href,
+  "rg-gold-small": new URL("../../assets/kenney-pixel/rg-gold-small.webp", import.meta.url).href,
+  "rg-grass-a": new URL("../../assets/kenney-pixel/rg-grass-a.webp", import.meta.url).href,
+  "rg-grass-b": new URL("../../assets/kenney-pixel/rg-grass-b.webp", import.meta.url).href,
+  "rg-grass-c": new URL("../../assets/kenney-pixel/rg-grass-c.webp", import.meta.url).href,
+  "rg-plant": new URL("../../assets/kenney-pixel/rg-plant.webp", import.meta.url).href,
+  "rg-rock-warm": new URL("../../assets/kenney-pixel/rg-rock-warm.webp", import.meta.url).href,
+  "rg-silver-pile": new URL("../../assets/kenney-pixel/rg-silver-pile.webp", import.meta.url).href,
+  "rg-stone-floor-b": new URL("../../assets/kenney-pixel/rg-stone-floor-b.webp", import.meta.url)
+    .href,
+  "rg-stone-wall-a": new URL("../../assets/kenney-pixel/rg-stone-wall-a.webp", import.meta.url)
+    .href,
+  "rg-stone-wall-b": new URL("../../assets/kenney-pixel/rg-stone-wall-b.webp", import.meta.url)
+    .href,
+  "rg-stone-wall-c": new URL("../../assets/kenney-pixel/rg-stone-wall-c.webp", import.meta.url)
+    .href,
+  "rg-stone-wall-d": new URL("../../assets/kenney-pixel/rg-stone-wall-d.webp", import.meta.url)
+    .href,
+  "rg-table-bottle": new URL("../../assets/kenney-pixel/rg-table-bottle.webp", import.meta.url)
+    .href,
+  "rg-table-cheese": new URL("../../assets/kenney-pixel/rg-table-cheese.webp", import.meta.url)
+    .href,
+  "rg-table-feast": new URL("../../assets/kenney-pixel/rg-table-feast.webp", import.meta.url).href,
+  "rg-table-food": new URL("../../assets/kenney-pixel/rg-table-food.webp", import.meta.url).href,
+  "rg-table-plain": new URL("../../assets/kenney-pixel/rg-table-plain.webp", import.meta.url).href,
+  "rg-torch": new URL("../../assets/kenney-pixel/rg-torch.webp", import.meta.url).href,
+  "rg-wood-floor-b": new URL("../../assets/kenney-pixel/rg-wood-floor-b.webp", import.meta.url)
+    .href,
+  "rg-wood-wall-b": new URL("../../assets/kenney-pixel/rg-wood-wall-b.webp", import.meta.url).href,
+  "tt-barrel": new URL("../../assets/kenney-pixel/tt-barrel.webp", import.meta.url).href,
+  "tt-pickaxe": new URL("../../assets/kenney-pixel/tt-pickaxe.webp", import.meta.url).href,
+  "tt-wood-window": new URL("../../assets/kenney-pixel/tt-wood-window.webp", import.meta.url).href,
+} as const;

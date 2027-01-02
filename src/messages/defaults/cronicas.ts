@@ -136,6 +136,8 @@ export const cronicasMessages: CronicasMessages = {
       },
     },
     combatTitle: "Combate",
+    sceneLabel: (classe, inimigo) => `Palco de combate: ${classe} contra ${inimigo}`,
+    campSceneLabel: (classe, nivel) => `Acampamento das Crônicas com ${classe} no nível ${nivel}`,
     combatStep: (passo, total) => `Encontro ${passo} de ${total}`,
     combatBossTag: "Chefe da zona",
     combatWager: (aposta) => `Aposta em jogo: ${ouro(aposta)}`,
@@ -479,6 +481,6 @@ export const cronicasMessages: CronicasMessages = {
       },
     },
     credits:
-      "Sprites CC0 da Kenney (Background Elements, Foliage Pack, Particle Pack e Smoke Particles) e ícones Lucide. Ouro, itens e materiais são recursos internos do jogo; Faíscas só pelas conquistas e caçada diária.",
+      "Palco 2D com sprites CC0 da Kenney (Micro Roguelike, Roguelike/RPG pack, Roguelike Characters, Tiny Town, Background Elements, Foliage Pack, Particle Pack e Smoke Particles) e ícones Lucide. Ouro, itens e materiais são recursos internos do jogo; Faíscas só pelas conquistas e caçada diária.",
   },
 };

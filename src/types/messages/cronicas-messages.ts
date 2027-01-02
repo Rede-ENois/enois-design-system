@@ -72,6 +72,8 @@ export type CronicasMessages = {
     zoneStarting: string;
     zones: Record<CronicasZonaId, { name: string; description: string }>;
     combatTitle: string;
+    sceneLabel: (classe: string, inimigo: string) => string;
+    campSceneLabel: (classe: string, nivel: number) => string;
     combatStep: (passo: number, total: number) => string;
     combatBossTag: string;
     combatWager: (aposta: number) => string;

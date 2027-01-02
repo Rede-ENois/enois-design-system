@@ -18,6 +18,7 @@ export type MinaMessages = {
     clickPower: (power: number) => string;
     bonusPercentual: (percent: number) => string;
     rockLabel: string;
+    sceneLabel: (profundidade: number, comChefe: boolean) => string;
     mineButton: string;
     mineHint: string;
     floatingGain: (amount: number) => string;

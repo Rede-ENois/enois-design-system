@@ -540,4 +540,23 @@ describe("Crônicas de Énóis — view", () => {
     expect(byTestId<HTMLButtonElement>("cronicas-forjar-receita_cota_malha").disabled).toBe(true);
     expect(byTestId<HTMLButtonElement>("cronicas-descansar").disabled).toBe(true);
   });
+
+  it("mostra as cenas 2D do acampamento, da escolha de classe e do combate", () => {
+    render();
+    const cenario = byTestId("cronicas-cenario");
+    expect(cenario.getAttribute("aria-label")).toBe(
+      copy.campSceneLabel(copy.classes.guerreiro.name, BASE.nivel),
+    );
+    expect(cenario.querySelector("img")).not.toBeNull();
+    render({ state: { ...BASE, iniciado: false, classe: null } });
+    expect(host.querySelectorAll(".cena-cronicas__retrato").length).toBe(3);
+    render({ state: BOSS_STATE, pendingAction: "acao:atacar" });
+    const cena = byTestId("cronicas-cena");
+    expect(cena.getAttribute("aria-label")).toBe(
+      copy.sceneLabel(copy.classes.guerreiro.name, copy.enemies.loba_alfa),
+    );
+    expect(cena.querySelector(".cena-cronicas__inimigo--chefe")).not.toBeNull();
+    expect(cena.querySelector(".cena-cronicas__heroi--atacando")).not.toBeNull();
+    expect(cena.querySelectorAll(".cena-cronicas__vida span").length).toBe(2);
+  });
 });

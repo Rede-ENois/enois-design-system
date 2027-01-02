@@ -16,6 +16,7 @@ import {
   Zap,
 } from "lucide-react";
 
+import { heroiSpriteCronicas } from "../../../lib/games/cronicas-cena.js";
 import { descricaoEvento, nomeHabilidade } from "../../../lib/games/cronicas-eventos.js";
 import { createCronicasSound } from "../../../lib/games/cronicas-sound.js";
 import {
@@ -29,6 +30,7 @@ import type { CronicasProps } from "../../../types/domain/games/cronicas-props.j
 import type { CronicasSoundName } from "../../../types/domain/games/cronicas-sound-name.js";
 import { AppLink } from "../../../ui/app-link.js";
 import { Button } from "../../../ui/button.js";
+import { KENNEY_PIXEL_SPRITES } from "../../cosmetics/kenney-pixel-sprites.js";
 import { KENNEY_SPRITES } from "../../cosmetics/kenney-sprites.js";
 
 import { CronicasCombat } from "./cronicas-combat.js";
@@ -278,7 +280,17 @@ export function CronicasRpg({
                   data-testid={`cronicas-classe-${classe.id}`}
                   className="flex flex-col rounded-xl border border-border/60 bg-muted/20 p-3"
                 >
-                  <p className="text-sm font-bold text-foreground">{info.name}</p>
+                  <div className="flex items-center gap-2">
+                    <img
+                      src={KENNEY_PIXEL_SPRITES[heroiSpriteCronicas(classe.id)]}
+                      alt=""
+                      aria-hidden="true"
+                      className="cena-cronicas__retrato"
+                      draggable={false}
+                    />
+
+                    <p className="text-sm font-bold text-foreground">{info.name}</p>
+                  </div>
 
                   <p className="mt-1 text-xs text-text-subtle">{info.description}</p>
 
@@ -617,6 +629,9 @@ export function CronicasRpg({
       {state.expedicao ? (
         <CronicasCombat
           expedicao={state.expedicao}
+          classe={state.classe}
+          heroiHp={state.hp}
+          heroiHpMax={state.hpMax}
           veneno={state.veneno}
           mp={state.mp}
           habilidade={habilidadeAtual}

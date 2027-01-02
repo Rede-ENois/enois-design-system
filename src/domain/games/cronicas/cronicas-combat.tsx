@@ -17,6 +17,8 @@ import type { CronicasCombatProps } from "../../../types/domain/games/cronicas-c
 import type { CronicasIntencaoTom } from "../../../types/domain/games/cronicas-intencao-tom.js";
 import { Button } from "../../../ui/button.js";
 
+import { CronicasCombatScene } from "./cronicas-scene.js";
+
 const INTENT_STYLES: Record<CronicasIntencaoTom, string> = {
   perigo: "border-rose-500/50 bg-rose-500/10 text-rose-800 dark:text-rose-200",
   aviso: "border-amber-500/50 bg-amber-500/10 text-amber-800 dark:text-amber-200",
@@ -28,6 +30,9 @@ const INTENT_STYLES: Record<CronicasIntencaoTom, string> = {
 /** Combate por turnos das Crônicas: inimigo com intenção visível, ações e diário do turno. */
 export function CronicasCombat({
   expedicao,
+  classe,
+  heroiHp,
+  heroiHpMax,
   veneno,
   mp,
   habilidade,
@@ -109,6 +114,16 @@ export function CronicasCombat({
           />
         ))}
       </ol>
+
+      <CronicasCombatScene
+        zona={expedicao.zona}
+        classe={classe}
+        inimigo={inimigo}
+        chefe={expedicao.chefe}
+        heroiHp={heroiHp}
+        heroiHpMax={heroiHpMax}
+        pendingAction={pendingAction}
+      />
 
       <div
         data-testid="cronicas-inimigo"

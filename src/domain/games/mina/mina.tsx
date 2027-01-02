@@ -17,7 +17,6 @@ import {
   MINA_MAX_OFFLINE_MS,
   previewMina,
   proximaProfundidadeMina,
-  vidaChefePercentual,
 } from "../../../lib/games/mina.js";
 import { cn } from "../../../lib/utils.js";
 import { useMessages } from "../../../messages/messages-context.js";
@@ -28,6 +27,7 @@ import { AppLink } from "../../../ui/app-link.js";
 import { Button } from "../../../ui/button.js";
 import { KENNEY_SPRITES } from "../../cosmetics/kenney-sprites.js";
 
+import { MinaScene } from "./mina-scene.js";
 import { MinaImprovements, MinaMilestones } from "./mina-sections.js";
 
 /**
@@ -259,7 +259,6 @@ export function MinaIdle({
   const chefeAtivo = state.chefeHp > 0;
   const podeCavar =
     !noMaximo && !chefeAtivo && preview.minerio >= proxima.custo && pendingAction === null;
-  const bossPercent = vidaChefePercentual(state);
   const depthPercent = Math.round((state.profundidade / Math.max(1, state.profundidadeMax)) * 100);
 
   return (
@@ -382,78 +381,19 @@ export function MinaIdle({
           </div>
         </div>
 
-        <div className="relative mt-3 flex flex-col items-center gap-3">
-          <button
-            type="button"
-            data-testid="mina-minerar"
-            onClick={handleMine}
-            className="relative grid h-36 w-36 select-none place-items-center rounded-[44%] border-4 border-stone-600/60 bg-gradient-to-br from-stone-400 via-stone-500 to-stone-700 text-white shadow-inner transition-transform active:scale-95 motion-safe:hover:scale-[1.02] sm:h-40 sm:w-40"
-          >
-            <span className="flex flex-col items-center gap-1 px-3 text-center">
-              <Boxes className="h-6 w-6" aria-hidden="true" />
+        <div className="mt-3 space-y-3">
+          <MinaScene
+            state={state}
+            bossAtivo={chefeAtivo}
+            pendingAction={pendingAction}
+            gain={gain}
+            onMine={handleMine}
+            onHitBoss={handleBoss}
+          />
 
-              <span className="text-base font-black uppercase tracking-wide">
-                {messages.mineButton}
-              </span>
-            </span>
-          </button>
-
-          {gain ? (
-            <span
-              key={gain.id}
-              data-testid="mina-ganho"
-              className="pointer-events-none absolute -top-2 left-1/2 -translate-x-1/2 text-sm font-black text-amber-600 motion-safe:animate-bounce dark:text-amber-300"
-            >
-              {messages.floatingGain(gain.amount)}
-            </span>
-          ) : null}
-
-          <p className="max-w-sm text-center text-xs text-text-subtle">{messages.mineHint}</p>
-
-          {chefeAtivo ? (
-            <div
-              data-testid="mina-chefe"
-              className="w-full rounded-xl border border-rose-500/40 bg-rose-500/10 p-3"
-            >
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <h3 className="text-sm font-bold text-rose-800 dark:text-rose-200">
-                  {messages.bossTitle(state.profundidade + 1)}
-                </h3>
-
-                <span className="text-xs font-semibold text-rose-700 dark:text-rose-300">
-                  {messages.bossHp(state.chefeHp, state.chefeMaxHp)}
-                </span>
-              </div>
-
-              <div
-                role="progressbar"
-                aria-label={messages.bossProgressLabel(state.profundidade + 1)}
-                aria-valuemin={0}
-                aria-valuemax={state.chefeMaxHp}
-                aria-valuenow={state.chefeHp}
-                className="mt-2 h-2 w-full overflow-hidden rounded-full bg-rose-950/20"
-              >
-                <div
-                  className="h-full w-[var(--mina-boss)] rounded-full bg-rose-500 motion-safe:transition-[width] motion-safe:duration-300"
-                  style={{ "--mina-boss": `${bossPercent}%` }}
-                />
-              </div>
-
-              <p className="mt-1.5 text-xs text-text-subtle">{messages.bossHint}</p>
-
-              <Button
-                type="button"
-                variant="destructive"
-                size="sm"
-                className="mt-2 w-full"
-                data-testid="mina-golpear"
-                disabled={pendingAction !== null && pendingAction !== "golpear"}
-                onClick={handleBoss}
-              >
-                {pendingAction === "golpear" ? messages.bossHitting : messages.bossHitButton}
-              </Button>
-            </div>
-          ) : null}
+          <p className="mx-auto max-w-sm text-center text-xs text-text-subtle">
+            {messages.mineHint}
+          </p>
 
           <div className="flex w-full flex-col items-center gap-2 border-t border-border/60 pt-3">
             <Button
