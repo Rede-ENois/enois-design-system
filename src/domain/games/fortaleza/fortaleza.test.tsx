@@ -333,8 +333,8 @@ describe("Última Fortaleza — view", () => {
     );
 
     const ranking = byTestId("fortaleza-ranking-lista");
-    expect(ranking.textContent).toContain(copy.rankingEntry(1, "Ana", copy.scoreValue(980), 12));
-    expect(ranking.textContent).toContain(copy.rankingEntry(2, "anon", copy.scoreValue(420), 9));
+    expect(ranking.textContent).toContain(copy.rankingEntry(1, "Ana", "980", 12));
+    expect(ranking.textContent).toContain(copy.rankingEntry(2, "anon", "420", 9));
     expect(ranking.textContent).toContain(copy.rankingVictory);
   });
 
