@@ -166,7 +166,8 @@ export function PescariaStage({
     };
   }, [state, equipSel]);
 
-  const [elapsedMs, setElapsedMs] = useState(0);
+  const [elapsed, setElapsed] = useState<{ chave: string; ms: number } | null>(null);
+  const elapsedMs = chaveFase && elapsed?.chave === chaveFase ? elapsed.ms : 0;
   const [enviado, setEnviado] = useState<string | null>(null);
   const enviadoRef = useRef<string | null>(null);
   const autoRef = useRef<string | null>(null);
@@ -176,14 +177,11 @@ export function PescariaStage({
   const acaoRef = useRef<(() => void) | null>(null);
 
   useEffect(() => {
-    if (!chaveFase) {
-      setElapsedMs(0);
-      return;
-    }
+    if (!chaveFase) return;
     const inicio = agoraMs();
-    setElapsedMs(0);
+    setElapsed({ chave: chaveFase, ms: 0 });
     const timer = window.setInterval(() => {
-      setElapsedMs(Math.max(0, agoraMs() - inicio));
+      setElapsed({ chave: chaveFase, ms: Math.max(0, agoraMs() - inicio) });
     }, 16);
     return () => window.clearInterval(timer);
   }, [chaveFase]);

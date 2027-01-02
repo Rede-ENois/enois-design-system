@@ -522,6 +522,34 @@ describe("Pescaria de Bolso — view", () => {
     expect(onRecolher).toHaveBeenCalledWith(5, null);
   });
 
+  it("zera o cronômetro ao trocar de fase para não auto-encerrar a recolhida", async () => {
+    const onFisgar = vi.fn();
+    const onRecolher = vi.fn();
+    render({
+      state: estadoPescaria({
+        situacao: "fisga",
+        lance: { ...LANCE_FISGA, id: 8, atrasoMs: 10, janelaMs: 20 },
+        ultimoResultado: null,
+      }),
+      onFisgar,
+      onRecolher,
+    });
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 170));
+    });
+    expect(onFisgar).toHaveBeenCalledTimes(1);
+    render({
+      state: estadoPescaria({
+        situacao: "recolher",
+        lance: { ...LANCE_RECOLHER, id: 8, duracaoMs: 100, zonaInicio: 10, zonaFim: 90 },
+        ultimoResultado: null,
+      }),
+      onFisgar,
+      onRecolher,
+    });
+    expect(onRecolher).not.toHaveBeenCalled();
+  });
+
   it("reabilita a ação da fase quando a requisição falha e a fase continua a mesma", () => {
     const onFisgar = vi.fn();
     const estadoFisga = estadoPescaria({
