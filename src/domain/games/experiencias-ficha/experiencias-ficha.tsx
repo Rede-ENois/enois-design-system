@@ -29,9 +29,9 @@ export function ExperienciasFicha({
             {messages.title}
           </p>
 
-          <h2 id="experiencias-ficha-title" className="mt-1 text-xl font-black">
+          <p id="experiencias-ficha-title" className="mt-1 text-xl font-black text-foreground">
             {title}
-          </h2>
+          </p>
         </div>
 
         <span className="rounded-full border border-border/60 bg-muted/40 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
