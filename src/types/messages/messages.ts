@@ -37,6 +37,7 @@ import type { ExperienciasLojaMessages } from "./experiencias-loja-messages.js";
 import type { ExperienciasPerfilMessages } from "./experiencias-perfil-messages.js";
 import type { ExperienciasRankingMessages } from "./experiencias-ranking-messages.js";
 import type { ForgotPasswordMessages } from "./forgot-password-messages.js";
+import type { FortalezaMessages } from "./fortaleza-messages.js";
 import type { GamesMessages } from "./games-messages.js";
 import type { GatosMessages } from "./gatos-messages.js";
 import type { GroupAdminMessages } from "./group-admin-messages.js";
@@ -185,4 +186,5 @@ export type Messages = SanctionsMessages &
   ParesMessages &
   GatosMessages &
   TavernaMessages &
-  CronicasMessages;
+  CronicasMessages &
+  FortalezaMessages;

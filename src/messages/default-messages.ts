@@ -39,6 +39,7 @@ import { experienciasLojaMessages } from "./defaults/experiencias-loja.js";
 import { experienciasPerfilMessages } from "./defaults/experiencias-perfil.js";
 import { experienciasRankingMessages } from "./defaults/experiencias-ranking.js";
 import { forgotPasswordMessages } from "./defaults/forgot-password.js";
+import { fortalezaMessages } from "./defaults/fortaleza.js";
 import { gamesMessages } from "./defaults/games.js";
 import { gatosMessages } from "./defaults/gatos.js";
 import { groupAdminMessages } from "./defaults/group-admin.js";
@@ -182,4 +183,5 @@ export const defaultMessages: Messages = {
   ...gatosMessages,
   ...tavernaMessages,
   ...cronicasMessages,
+  ...fortalezaMessages,
 };

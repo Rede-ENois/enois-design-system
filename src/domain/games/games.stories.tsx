@@ -10,6 +10,7 @@ import { DailyGamesPanel } from "./daily/daily-games-panel.js";
 import { DailyMaze } from "./daily/daily-maze.js";
 import { DailyWord } from "./daily/daily-word.js";
 import { ExperienciasLoja } from "./experiencias-loja/experiencias-loja.js";
+import { FortalezaDefense } from "./fortaleza/fortaleza.js";
 import { GameAnalyticsCard } from "./game-analytics-card.js";
 import { GameCommentsSection } from "./game-comments-section.js";
 import { GameDetail } from "./game-detail.js";
@@ -877,6 +878,245 @@ export const CronicasCombate: StoryObj = {
             ref: "aplicado",
           },
         ],
+      }}
+    />
+  ),
+};
+
+const FORTALEZA_MAPA_BASE = {
+  id: "vau_do_rio" as const,
+  ondas: 12,
+  vidaBase: 20,
+  ouroBase: 120,
+  colunas: 9,
+  linhas: 9,
+  caminho: [
+    { x: 0, y: 1 },
+    { x: 1, y: 1 },
+    { x: 2, y: 1 },
+    { x: 3, y: 1 },
+    { x: 3, y: 2 },
+    { x: 3, y: 3 },
+  ],
+};
+
+const FORTALEZA_STATE = {
+  game: "fortaleza" as const,
+  version: 3,
+  servidorEm: 1_700_000_000_000,
+  situacao: "ocioso" as const,
+  partida: null,
+  ultimoResultado: {
+    mapa: "vau_do_rio" as const,
+    dificuldade: "normal" as const,
+    modo: "campanha" as const,
+    pontuacao: 640,
+    ondas: 12,
+    ondasTotais: 12,
+    vida: 14,
+    vitoria: true,
+    recorde: true,
+  },
+  mapas: [
+    FORTALEZA_MAPA_BASE,
+    { ...FORTALEZA_MAPA_BASE, id: "serpentina" as const, ondas: 14, vidaBase: 18, ouroBase: 130 },
+    {
+      ...FORTALEZA_MAPA_BASE,
+      id: "ultima_muralha" as const,
+      ondas: 15,
+      vidaBase: 16,
+      ouroBase: 140,
+    },
+  ],
+  desafio: {
+    dia: "2027-01-10",
+    mapa: "serpentina" as const,
+    dificuldade: "normal" as const,
+    ondas: 8,
+    entradaMf: 1000,
+    premioMf: 2000,
+    entradaPaga: false,
+    venceu: false,
+    resgatado: false,
+  },
+  conquistas: [
+    {
+      id: "conquista_onda_10" as const,
+      recompensaMf: 1000,
+      alcancada: true,
+      resgatada: false,
+    },
+    {
+      id: "conquista_vitoria_vau" as const,
+      recompensaMf: 2000,
+      alcancada: true,
+      resgatada: false,
+    },
+    {
+      id: "conquista_vitoria_serpentina" as const,
+      recompensaMf: 2000,
+      alcancada: false,
+      resgatada: false,
+    },
+    {
+      id: "conquista_vitoria_muralha" as const,
+      recompensaMf: 2000,
+      alcancada: false,
+      resgatada: false,
+    },
+    {
+      id: "conquista_lenda" as const,
+      recompensaMf: 1000,
+      alcancada: false,
+      resgatada: false,
+    },
+  ],
+  melhorOnda: 12,
+};
+
+const FORTALEZA_RANKING = {
+  mapa: "vau_do_rio" as const,
+  dificuldade: "normal" as const,
+  entries: [
+    { rank: 1, username: "ana", name: "Ana", pontuacao: 980, ondas: 12, vitoria: true },
+    { rank: 2, username: "bruno", name: "Bruno", pontuacao: 640, ondas: 12, vitoria: true },
+  ],
+};
+
+export const Fortaleza: StoryObj = {
+  render: () => (
+    <FortalezaDefense
+      loading={false}
+      loadError={false}
+      onRetryLoad={noop}
+      pendingAction={null}
+      actionError={null}
+      soundEnabled
+      onToggleSound={noop}
+      backHref="#"
+      walletHref="#"
+      walletLabel="12 faíscas"
+      ranking={FORTALEZA_RANKING}
+      rankingLoading={false}
+      onRankingSelect={noop}
+      onStart={noop}
+      onStartChallenge={noop}
+      onBuild={noop}
+      onUpgrade={noop}
+      onSpecialize={noop}
+      onSell={noop}
+      onStartWave={noop}
+      onAbandon={noop}
+      onClaimAchievement={noop}
+      onClaimChallenge={noop}
+      state={FORTALEZA_STATE}
+    />
+  ),
+};
+
+export const FortalezaBatalha: StoryObj = {
+  render: () => (
+    <FortalezaDefense
+      loading={false}
+      loadError={false}
+      onRetryLoad={noop}
+      pendingAction={null}
+      actionError={null}
+      soundEnabled
+      onToggleSound={noop}
+      backHref="#"
+      walletHref="#"
+      walletLabel="12 faíscas"
+      onStart={noop}
+      onStartChallenge={noop}
+      onBuild={noop}
+      onUpgrade={noop}
+      onSpecialize={noop}
+      onSell={noop}
+      onStartWave={noop}
+      onAbandon={noop}
+      onClaimAchievement={noop}
+      onClaimChallenge={noop}
+      report={{
+        onda: 4,
+        abates: 12,
+        vazamentos: 1,
+        ouroGanho: 96,
+        pontuacaoGanha: 185,
+        danoTotal: 1840,
+        curas: 20,
+        invocacoes: 0,
+        vidaRestante: 19,
+        ondaConcluida: true,
+        vitoria: false,
+        derrota: false,
+        eventos: [
+          { tick: 14, tipo: "abate", ref: "batedor", valor: 10 },
+          { tick: 32, tipo: "cura", ref: "curandeiro", valor: 10 },
+          { tick: 48, tipo: "vazamento", ref: "soldado", valor: 1 },
+        ],
+      }}
+      state={{
+        ...FORTALEZA_STATE,
+        version: 5,
+        situacao: "ativa",
+        partida: {
+          mapa: "vau_do_rio",
+          dificuldade: "normal",
+          modo: "campanha",
+          vida: 19,
+          vidaMax: 20,
+          ouro: 165,
+          onda: 4,
+          ondasTotais: 12,
+          proximaOnda: 5,
+          pontuacao: 420,
+          entradaPaga: false,
+          torres: [
+            {
+              id: 1,
+              tipo: "arqueira",
+              x: 2,
+              y: 2,
+              nivel: 2,
+              nivelMax: 3,
+              especializacao: null,
+              custoMelhoria: 70,
+              custoEspecializacao: null,
+              especializacoesDisponiveis: [],
+              dano: 19,
+              tipoDano: "fisico",
+              cadenciaTicks: 8,
+              alcance: 27,
+              areaRaio: 0,
+              slowPercent: 0,
+              bonusDanoPercent: 0,
+              bonusCadenciaPercent: 0,
+              vendaValor: 57,
+            },
+            {
+              id: 2,
+              tipo: "estandarte",
+              x: 4,
+              y: 2,
+              nivel: 1,
+              nivelMax: 3,
+              especializacao: null,
+              custoMelhoria: 55,
+              custoEspecializacao: null,
+              especializacoesDisponiveis: [],
+              dano: 0,
+              tipoDano: "suporte",
+              cadenciaTicks: 0,
+              alcance: 25,
+              areaRaio: 0,
+              slowPercent: 0,
+              bonusDanoPercent: 20,
+              bonusCadenciaPercent: 0,
+              vendaValor: 42,
+            },
+          ],
+        },
       }}
     />
   ),
